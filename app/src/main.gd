@@ -1,10 +1,9 @@
 extends Node2D
 
-
 const OVERWORLD_MAP_SCRIPT: GDScript = preload("res://src/world/overworld_map.gd")
 const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
-const START_ZOOM: float = 1.0
-const MIN_ZOOM: float = 0.65
+const START_ZOOM: float = 0.65
+const MIN_ZOOM: float = 0.4
 const MAX_ZOOM: float = 3.5
 const PAN_SPEED: float = 620.0
 
@@ -16,7 +15,7 @@ func _ready() -> void:
 	add_child(overworld)
 
 	_camera = Camera2D.new()
-	_camera.position = Vector2(864.0, 728.0)
+	_camera.position = Vector2(1024.0, 768.0)
 	_camera.zoom = Vector2(START_ZOOM, START_ZOOM)
 	_camera.position_smoothing_enabled = true
 	_camera.position_smoothing_speed = 8.0

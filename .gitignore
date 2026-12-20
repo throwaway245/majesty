@@ -1,0 +1,17 @@
+# Godot editor/import cache (generated locally)
+.godot/
+**/.godot/
+
+# Export/build output
+build/
+**/build/
+
+# Test reports
+reports/
+**/reports/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

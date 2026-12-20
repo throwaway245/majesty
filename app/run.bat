@@ -1,6 +1,9 @@
 @echo off
 setlocal
 
+rem Development default on this machine: Intel Iris Xe is Godot device #1.
+if not defined GODOT_GPU_INDEX set "GODOT_GPU_INDEX=1"
+
 set "GODOT_EXE=%GODOT_BIN%"
 if defined GODOT_EXE goto check_explicit
 
@@ -32,5 +35,5 @@ if not exist "%~dp0.godot\imported" (
     if errorlevel 1 exit /b 1
 )
 
-"%GODOT_EXE%" --path "%~dp0." %*
+"%GODOT_EXE%" --gpu-index "%GODOT_GPU_INDEX%" --path "%~dp0." %*
 exit /b %errorlevel%

@@ -7,7 +7,10 @@ Windows: install/extract Godot 4.8 Standard, add the folder containing its
 executable to PATH, then open a new Command Prompt and run app\\run.bat from
 the repository root. The launcher recognizes both godot.exe and the standard
 Godot_v4.8-stable_win64.exe name. Alternatively, set GODOT_BIN to the full
-executable path. The launcher imports assets on first run and starts the game.
+executable path. For development on the current machine, it defaults to GPU
+index 1 (Intel Iris Xe); override with GODOT_GPU_INDEX on other hardware. This
+flag only affects the source launcher, not exported builds. First run imports
+assets, then starts the game.
 
 Linux/macOS: from the repository root run ./app/run.sh.
 Project checks on Linux/macOS: bash app/check.sh. The checks use Godot's native

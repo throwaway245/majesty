@@ -1,0 +1,2272 @@
+from model 1:
+
+1-Bit Pack (1.2) by Kenney — All Sprite Labels
+Source: https://kenney.nl/assets/1-bit-pack
+License: Creative Commons Zero (CC0 1.0)
+Tilesheet: 49 columns x 22 rows = 1078 tiles (16x16px each)
+Counts: 1077 named, 1 blank, 143 best guesses
+
+Format: #<id> (col,row) [category] <name> [flags]
+Packed px: (col * 16, row * 16) | Spaced px (1px gap): (col * 17, row * 17)
+Flags: [best guess] = low-confidence label, [blank] = empty tile in pack
+
+#0000 (00,00) [empty] Blank tile [blank]
+#0001 (01,00) [terrain] Sparse dirt specks ground
+#0002 (02,00) [terrain] Sparse pebble ground
+#0003 (03,00) [terrain] Medium pebble ground
+#0004 (04,00) [terrain] Dense cobble ground
+#0005 (05,00) [terrain] Sparse grass tufts ground
+#0006 (06,00) [terrain] Clover flower meadow ground
+#0007 (07,00) [terrain] Dense grass blades ground
+#0008 (08,00) [terrain] Dirt road outlined straight vertical
+#0009 (09,00) [terrain] Dirt road outlined curve (bottom to right)
+#0010 (10,00) [terrain] Dirt road outlined T-junction (top, bottom, right)
+#0011 (11,00) [terrain] Dirt road outlined crossroads
+#0012 (12,00) [terrain] Dirt road outlined dead end (opens down)
+#0013 (13,00) [terrain] Thin dark outline vertical (right edge)
+#0014 (14,00) [terrain] Thin dark outline vertical with notch
+#0015 (15,00) [terrain] Thin dark outline corner (bottom-right)
+#0016 (16,00) [terrain] Herringbone brick paving
+#0017 (17,00) [terrain] Diagonal-patterned paving tiles
+#0018 (18,00) [structure] Crumbling stone wall frame top-left corner
+#0019 (19,00) [structure] Crumbling stone wall frame top edge
+#0020 (20,00) [structure] Crumbling stone wall frame top-right corner
+#0021 (21,00) [structure] Wooden ladder top
+#0022 (22,00) [structure] Floor spikes
+#0023 (23,00) [structure] Keyhole block square
+#0024 (24,00) [character] Bearded hooded sage
+#0025 (25,00) [character] Bald unarmed human
+#0026 (26,00) [character] Ranger with bow and sash [best guess]
+#0027 (27,00) [character] Fighter with round shield and sword
+#0028 (28,00) [character] Helmeted soldier with square shield and sword
+#0029 (29,00) [character] Helmeted soldier with square shield and mace [best guess]
+#0030 (30,00) [character] Armored knight unarmed
+#0031 (31,00) [character] Horned barbarian with round shield and sword [best guess]
+#0032 (32,00) [armor] Great helm with nose ridge
+#0033 (33,00) [armor] Open-faced helmet with cheek guards
+#0034 (34,00) [armor] Helmet with brow band
+#0035 (35,00) [armor] Round helmet with crest slot
+#0036 (36,00) [armor] Pointed crested helmet
+#0037 (37,00) [armor] Dome helmet with glass visor
+#0038 (38,00) [armor] Kettle hat helmet with chin straps
+#0039 (39,00) [armor] Pair of plate greaves [best guess]
+#0040 (40,00) [armor] Pair of ornate winged boots [best guess]
+#0041 (41,00) [armor] Pair of metal gauntlets
+#0042 (42,00) [armor] Pair of studded metal gauntlets
+#0043 (43,00) [vehicle] Car front view
+#0044 (44,00) [vehicle] Car front view with offset grille [best guess]
+#0045 (45,00) [vehicle] Jeep front view with roll bar [best guess]
+#0046 (46,00) [vehicle] Bus front view rounded roof
+#0047 (47,00) [vehicle] Tank top-down view [best guess]
+#0048 (48,00) [item] Wheelchair empty
+#0049 (00,01) [nature] Pine tree
+#0050 (01,01) [nature] Layered fir tree
+#0051 (02,01) [nature] Small oval tree
+#0052 (03,01) [nature] Pair of oval trees
+#0053 (04,01) [nature] Large oval tree
+#0054 (05,01) [nature] Flat-topped broadleaf tree
+#0055 (06,01) [nature] Saguaro cactus
+#0056 (07,01) [nature] Pair of small cacti
+#0057 (08,01) [terrain] Dirt road rough straight vertical
+#0058 (09,01) [terrain] Dirt road rough curve (bottom to right)
+#0059 (10,01) [terrain] Dirt road rough T-junction (top, bottom, right)
+#0060 (11,01) [terrain] Dirt road rough crossroads
+#0061 (12,01) [terrain] Dirt road rough dead end (opens down)
+#0062 (13,01) [terrain] Dotted trail straight vertical
+#0063 (14,01) [terrain] Dotted trail corner (top to right)
+#0064 (15,01) [terrain] Dotted trail T-junction (left, top, right)
+#0065 (16,01) [terrain] Dotted trail crossroads
+#0066 (17,01) [terrain] Dotted trail double vertical [best guess]
+#0067 (18,01) [structure] Crumbling stone wall frame left edge
+#0068 (19,01) [structure] Scattered loose stone bricks
+#0069 (20,01) [structure] Crumbling stone wall frame right edge
+#0070 (21,01) [structure] Wooden ladder middle
+#0071 (22,01) [structure] Dark background post with chain [best guess]
+#0072 (23,01) [structure] Keyhole block notched corners
+#0073 (24,01) [character] Hooded wizard with staff
+#0074 (25,01) [character] Wide-hat traveler with staff
+#0075 (26,01) [character] Hooded villager with sash [best guess]
+#0076 (27,01) [character] Masked bandit
+#0077 (28,01) [character] Masked bandit with sash
+#0078 (29,01) [character] Bearded bald villager [best guess]
+#0079 (30,01) [character] Hooded monk
+#0080 (31,01) [character] Hooded monk with staff
+#0081 (32,01) [armor] Plain plate cuirass
+#0082 (33,01) [armor] Chest armor with pauldrons
+#0083 (34,01) [armor] Heavy chest armor with layered pauldrons
+#0084 (35,01) [armor] Chest armor with pauldrons and tasset
+#0085 (36,01) [armor] Ornate chest armor with crossed straps
+#0086 (37,01) [armor] Leather tunic
+#0087 (38,01) [armor] Hooded leather cloak
+#0088 (39,01) [armor] Pair of tall leather boots
+#0089 (40,01) [armor] Pair of cuffed leather boots
+#0090 (41,01) [armor] Pair of leather gloves
+#0091 (42,01) [armor] Pair of leather gloves with patches
+#0092 (43,01) [vehicle] Sedan front view
+#0093 (44,01) [vehicle] Delivery van side view [best guess]
+#0094 (45,01) [vehicle] Pickup truck side view [best guess]
+#0095 (46,01) [vehicle] Bus front view flat roof
+#0096 (47,01) [vehicle] Spaceship top-down view [best guess]
+#0097 (48,01) [item] Wheelchair with large wheel empty
+#0098 (00,02) [nature] Tall reeds
+#0099 (01,02) [nature] Branching leafy shrub
+#0100 (02,02) [nature] Twisting vine
+#0101 (03,02) [nature] Pair of pine trees
+#0102 (04,02) [nature] Large oak tree
+#0103 (05,02) [nature] Pile of boulders
+#0104 (06,02) [nature] Bare dead tree
+#0105 (07,02) [nature] Palm tree
+#0106 (08,02) [terrain] Dirt road studded-edge straight vertical
+#0107 (09,02) [terrain] Dirt road studded-edge curve (bottom to right)
+#0108 (10,02) [terrain] Dirt road studded-edge T-junction (top, bottom, right)
+#0109 (11,02) [terrain] Dirt road studded-edge crossroads
+#0110 (12,02) [terrain] Dirt road studded-edge dead end (opens down)
+#0111 (13,02) [ui] Map route node with exit down
+#0112 (14,02) [ui] Map route node with exits up and down
+#0113 (15,02) [ui] Map route node with exits right and down
+#0114 (16,02) [ui] Map route node with four exits
+#0115 (17,02) [ui] Map route node with exits up, down and right
+#0116 (18,02) [structure] Crumbling stone wall frame bottom-left corner
+#0117 (19,02) [structure] Crumbling stone wall frame bottom edge
+#0118 (20,02) [structure] Crumbling stone wall frame bottom-right corner
+#0119 (21,02) [nature] Dark background tall grass
+#0120 (22,02) [structure] Dark background post with crossbeam [best guess]
+#0121 (23,02) [structure] Crossed crate block
+#0122 (24,02) [character] Cloaked figure in long hood
+#0123 (25,02) [character] Pointy-eared elf
+#0124 (26,02) [character] Stocky goblin
+#0125 (27,02) [character] Horned imp with pitchfork
+#0126 (28,02) [character] Grille-visor knight with sword [best guess]
+#0127 (29,02) [character] Figure in wide conical hat [best guess]
+#0128 (30,02) [character] Dual-wielding swordsman
+#0129 (31,02) [character] Bearded wanderer in wide flat hat
+#0130 (32,02) [weapon] Plain club
+#0131 (33,02) [weapon] Spiked club
+#0132 (34,02) [weapon] Heavy club with wrapped grip
+#0133 (35,02) [weapon] Scythe
+#0134 (36,02) [weapon] War scythe with dashed shaft
+#0135 (37,02) [armor] Round wooden shield studded
+#0136 (38,02) [armor] Round metal shield with rivets
+#0137 (39,02) [armor] Round wooden shield with boss
+#0138 (40,02) [item] Globe or patched ball [best guess]
+#0139 (41,02) [item] Capsule pill [best guess]
+#0140 (42,02) [item] Bullet cartridge [best guess]
+#0141 (43,02) [item] Gold crown with cross
+#0142 (44,02) [item] Gold jewelled crown
+#0143 (45,02) [armor] Leather top hat
+#0144 (46,02) [armor] Wide-brimmed leather hat with band
+#0145 (47,02) [armor] Leather hood
+#0146 (48,02) [character] Person in wheelchair
+#0147 (00,03) [structure] Low wooden fence
+#0148 (01,03) [structure] Tall wooden picket fence
+#0149 (02,03) [structure] Wooden palisade fence
+#0150 (03,03) [structure] Wooden fence gate closed
+#0151 (04,03) [structure] Wooden fence gate open
+#0152 (05,03) [structure] Iron bar fence
+#0153 (06,03) [structure] Broken iron fence
+#0154 (07,03) [terrain] Dark double outline left edge
+#0155 (08,03) [terrain] Dark double outline top-left corner
+#0156 (09,03) [terrain] Dark outline corner nub bottom-left
+#0157 (10,03) [terrain] Dark double outline corridor vertical
+#0158 (11,03) [terrain] Dark double outline arch (opens down)
+#0159 (12,03) [terrain] Dark double outline right edge with corner nub
+#0160 (13,03) [ui] Map route end stub (down)
+#0161 (14,03) [ui] Map route straight vertical
+#0162 (15,03) [ui] Map route corner (right to down)
+#0163 (16,03) [ui] Map route crossroads
+#0164 (17,03) [ui] Map route T-junction (up, down, right)
+#0165 (18,03) [structure] Stone rubble pile left part
+#0166 (19,03) [structure] Stone rubble pile right part
+#0167 (20,03) [structure] Stone brick diagonal slope rising right
+#0168 (21,03) [structure] Stone brick diagonal slope falling right
+#0169 (22,03) [structure] Hollow square block
+#0170 (23,03) [structure] Dithered square block
+#0171 (24,03) [character] Smiling villager in striped shirt
+#0172 (25,03) [character] Small smiling child
+#0173 (26,03) [character] Soldier with slit visor
+#0174 (27,03) [character] Figure in round hood with raised arms [best guess]
+#0175 (28,03) [character] Bearded king with crown
+#0176 (29,03) [character] Queen with crown
+#0177 (30,03) [character] Small masked child [best guess]
+#0178 (31,03) [character] Small goblin
+#0179 (32,03) [weapon] Spear with leaf tip
+#0180 (33,03) [weapon] Winged spear
+#0181 (34,03) [weapon] Two-pronged pitchfork
+#0182 (35,03) [weapon] Trident
+#0183 (36,03) [weapon] Barbed harpoon spear
+#0184 (37,03) [armor] Wooden heater shield with ring emblem
+#0185 (38,03) [armor] Metal heater shield with slot
+#0186 (39,03) [armor] Metal tower shield with rivets
+#0187 (40,03) [armor] Wooden plank shield with centre brace
+#0188 (41,03) [item] Gold coin
+#0189 (42,03) [weapon] Wooden crook staff
+#0190 (43,03) [weapon] Wooden staff with forked tip
+#0191 (44,03) [item] Unlit wooden torch [best guess]
+#0192 (45,03) [armor] Leather belt with buckle
+#0193 (46,03) [item] Watering can
+#0194 (47,03) [item] Lidded jar
+#0195 (48,03) [character] Person in wheelchair with large wheel
+#0196 (00,04) [structure] Low wire mesh fence
+#0197 (01,04) [structure] Wire mesh fence panel
+#0198 (02,04) [structure] Wire mesh fence panel with holes
+#0199 (03,04) [structure] Metal fence gate closed
+#0200 (04,04) [structure] Metal fence gate open
+#0201 (05,04) [structure] Ornate iron fence with crest [best guess]
+#0202 (06,04) [structure] Stone bench with slatted back [best guess]
+#0203 (07,04) [structure] Plain stone bench [best guess]
+#0204 (08,04) [terrain] River straight vertical
+#0205 (09,04) [terrain] River curve (bottom to right)
+#0206 (10,04) [terrain] River T-junction (top, bottom, right)
+#0207 (11,04) [terrain] River crossroads
+#0208 (12,04) [terrain] River dead end (opens down)
+#0209 (13,04) [terrain] White-lined road dead end (opens down)
+#0210 (14,04) [terrain] White-lined road straight vertical
+#0211 (15,04) [terrain] White-lined road corner (right to down)
+#0212 (16,04) [terrain] White-lined road crossroads
+#0213 (17,04) [terrain] White-lined road T-junction (top, bottom, right)
+#0214 (18,04) [structure] Hanging stone rubble left part
+#0215 (19,04) [structure] Hanging stone rubble right part
+#0216 (20,04) [structure] Stone brick diagonal overhang filled upper-right
+#0217 (21,04) [structure] Stone brick diagonal overhang filled upper-left
+#0218 (22,04) [item] Small gold coin pickup
+#0219 (23,04) [item] Blue diamond gem
+#0220 (24,04) [character] Long-haired woman
+#0221 (25,04) [character] Bald man with mustache [best guess]
+#0222 (26,04) [character] Man in flat cap
+#0223 (27,04) [character] Farmer in straw hat
+#0224 (28,04) [character] Hatted man with neckerchief [best guess]
+#0225 (29,04) [character] Shambling zombie with dangling arms [best guess]
+#0226 (30,04) [character] Masked brawler with large arms [best guess]
+#0227 (31,04) [character] Bald brawler with large arms [best guess]
+#0228 (32,04) [weapon] Crozier staff with curled tip
+#0229 (33,04) [weapon] Ornate jewelled staff
+#0230 (34,04) [weapon] Staff with ring orb head
+#0231 (35,04) [weapon] Dashed staff with square hook tip
+#0232 (36,04) [weapon] Serrated blade staff [best guess]
+#0233 (37,04) [armor] Round shield with cross emblem
+#0234 (38,04) [armor] Rectangular tower shield with slot
+#0235 (39,04) [armor] Quartered heater shield
+#0236 (40,04) [armor] Ornate square shield with boss
+#0237 (41,04) [item] Stack of gold bars
+#0238 (42,04) [item] Money bag with coins
+#0239 (43,04) [item] Banknote
+#0240 (44,04) [item] Lantern
+#0241 (45,04) [item] Tied leather pouch
+#0242 (46,04) [item] Leather satchel
+#0243 (47,04) [item] Leather backpack
+#0244 (48,04) [structure] Blank wooden signpost
+#0245 (00,05) [terrain] Railway track straight vertical
+#0246 (01,05) [terrain] Railway track curve (bottom to right)
+#0247 (02,05) [terrain] Railway track switch branching right [best guess]
+#0248 (03,05) [terrain] Railway track crossing
+#0249 (04,05) [terrain] Railway track T-junction [best guess]
+#0250 (05,05) [structure] Iron railing on stone base [best guess]
+#0251 (06,05) [structure] Ornate wooden bench with arched back [best guess]
+#0252 (07,05) [structure] Wooden slatted bench [best guess]
+#0253 (08,05) [terrain] Open water full tile
+#0254 (09,05) [terrain] Water with left shore edge
+#0255 (10,05) [terrain] Water with top-left shore corner
+#0256 (11,05) [terrain] Water with top-left inner corner notch
+#0257 (12,05) [terrain] Narrow stream vertical
+#0258 (13,05) [terrain] Narrow stream bend (right to bottom)
+#0259 (14,05) [terrain] Round pond with top inlet
+#0260 (15,05) [structure] Collapsed wooden plank fence
+#0261 (16,05) [structure] Wooden plank fence
+#0262 (17,05) [structure] Damaged wooden plank fence
+#0263 (18,05) [structure] Low stone rubble slabs
+#0264 (19,05) [nature] Green spotted mound bush [best guess]
+#0265 (20,05) [nature] Green spotted round bush [best guess]
+#0266 (21,05) [structure] Red spring pad compressed
+#0267 (22,05) [structure] Red spring pad half extended
+#0268 (23,05) [structure] Red spring pad fully extended
+#0269 (24,05) [character] Hunched witch with crooked hat
+#0270 (25,05) [creature] Crab monster
+#0271 (26,05) [creature] Long-legged spider
+#0272 (27,05) [creature] Spider with square leg frame
+#0273 (28,05) [creature] One-eyed tick monster [best guess]
+#0274 (29,05) [creature] Squid
+#0275 (30,05) [creature] Large armored spider [best guess]
+#0276 (31,05) [creature] Small scorpion
+#0277 (32,05) [weapon] Sceptre with cluster head
+#0278 (33,05) [weapon] Crescent moon staff
+#0279 (34,05) [weapon] Segmented lance
+#0280 (35,05) [weapon] Ornate barbed trident
+#0281 (36,05) [weapon] War pick
+#0282 (37,05) [weapon] Light crossbow
+#0283 (38,05) [weapon] Heavy crossbow
+#0284 (39,05) [weapon] Crossbow with long bolt
+#0285 (40,05) [weapon] Wooden arrow
+#0286 (41,05) [weapon] Wooden arrow with splayed fletching [best guess]
+#0287 (42,05) [item] Shovel
+#0288 (43,05) [item] Pickaxe
+#0289 (44,05) [item] Long-handled axe [best guess]
+#0290 (45,05) [item] Leather-bound book
+#0291 (46,05) [item] Tilted leather tome [best guess]
+#0292 (47,05) [item] Leather briefcase
+#0293 (48,05) [structure] Wooden signpost with ZZ sleep symbol
+#0294 (00,06) [structure] Wooden ladder section
+#0295 (01,06) [structure] Broken wooden ladder section
+#0296 (02,06) [structure] Wooden staircase descending
+#0297 (03,06) [structure] Framed wooden staircase descending
+#0298 (04,06) [structure] Wooden plank bridge section [best guess]
+#0299 (05,06) [furniture] Wooden bookshelf with books
+#0300 (06,06) [furniture] Wooden doorway with curtains
+#0301 (07,06) [furniture] Wooden tub top view [best guess]
+#0302 (08,06) [item] Wooden treasure chest closed
+#0303 (09,06) [item] Wooden treasure chest open
+#0304 (10,06) [item] Metal strongbox closed
+#0305 (11,06) [item] Metal strongbox open
+#0306 (12,06) [terrain] Plowed soil furrows
+#0307 (13,06) [nature] Crop sprouts (four small)
+#0308 (14,06) [nature] Crop seedlings (four stalks)
+#0309 (15,06) [nature] Leafy cabbage crops (four heads)
+#0310 (16,06) [nature] Leafy stemmed crops (four plants)
+#0311 (17,06) [nature] Tall root crops (two plants)
+#0312 (18,06) [nature] Thick gnarled tree trunk
+#0313 (19,06) [nature] Dead tree trunk with branch
+#0314 (20,06) [nature] Thin bare tree trunk
+#0315 (21,06) [structure] Dripping cave ceiling left end
+#0316 (22,06) [structure] Dripping cave ceiling middle
+#0317 (23,06) [structure] Dripping cave ceiling right end
+#0318 (24,06) [character] Long-bearded hermit
+#0319 (25,06) [character] Bearded dwarf in wide hat [best guess]
+#0320 (26,06) [character] Pointed-hood cultist
+#0321 (27,06) [creature] Screaming ghoul
+#0322 (28,06) [creature] Hulking yeti
+#0323 (29,06) [creature] Skeleton
+#0324 (30,06) [creature] Hulking stone golem
+#0325 (31,06) [creature] Armored mech golem
+#0326 (32,06) [weapon] Outlined dagger
+#0327 (33,06) [weapon] Outlined dagger with wide guard
+#0328 (34,06) [weapon] Plain dagger
+#0329 (35,06) [weapon] Leaf-blade dagger with curved guard
+#0330 (36,06) [weapon] Broad dagger
+#0331 (37,06) [weapon] Wooden shortbow
+#0332 (38,06) [weapon] Wooden bow with dashed string and grip blocks
+#0333 (39,06) [weapon] Segmented wooden bow with dashed string
+#0334 (40,06) [weapon] Recurve bow with stepped tips
+#0335 (41,06) [weapon] Heavy longbow
+#0336 (42,06) [weapon] Bow with nocked arrow
+#0337 (43,06) [item] Bronze ring
+#0338 (44,06) [item] Silver ring with gem
+#0339 (45,06) [item] Gold ring
+#0340 (46,06) [item] Blue sapphire ring
+#0341 (47,06) [item] Ornate patterned rug [best guess]
+#0342 (48,06) [structure] Wooden signpost with left arrow
+#0343 (00,07) [structure] Wooden direction signpost with two boards
+#0344 (01,07) [structure] Wooden notice sign with text
+#0345 (02,07) [furniture] Wooden desk with drawer [best guess]
+#0346 (03,07) [furniture] Wooden bookshelf with books (duplicate tile)
+#0347 (04,07) [furniture] Low wooden bookshelf with skull on top
+#0348 (05,07) [furniture] Wooden wardrobe with double doors
+#0349 (06,07) [furniture] Open wooden door frame [best guess]
+#0350 (07,07) [furniture] Wooden cabinet with thick countertop
+#0351 (08,07) [furniture] Wooden table
+#0352 (09,07) [furniture] Low wooden drawer chest
+#0353 (10,07) [furniture] Wooden wall cabinet outline [best guess]
+#0354 (11,07) [furniture] Metal stove with drawers [best guess]
+#0355 (12,07) [furniture] White kitchen cupboard with door [best guess]
+#0356 (13,07) [furniture] Washing machine [best guess]
+#0357 (14,07) [structure] Wooden inn sign with bed icon
+#0358 (15,07) [structure] Wooden tavern sign with mug icon
+#0359 (16,07) [structure] Wooden notice board on legs
+#0360 (17,07) [structure] Red banner between poles
+#0361 (18,07) [creature] Blue eared critter idle
+#0362 (19,07) [creature] Blue eared critter arms out
+#0363 (20,07) [creature] Blue eared critter walking
+#0364 (21,07) [creature] Blue eared critter leaping
+#0365 (22,07) [creature] Blue eared critter landing
+#0366 (23,07) [creature] Blue eared critter ducking low
+#0367 (24,07) [creature] Hulking giant outline
+#0368 (25,07) [creature] Duck
+#0369 (26,07) [creature] Chicken
+#0370 (27,07) [creature] Cow
+#0371 (28,07) [creature] Horse
+#0372 (29,07) [creature] Pig [best guess]
+#0373 (30,07) [creature] Sitting cat
+#0374 (31,07) [creature] Dog
+#0375 (32,07) [weapon] Longsword with beaded grip
+#0376 (33,07) [weapon] Longsword with flared crossguard
+#0377 (34,07) [weapon] Broadsword with wide crossguard
+#0378 (35,07) [weapon] Slim sword with crossed guard
+#0379 (36,07) [weapon] Broadsword with angled crossguard
+#0380 (37,07) [weapon] Studded war hammer
+#0381 (38,07) [weapon] Ornate round-headed battle axe [best guess]
+#0382 (39,07) [weapon] Crescent double axe
+#0383 (40,07) [weapon] Double-headed battle axe
+#0384 (41,07) [weapon] Great double axe
+#0385 (42,07) [weapon] Hand axe
+#0386 (43,07) [item] Bronze amulet necklace
+#0387 (44,07) [item] Silver amulet necklace
+#0388 (45,07) [item] Gold amulet necklace
+#0389 (46,07) [item] Blue sapphire amulet necklace
+#0390 (47,07) [item] Parchment with tunic drawing [best guess]
+#0391 (48,07) [structure] Wooden signpost with exclamation mark [best guess]
+#0392 (00,08) [furniture] Wooden standing mirror
+#0393 (01,08) [furniture] Wooden padded stool
+#0394 (02,08) [furniture] Large wooden table outline
+#0395 (03,08) [furniture] Long wooden table left end
+#0396 (04,08) [furniture] Long wooden table middle section
+#0397 (05,08) [furniture] Wooden bed side view
+#0398 (06,08) [furniture] Long wooden bed left part with headboard
+#0399 (07,08) [furniture] Long wooden bed right part with footboard
+#0400 (08,08) [furniture] Stone fireplace with chimney [best guess]
+#0401 (09,08) [furniture] Stone forge with wide flue [best guess]
+#0402 (10,08) [item] Round clay pot [best guess]
+#0403 (11,08) [furniture] Kitchen shelf with plates over counter [best guess]
+#0404 (12,08) [furniture] Kitchen shelf with jars over counter [best guess]
+#0405 (13,08) [furniture] Small kitchen oven [best guess]
+#0406 (14,08) [structure] Hanging inn sign with bed icon
+#0407 (15,08) [structure] Hanging tavern sign with mug icon
+#0408 (16,08) [structure] Tall thin wooden frame top section
+#0409 (17,08) [structure] Red flag on pole unfurled
+#0410 (18,08) [creature] Yellow horned critter idle
+#0411 (19,08) [creature] Yellow horned critter arms out
+#0412 (20,08) [creature] Yellow horned critter walking
+#0413 (21,08) [creature] Yellow horned critter leaping
+#0414 (22,08) [creature] Yellow horned critter landing
+#0415 (23,08) [creature] Yellow horned critter ducking low
+#0416 (24,08) [creature] Hulking hooded giant outline [best guess]
+#0417 (25,08) [creature] Octopus
+#0418 (26,08) [creature] Bat
+#0419 (27,08) [creature] Ghost
+#0420 (28,08) [creature] Snake
+#0421 (29,08) [creature] Crocodile
+#0422 (30,08) [creature] Bear
+#0423 (31,08) [creature] Turtle
+#0424 (32,08) [weapon] Broadsword with crossed guard
+#0425 (33,08) [weapon] Broadsword with round pommel
+#0426 (34,08) [weapon] Falchion with flared blade
+#0427 (35,08) [weapon] Jagged-edged broadsword
+#0428 (36,08) [weapon] Heavy sword with wide guard
+#0429 (37,08) [weapon] Square-spiral headed mace
+#0430 (38,08) [weapon] Spiked morning star
+#0431 (39,08) [weapon] Halberd with crossed blades
+#0432 (40,08) [weapon] Flanged mace
+#0433 (41,08) [weapon] Caged round mace
+#0434 (42,08) [weapon] Bearded battle axe
+#0435 (43,08) [item] Bronze necklace with cross pendant
+#0436 (44,08) [item] Silver necklace with ring pendant
+#0437 (45,08) [item] Gold necklace with heavy drop pendant
+#0438 (46,08) [item] Blue necklace with bow pendant
+#0439 (47,08) [item] Stretched leather hide
+#0440 (48,08) [ui] Panel frame with bracketed corners
+#0441 (00,09) [structure] Blue locked door with keyhole
+#0442 (01,09) [structure] Blue door with diagonal stripes
+#0443 (02,09) [structure] Blue open doorway
+#0444 (03,09) [structure] Wooden door with window closed
+#0445 (04,09) [structure] Wooden door with grille window
+#0446 (05,09) [structure] Wooden panel door closed
+#0447 (06,09) [structure] Wooden doorway open
+#0448 (07,09) [structure] Wooden door half open
+#0449 (08,09) [structure] Wooden double-panel door
+#0450 (09,09) [structure] Thin wooden doorway frame
+#0451 (10,09) [structure] Arched wooden door with cross bands
+#0452 (11,09) [furniture] Chair side view
+#0453 (12,09) [furniture] Pedestal washbasin [best guess]
+#0454 (13,09) [furniture] Toilet front view
+#0455 (14,09) [furniture] Bathtub
+#0456 (15,09) [furniture] Plain white table outline
+#0457 (16,09) [structure] Tall thin wooden frame middle section
+#0458 (17,09) [structure] Red flag on pole waving
+#0459 (18,09) [creature] Green pointy-eared critter idle
+#0460 (19,09) [creature] Green pointy-eared critter arms out
+#0461 (20,09) [creature] Green pointy-eared critter walking
+#0462 (21,09) [creature] Green pointy-eared critter leaping
+#0463 (22,09) [creature] Green pointy-eared critter landing
+#0464 (23,09) [creature] Green pointy-eared critter ducking low
+#0465 (24,09) [creature] Cyclops brute
+#0466 (25,09) [character] Bald strongman with arms crossed
+#0467 (26,09) [character] Gnome in pointed hat
+#0468 (27,09) [character] Figure in boxy helmet with visor [best guess]
+#0469 (28,09) [character] Figure with hollow box head [best guess]
+#0470 (29,09) [character] Capped guard with folded arms [best guess]
+#0471 (30,09) [character] Capped officer in jacket [best guess]
+#0472 (31,09) [character] Long-haired figure carrying a bundle [best guess]
+#0473 (32,09) [weapon] Checkered-blade sword with small guard
+#0474 (33,09) [weapon] Checkered-blade sword with wide guard
+#0475 (34,09) [weapon] Checkered-blade sword with diamond pommel
+#0476 (35,09) [weapon] Checkered-blade sword with crossed guard
+#0477 (36,09) [weapon] Checkered-blade sword with ring pommel
+#0478 (37,09) [weapon] Pistol
+#0479 (38,09) [weapon] Ray gun
+#0480 (39,09) [weapon] Sawed-off shotgun [best guess]
+#0481 (40,09) [weapon] Assault rifle
+#0482 (41,09) [weapon] Uzi submachine gun
+#0483 (42,09) [weapon] Rifle with scope [best guess]
+#0484 (43,09) [weapon] Rocket launcher [best guess]
+#0485 (44,09) [item] Open ammo box with bullets [best guess]
+#0486 (45,09) [weapon] Round bomb with lit fuse
+#0487 (46,09) [weapon] Red dynamite bundle with timer
+#0488 (47,09) [weapon] Green canister grenade [best guess]
+#0489 (48,09) [ui] Panel frame with octagonal notched corners
+#0490 (00,10) [item] Blue padlock
+#0491 (01,10) [structure] Blue riveted panel double border
+#0492 (02,10) [structure] Blue riveted panel thick border
+#0493 (03,10) [structure] Blue lever switch tilted left
+#0494 (04,10) [structure] Blue lever switch tilted right
+#0495 (05,10) [structure] White door with window and handle
+#0496 (06,10) [structure] White door with face-like knocker
+#0497 (07,10) [structure] White roller shutter door
+#0498 (08,10) [structure] White open doorway
+#0499 (09,10) [structure] White door with mesh window
+#0500 (10,10) [structure] White garage shutter left section [best guess]
+#0501 (11,10) [structure] White thick frame top-left corner
+#0502 (12,10) [furniture] Toilet side view
+#0503 (13,10) [furniture] Sink basin with faucet top view [best guess]
+#0504 (14,10) [effect] Campfire
+#0505 (15,10) [effect] Single flame
+#0506 (16,10) [structure] Tall thin wooden frame base with legs
+#0507 (17,10) [structure] Wooden frame base on pedestal stand [best guess]
+#0508 (18,10) [structure] Overgrown green hut [best guess]
+#0509 (19,10) [structure] Green A-frame tent
+#0510 (20,10) [furniture] Red lacquered chest [best guess]
+#0511 (21,10) [structure] Red hanging banner on pole
+#0512 (22,10) [structure] Hanging garland with lanterns
+#0513 (23,10) [structure] Golden bell in frame
+#0514 (24,10) [ui] Portrait boy with bowl cut
+#0515 (25,10) [ui] Portrait woman with long hair
+#0516 (26,10) [ui] Portrait bearded man
+#0517 (27,10) [ui] Portrait bald round-faced man
+#0518 (28,10) [ui] Portrait man with side-parted hair
+#0519 (29,10) [ui] Portrait man with mustache and sideburns
+#0520 (30,10) [ui] Portrait person with side-swept fringe
+#0521 (31,10) [ui] Portrait woman with wavy bob
+#0522 (32,10) [item] Yellow round-cut gemstone
+#0523 (33,10) [item] Blue square-cut gemstone
+#0524 (34,10) [item] Red elongated crystal gemstone
+#0525 (35,10) [ui] Large solid arrow cursor
+#0526 (36,10) [ui] Outline triangle pointer
+#0527 (37,10) [ui] Window with cursor icon
+#0528 (38,10) [ui] Mouse pointer cursor
+#0529 (39,10) [ui] Small solid red heart
+#0530 (40,10) [ui] Heart container empty
+#0531 (41,10) [ui] Heart container half cracked
+#0532 (42,10) [ui] Heart container full
+#0533 (43,10) [ui] Blue d-pad neutral
+#0534 (44,10) [ui] Blue d-pad up pressed
+#0535 (45,10) [ui] Blue d-pad right pressed
+#0536 (46,10) [ui] Blue d-pad down pressed
+#0537 (47,10) [ui] Blue d-pad left pressed
+#0538 (48,10) [ui] Panel frame with dotted ornamental edges
+#0539 (00,11) [structure] Blue keyhole lock block
+#0540 (01,11) [structure] Stone brick stairs rising right
+#0541 (02,11) [structure] Low carved stone block wall
+#0542 (03,11) [furniture] White table with checkered legs [best guess]
+#0543 (04,11) [structure] Blue cage with spiked top [best guess]
+#0544 (05,11) [structure] Red stage curtains under pelmet
+#0545 (06,11) [structure] Red checkered brick awning [best guess]
+#0546 (07,11) [structure] Red scalloped awning with pennants [best guess]
+#0547 (08,11) [structure] White arched doorway with bars [best guess]
+#0548 (09,11) [structure] White arched riveted door with window
+#0549 (10,11) [structure] White arched door with slot
+#0550 (11,11) [structure] White arched solid door with barred window
+#0551 (12,11) [structure] White arched doorway open
+#0552 (13,11) [structure] White arched portcullis gate
+#0553 (14,11) [structure] Construction barricade with warning lights [best guess]
+#0554 (15,11) [item] Two stacks of coins [best guess]
+#0555 (16,11) [structure] Wooden frame with diagonal brace [best guess]
+#0556 (17,11) [structure] Wooden frame with hanging net [best guess]
+#0557 (18,11) [creature] Green slime cube leaning right [best guess]
+#0558 (19,11) [creature] Green slime cube upright [best guess]
+#0559 (20,11) [creature] Green slime cube leaning left [best guess]
+#0560 (21,11) [structure] Red torii gate
+#0561 (22,11) [structure] Red torii gate with hanging plaque
+#0562 (23,11) [structure] Golden gong in frame
+#0563 (24,11) [effect] Thin diagonal slash effect
+#0564 (25,11) [effect] Crescent arc slash effect
+#0565 (26,11) [effect] Triple claw slash effect
+#0566 (27,11) [effect] Explosion burst effect
+#0567 (28,11) [effect] Small flame wisp effect
+#0568 (29,11) [effect] Feather or leaf projectile [best guess]
+#0569 (30,11) [effect] Crossed slash effect
+#0570 (31,11) [effect] Water drop splash effect [best guess]
+#0571 (32,11) [item] Yellow key
+#0572 (33,11) [item] Blue key
+#0573 (34,11) [item] Red ornate key
+#0574 (35,11) [effect] Bubbles effect
+#0575 (36,11) [effect] Sparkle stars effect
+#0576 (37,11) [effect] Impact burst effect with rays [best guess]
+#0577 (38,11) [item] Skull
+#0578 (39,11) [item] Small solid blue potion bottle
+#0579 (40,11) [item] Empty flask blue outline
+#0580 (41,11) [item] Flask one-third full of blue liquid
+#0581 (42,11) [item] Flask two-thirds full of blue liquid
+#0582 (43,11) [ui] Red round d-pad neutral
+#0583 (44,11) [ui] Red round d-pad up pressed
+#0584 (45,11) [ui] Red round d-pad right pressed
+#0585 (46,11) [ui] Red round d-pad down pressed
+#0586 (47,11) [ui] Red round d-pad left pressed
+#0587 (48,11) [ui] Plain panel frame with inset border
+#0588 (00,12) [structure] Square stone alcove on brick base [best guess]
+#0589 (01,12) [structure] Stone dome archway [best guess]
+#0590 (02,12) [structure] Stone floor tile with cross emblem
+#0591 (03,12) [structure] Pair of hanging chains
+#0592 (04,12) [structure] Stone altar with cross
+#0593 (05,12) [structure] Red tiled roof left slope
+#0594 (06,12) [structure] Red tiled roof middle over brick wall
+#0595 (07,12) [structure] Red tiled roof right slope
+#0596 (08,12) [creature] Red toothed worm emerging from pipe [best guess]
+#0597 (09,12) [structure] Red ceiling mount plain [best guess]
+#0598 (10,12) [structure] Red ceiling mount with hanging disc saw [best guess]
+#0599 (11,12) [structure] Red ceiling mount with hanging anchor hook [best guess]
+#0600 (12,12) [structure] Hanging rope vertical
+#0601 (13,12) [structure] Red fire hydrant
+#0602 (14,12) [structure] Draped hanging garland
+#0603 (15,12) [structure] Round manhole cover
+#0604 (16,12) [structure] Rubble mound
+#0605 (17,12) [structure] Pile of boulders with large rock
+#0606 (18,12) [furniture] Wooden table end with turned leg [best guess]
+#0607 (19,12) [structure] Wooden lattice window
+#0608 (20,12) [structure] Wooden door swung open
+#0609 (21,12) [structure] Ornate wooden fretwork panel
+#0610 (22,12) [structure] Wooden railing with posts
+#0611 (23,12) [structure] Horizontal striped block
+#0612 (24,12) [ui] Large solid up arrow
+#0613 (25,12) [terrain] Thick white path crossroads
+#0614 (26,12) [terrain] Thick white path crossroads with X centre
+#0615 (27,12) [effect] Explosion frame 1 rising burst
+#0616 (28,12) [effect] Explosion frame 2 radial burst
+#0617 (29,12) [effect] Explosion frame 3 dispersing sparks
+#0618 (30,12) [effect] Explosion frame 4 fine scattered sparks
+#0619 (31,12) [effect] Explosion frame 5 expanding ring
+#0620 (32,12) [item] Bone
+#0621 (33,12) [item] Dinosaur skull
+#0622 (34,12) [item] Large human skull
+#0623 (35,12) [ui] Selection brackets outlined L corners
+#0624 (36,12) [ui] Selection brackets thin corners
+#0625 (37,12) [ui] Selection brackets with flag tabs
+#0626 (38,12) [ui] Selection brackets rounded corners
+#0627 (39,12) [ui] Hourglass solid
+#0628 (40,12) [ui] Hourglass outline empty
+#0629 (41,12) [ui] Hourglass with sand at bottom
+#0630 (42,12) [ui] Hourglass framed with sand in both halves
+#0631 (43,12) [ui] Yellow analog stick centred
+#0632 (44,12) [ui] Yellow analog stick up
+#0633 (45,12) [ui] Yellow analog stick right
+#0634 (46,12) [ui] Yellow analog stick down
+#0635 (47,12) [ui] Yellow analog stick left
+#0636 (48,12) [ui] Filled panel with ornate studded corners
+#0637 (00,13) [structure] Stone brick wall with rubble pattern
+#0638 (01,13) [structure] Stone wall tile with barred vent
+#0639 (02,13) [structure] Stone wall tile with arched plaque
+#0640 (03,13) [structure] Chain-hung platform
+#0641 (04,13) [structure] Blocky stone archway
+#0642 (05,13) [structure] Red ornate block with tall inset
+#0643 (06,13) [structure] Red brick wall
+#0644 (07,13) [structure] Red ornate block with wide inset
+#0645 (08,13) [structure] Stone funnel-shaped pedestal [best guess]
+#0646 (09,13) [structure] Stone lintel on two clamp pillars [best guess]
+#0647 (10,13) [structure] Red conveyor belt
+#0648 (11,13) [structure] Vertical hazard-striped pillar [best guess]
+#0649 (12,13) [structure] Chain with hook
+#0650 (13,13) [item] Red barrel
+#0651 (14,13) [item] Red explosive barrel with lit fuse
+#0652 (15,13) [vehicle] Mine cart on rails
+#0653 (16,13) [structure] Crenellated wall frame top-left corner
+#0654 (17,13) [structure] Crenellated wall frame top edge
+#0655 (18,13) [structure] Crenellated wall frame top-right corner
+#0656 (19,13) [structure] Crenellated wall left end cap
+#0657 (20,13) [structure] Crenellated wall double band horizontal
+#0658 (21,13) [structure] Double-line track squared end (opens right)
+#0659 (22,13) [structure] Double-line track straight horizontal
+#0660 (23,13) [structure] Double-line track rounded end (opens right)
+#0661 (24,13) [ui] Up arrow with chevron head
+#0662 (25,13) [terrain] Thick white path straight vertical
+#0663 (26,13) [terrain] Thick white path rounded end (from top)
+#0664 (27,13) [terrain] Thick white path fading end (from top)
+#0665 (28,13) [terrain] Thick white path rounded corner (right to bottom)
+#0666 (29,13) [terrain] Thick white path T-junction with notch (left, right, bottom)
+#0667 (30,13) [terrain] Thick white path square corner (right to bottom)
+#0668 (31,13) [terrain] Thick white path square T-junction (left, right, bottom)
+#0669 (32,13) [item] Round-bottom flask blue half full
+#0670 (33,13) [item] Round-bottom flask white half full
+#0671 (34,13) [item] Squat brown jug full
+#0672 (35,13) [ui] Exclamation mark
+#0673 (36,13) [ui] Exclamation mark speech bubble
+#0674 (37,13) [ui] Question mark
+#0675 (38,13) [ui] Question mark speech bubble
+#0676 (39,13) [ui] Circle mark outline
+#0677 (40,13) [ui] Thick X cross mark
+#0678 (41,13) [ui] Empty rounded checkbox
+#0679 (42,13) [ui] Crossed checkbox
+#0680 (43,13) [ui] Face buttons cluster white neutral
+#0681 (44,13) [ui] Face buttons cluster yellow top pressed
+#0682 (45,13) [ui] Face buttons cluster red right pressed
+#0683 (46,13) [ui] Face buttons cluster green bottom pressed
+#0684 (47,13) [ui] Face buttons cluster blue left pressed
+#0685 (48,13) [ui] Filled panel with detached corner blocks
+#0686 (00,14) [structure] Gravestone with cross
+#0687 (01,14) [structure] Grave mound with cross marker
+#0688 (02,14) [structure] Stone tomb with cross on top
+#0689 (03,14) [item] Banded barrel side view [best guess]
+#0690 (04,14) [item] Round patterned urn
+#0691 (05,14) [item] Cauldron
+#0692 (06,14) [structure] Red brick wall with horizontal slot
+#0693 (07,14) [structure] Low red wall segment with checkered base [best guess]
+#0694 (08,14) [furniture] Stone fireplace with ashes [best guess]
+#0695 (09,14) [furniture] Stone fireplace with logs [best guess]
+#0696 (10,14) [structure] Stone face statue block [best guess]
+#0697 (11,14) [item] Loose rope
+#0698 (12,14) [furniture] Radiator [best guess]
+#0699 (13,14) [structure] Horizontal slatted vent
+#0700 (14,14) [furniture] Wooden throne-like chair front view [best guess]
+#0701 (15,14) [furniture] Wooden two-drawer dresser
+#0702 (16,14) [structure] Crenellated wall frame left edge
+#0703 (17,14) [structure] Crenellated wall double-sided horizontal segment
+#0704 (18,14) [structure] Crenellated wall frame right edge
+#0705 (19,14) [ui] Chunky ring reticle
+#0706 (20,14) [ui] Ring reticle with four outer ticks
+#0707 (21,14) [ui] Ring reticle with inner crosshair
+#0708 (22,14) [ui] Ring reticle with crosshair and X centre
+#0709 (23,14) [ui] Thin circle with five dots
+#0710 (24,14) [ui] Dotted circle reticle with centre dot
+#0711 (25,14) [ui] Corner bracket reticle with centre dot
+#0712 (26,14) [ui] Corner bracket reticle with dot and ticks
+#0713 (27,14) [ui] Corner bracket reticle with crosshair ticks
+#0714 (28,14) [ui] Four curved rotation arrows
+#0715 (29,14) [ui] Crop mark corners
+#0716 (30,14) [effect] Radial burst lines
+#0717 (31,14) [ui] Expand arrows diagonal outward
+#0718 (32,14) [item] Round-bottom flask blue empty
+#0719 (33,14) [item] Round-bottom flask white empty
+#0720 (34,14) [item] Squat brown jug empty
+#0721 (35,14) [ui] Smiling face emote
+#0722 (36,14) [ui] Angry face emote
+#0723 (37,14) [ui] Laughing face emote
+#0724 (38,14) [ui] Unamused face emote
+#0725 (39,14) [ui] Large rounded square outline
+#0726 (40,14) [game] Outline die face with X
+#0727 (41,14) [game] Outline die face with skull
+#0728 (42,14) [game] Outline die face one
+#0729 (43,14) [game] Outline die face two
+#0730 (44,14) [game] Outline die face three
+#0731 (45,14) [game] Outline die face four
+#0732 (46,14) [game] Outline die face five
+#0733 (47,14) [game] Outline die face six
+#0734 (48,14) [ui] Filled panel with ring corner studs
+#0735 (00,15) [item] Skull and crossbones
+#0736 (01,15) [item] Horned animal skull [best guess]
+#0737 (02,15) [structure] Cobweb
+#0738 (03,15) [structure] Wooden torch stand unlit
+#0739 (04,15) [item] Lit candle in holder
+#0740 (05,15) [item] Lit three-flame candelabra
+#0741 (06,15) [structure] Red brick wall crumbling
+#0742 (07,15) [structure] Red brick wall dense
+#0743 (08,15) [structure] Pair of fluted stone columns
+#0744 (09,15) [structure] Pair of stone columns with crossbeam
+#0745 (10,15) [structure] Wooden shingle roof left slope
+#0746 (11,15) [structure] Wooden shingle roof middle
+#0747 (12,15) [structure] Wooden shingle roof right slope
+#0748 (13,15) [structure] Wooden studded square frame
+#0749 (14,15) [structure] Large riveted metal locker [best guess]
+#0750 (15,15) [structure] Small riveted metal locker [best guess]
+#0751 (16,15) [structure] Crenellated wall frame bottom-left corner
+#0752 (17,15) [structure] Crenellated wall frame bottom edge
+#0753 (18,15) [structure] Crenellated wall frame bottom-right corner
+#0754 (19,15) [ui] Slider bar left end
+#0755 (20,15) [ui] Slider bar middle
+#0756 (21,15) [ui] Slider bar with vertical grip handle
+#0757 (22,15) [ui] Slider bar with round dithered knob
+#0758 (23,15) [ui] Toggle switch with solid block right
+#0759 (24,15) [ui] Toggle switch with dithered block left
+#0760 (25,15) [ui] Square button filled with thin border
+#0761 (26,15) [ui] Square button hollow double border
+#0762 (27,15) [ui] Square button rounded with inner square
+#0763 (28,15) [ui] Computer mouse
+#0764 (29,15) [ui] Computer mouse left button pressed
+#0765 (30,15) [ui] Computer mouse right button pressed
+#0766 (31,15) [ui] Game controller
+#0767 (32,15) [item] Treasure map
+#0768 (33,15) [item] Scroll with writing
+#0769 (34,15) [item] Scroll with rune grid
+#0770 (35,15) [ui] Speech bubble with heart
+#0771 (36,15) [ui] Speech bubble with skull
+#0772 (37,15) [ui] Speech bubble with X
+#0773 (38,15) [ui] Round speech bubble with smiley
+#0774 (39,15) [ui] Large filled square with outline
+#0775 (40,15) [game] Solid die face with X
+#0776 (41,15) [game] Solid die face with skull
+#0777 (42,15) [game] Solid die face one
+#0778 (43,15) [game] Solid die face two
+#0779 (44,15) [game] Solid die face three
+#0780 (45,15) [game] Solid die face four
+#0781 (46,15) [game] Solid die face five
+#0782 (47,15) [game] Solid die face six
+#0783 (48,15) [ui] Hollow panel with corner blocks and double bars
+#0784 (00,16) [structure] Beveled pit frame top-left corner
+#0785 (01,16) [structure] Beveled pit frame top edge
+#0786 (02,16) [structure] Beveled pit frame top-right corner
+#0787 (03,16) [structure] Beveled pyramid block top-left quadrant
+#0788 (04,16) [structure] Beveled pyramid block top-right quadrant
+#0789 (05,16) [structure] Domed gate in square frame
+#0790 (06,16) [structure] Building wall with door
+#0791 (07,16) [structure] C-shaped thick frame (opens right)
+#0792 (08,16) [structure] Horizontal double bar segment
+#0793 (09,16) [structure] Double-line arch frame (opens down)
+#0794 (10,16) [structure] Wooden stage frame left section [best guess]
+#0795 (11,16) [structure] Wooden stage frame middle section [best guess]
+#0796 (12,16) [structure] Wooden stage frame right section [best guess]
+#0797 (13,16) [structure] Tall wooden plank wall
+#0798 (14,16) [structure] Tall wooden plank wall with hatch
+#0799 (15,16) [structure] Ornate wooden trapdoor [best guess]
+#0800 (16,16) [structure] Speckled thick frame top-left corner
+#0801 (17,16) [structure] Speckled thick frame top edge
+#0802 (18,16) [structure] Speckled thick frame top-right corner
+#0803 (19,16) [game] Playing card frame with dashed inner border
+#0804 (20,16) [game] Ace of hearts
+#0805 (21,16) [game] Two of hearts
+#0806 (22,16) [game] Three of hearts
+#0807 (23,16) [game] Four of hearts
+#0808 (24,16) [game] Five of hearts
+#0809 (25,16) [game] Six of hearts
+#0810 (26,16) [game] Seven of hearts
+#0811 (27,16) [game] Eight of hearts
+#0812 (28,16) [game] Nine of hearts
+#0813 (29,16) [game] Ten of hearts
+#0814 (30,16) [game] Jack of hearts
+#0815 (31,16) [game] Queen of hearts
+#0816 (32,16) [game] King of hearts
+#0817 (33,16) [item] Roast meat on the bone [best guess]
+#0818 (34,16) [item] Cheese wedge
+#0819 (35,16) [text] Dollar sign
+#0820 (36,16) [text] Cent sign
+#0821 (37,16) [ui] Speaker icon quiet
+#0822 (38,16) [ui] Speaker icon with sound waves
+#0823 (39,16) [ui] Music note icon
+#0824 (40,16) [ui] Trophy icon
+#0825 (41,16) [ui] Home icon
+#0826 (42,16) [ui] Floppy disk save icon
+#0827 (43,16) [ui] Single person icon
+#0828 (44,16) [ui] Group of people icon
+#0829 (45,16) [ui] Settings gear icon
+#0830 (46,16) [ui] Expand arrows outward icon
+#0831 (47,16) [ui] Shrink arrows inward icon
+#0832 (48,16) [ui] Hollow panel frame with bracketed corners
+#0833 (00,17) [structure] Beveled pit frame left edge
+#0834 (01,17) [structure] Dithered checker fill tile
+#0835 (02,17) [structure] Beveled pit frame right edge
+#0836 (03,17) [structure] Beveled pyramid block bottom-left quadrant
+#0837 (04,17) [structure] Beveled pyramid block bottom-right quadrant
+#0838 (05,17) [structure] Domed gate with dithered spandrels
+#0839 (06,17) [structure] Building wall with door and dithered sides
+#0840 (07,17) [structure] Framed thick arch (opens down)
+#0841 (08,17) [structure] Riveted metal wall with door
+#0842 (09,17) [structure] Double-line vertical corridor
+#0843 (10,17) [structure] White brick wall
+#0844 (11,17) [structure] White brick wall with slot panel
+#0845 (12,17) [structure] White brick wall with barred window
+#0846 (13,17) [structure] White brick wall with square opening
+#0847 (14,17) [structure] Red brick wall with furnace opening [best guess]
+#0848 (15,17) [structure] Red brick wall with slot panel
+#0849 (16,17) [structure] Speckled thick frame left edge
+#0850 (17,17) [structure] Thick inset screen panel
+#0851 (18,17) [structure] Speckled thick frame right edge
+#0852 (19,17) [game] Playing card back dithered
+#0853 (20,17) [game] Ace of diamonds
+#0854 (21,17) [game] Two of diamonds
+#0855 (22,17) [game] Three of diamonds
+#0856 (23,17) [game] Four of diamonds
+#0857 (24,17) [game] Five of diamonds
+#0858 (25,17) [game] Six of diamonds
+#0859 (26,17) [game] Seven of diamonds
+#0860 (27,17) [game] Eight of diamonds
+#0861 (28,17) [game] Nine of diamonds
+#0862 (29,17) [game] Ten of diamonds
+#0863 (30,17) [game] Jack of diamonds
+#0864 (31,17) [game] Queen of diamonds
+#0865 (32,17) [game] King of diamonds
+#0866 (33,17) [item] Raw fish
+#0867 (34,17) [item] Egg
+#0868 (35,17) [text] Digit 0
+#0869 (36,17) [text] Digit 1
+#0870 (37,17) [text] Digit 2
+#0871 (38,17) [text] Digit 3
+#0872 (39,17) [text] Digit 4
+#0873 (40,17) [text] Digit 5
+#0874 (41,17) [text] Digit 6
+#0875 (42,17) [text] Digit 7
+#0876 (43,17) [text] Digit 8
+#0877 (44,17) [text] Digit 9
+#0878 (45,17) [text] Colon
+#0879 (46,17) [text] Period
+#0880 (47,17) [text] Percent sign
+#0881 (48,17) [ui] Hollow panel frame with dotted ornamental edges
+#0882 (00,18) [structure] Beveled pit frame bottom-left corner
+#0883 (01,18) [structure] Beveled pit frame bottom edge
+#0884 (02,18) [structure] Beveled pit frame bottom-right corner
+#0885 (03,18) [structure] Pyramid stud block with dithered centre
+#0886 (04,18) [structure] Pyramid stud block with hourglass shading
+#0887 (05,18) [structure] Domed gate with curved frame
+#0888 (06,18) [structure] Doorway with lintel and side posts
+#0889 (07,18) [structure] Riveted metal plate with slats
+#0890 (08,18) [structure] Riveted metal wall with small hatch
+#0891 (09,18) [structure] Double-line U frame (opens up)
+#0892 (10,18) [structure] White brick wall with T-shaped support [best guess]
+#0893 (11,18) [structure] White brick pillar with side edges
+#0894 (12,18) [structure] Red mesh crate
+#0895 (13,18) [structure] Red crossed crate
+#0896 (14,18) [effect] Blue water droplet
+#0897 (15,18) [effect] Blue water jet splashing
+#0898 (16,18) [structure] Speckled thick frame bottom-left corner
+#0899 (17,18) [structure] Speckled thick frame bottom edge
+#0900 (18,18) [structure] Speckled thick frame bottom-right corner
+#0901 (19,18) [game] Playing card blank solid face
+#0902 (20,18) [game] Ace of clubs
+#0903 (21,18) [game] Two of clubs
+#0904 (22,18) [game] Three of clubs
+#0905 (23,18) [game] Four of clubs
+#0906 (24,18) [game] Five of clubs
+#0907 (25,18) [game] Six of clubs
+#0908 (26,18) [game] Seven of clubs
+#0909 (27,18) [game] Eight of clubs
+#0910 (28,18) [game] Nine of clubs
+#0911 (29,18) [game] Ten of clubs
+#0912 (30,18) [game] Jack of clubs
+#0913 (31,18) [game] Queen of clubs
+#0914 (32,18) [game] King of clubs
+#0915 (33,18) [item] Red apple
+#0916 (34,18) [item] Green pear
+#0917 (35,18) [text] Letter A
+#0918 (36,18) [text] Letter B
+#0919 (37,18) [text] Letter C
+#0920 (38,18) [text] Letter D
+#0921 (39,18) [text] Letter E
+#0922 (40,18) [text] Letter F
+#0923 (41,18) [text] Letter G
+#0924 (42,18) [text] Letter H
+#0925 (43,18) [text] Letter I
+#0926 (44,18) [text] Letter J
+#0927 (45,18) [text] Letter K
+#0928 (46,18) [text] Letter L
+#0929 (47,18) [text] Letter M
+#0930 (48,18) [ui] Hollow plain double-line panel frame
+#0931 (00,19) [structure] Red house with pitched roof
+#0932 (01,19) [structure] Red house with rounded roof
+#0933 (02,19) [structure] Watchtower with battlements
+#0934 (03,19) [structure] Castle keep with gate
+#0935 (04,19) [structure] Castle keep with gate on rough ground
+#0936 (05,19) [structure] Castle with twin spired towers
+#0937 (06,19) [structure] Fortress with four corner towers
+#0938 (07,19) [structure] Wide fortified wall with battlements
+#0939 (08,19) [structure] Domed hall on pillars [best guess]
+#0940 (09,19) [item] Rounded wooden cask upright [best guess]
+#0941 (10,19) [item] Tapered wooden vessel [best guess]
+#0942 (11,19) [item] Wooden barrel on its side
+#0943 (12,19) [vehicle] Flatbed truck left half
+#0944 (13,19) [vehicle] Flatbed truck right half with cab
+#0945 (14,19) [vehicle] Flying saucer with alien pilot
+#0946 (15,19) [vehicle] Blue twin-panel space fighter [best guess]
+#0947 (16,19) [structure] Rounded thick frame top-left corner
+#0948 (17,19) [structure] Rounded thick frame top edge
+#0949 (18,19) [structure] Rounded thick frame top-right corner
+#0950 (19,19) [game] Playing card with large spade
+#0951 (20,19) [game] Ace of spades
+#0952 (21,19) [game] Two of spades
+#0953 (22,19) [game] Three of spades
+#0954 (23,19) [game] Four of spades
+#0955 (24,19) [game] Five of spades
+#0956 (25,19) [game] Six of spades
+#0957 (26,19) [game] Seven of spades
+#0958 (27,19) [game] Eight of spades
+#0959 (28,19) [game] Nine of spades
+#0960 (29,19) [game] Ten of spades
+#0961 (30,19) [game] Jack of spades
+#0962 (31,19) [game] Queen of spades
+#0963 (32,19) [game] King of spades
+#0964 (33,19) [item] Green potion bottle
+#0965 (34,19) [item] Raw steak
+#0966 (35,19) [text] Letter N
+#0967 (36,19) [text] Letter O
+#0968 (37,19) [text] Letter P
+#0969 (38,19) [text] Letter Q
+#0970 (39,19) [text] Letter R
+#0971 (40,19) [text] Letter S
+#0972 (41,19) [text] Letter T
+#0973 (42,19) [text] Letter U
+#0974 (43,19) [text] Letter V
+#0975 (44,19) [text] Letter W
+#0976 (45,19) [text] Letter X
+#0977 (46,19) [text] Letter Y
+#0978 (47,19) [text] Letter Z
+#0979 (48,19) [ui] Hollow panel frame with octagonal notched corners
+#0980 (00,20) [structure] Red domed hut with checkered roof
+#0981 (01,20) [structure] Red cottage with pitched roof and door
+#0982 (02,20) [structure] White tent
+#0983 (03,20) [structure] Cathedral with central spire [best guess]
+#0984 (04,20) [structure] White house with half-shaded pitched roof
+#0985 (05,20) [structure] Pagoda temple
+#0986 (06,20) [structure] Large white marquee tent [best guess]
+#0987 (07,20) [structure] Brown canvas tent
+#0988 (08,20) [structure] Wooden stilt hut with thatched roof
+#0989 (09,20) [vehicle] Van front view [best guess]
+#0990 (10,20) [vehicle] Van rear view [best guess]
+#0991 (11,20) [vehicle] Tank side view
+#0992 (12,20) [vehicle] Box truck left half trailer
+#0993 (13,20) [vehicle] Box truck right half with cab
+#0994 (14,20) [vehicle] Small flying saucer
+#0995 (15,20) [vehicle] Upright rocket
+#0996 (16,20) [structure] Rounded thick frame left edge
+#0997 (17,20) [structure] Rounded thick frame centre panel
+#0998 (18,20) [structure] Rounded thick frame right edge
+#0999 (19,20) [ui] Bent arrow pointing up
+#1000 (20,20) [ui] Bent arrow pointing right
+#1001 (21,20) [ui] Bent arrow pointing down
+#1002 (22,20) [ui] Bent arrow pointing left
+#1003 (23,20) [ui] Solid chevron up
+#1004 (24,20) [ui] Solid chevron right
+#1005 (25,20) [ui] Solid chevron down
+#1006 (26,20) [ui] Solid chevron left
+#1007 (27,20) [ui] Small yellow ring marker
+#1008 (28,20) [ui] Yellow outline arrow up
+#1009 (29,20) [ui] Yellow outline arrow right
+#1010 (30,20) [ui] Yellow outline arrow down
+#1011 (31,20) [ui] Yellow outline arrow left
+#1012 (32,20) [weapon] Green pineapple hand grenade
+#1013 (33,20) [item] Green herb sprig
+#1014 (34,20) [item] Red carrot [best guess]
+#1015 (35,20) [text] Hash sign
+#1016 (36,20) [text] Plus sign
+#1017 (37,20) [text] Minus sign
+#1018 (38,20) [text] Multiplication sign
+#1019 (39,20) [text] Division sign
+#1020 (40,20) [text] Equals sign
+#1021 (41,20) [text] At sign in rounded square
+#1022 (42,20) [game] Chess pawn solid
+#1023 (43,20) [game] Chess rook solid
+#1024 (44,20) [game] Chess bishop solid
+#1025 (45,20) [game] Chess queen solid [best guess]
+#1026 (46,20) [game] Chess king solid
+#1027 (47,20) [game] Chess knight solid
+#1028 (48,20) [ui] Hollow panel frame with thick corner blocks
+#1029 (00,21) [structure] White temple with columns and sloped roof
+#1030 (01,21) [structure] White cottage with chevron gable
+#1031 (02,21) [structure] White barn with gable roof
+#1032 (03,21) [structure] Tall office building with window grid
+#1033 (04,21) [structure] Building with portico entrance
+#1034 (05,21) [structure] Block building with two windows
+#1035 (06,21) [structure] Shop with large display window
+#1036 (07,21) [structure] Shop with sign panel and brick base
+#1037 (08,21) [furniture] Upholstered armchair [best guess]
+#1038 (09,21) [furniture] Wooden chair front view
+#1039 (10,21) [furniture] Wooden bench sofa
+#1040 (11,21) [furniture] Wooden desk with stools [best guess]
+#1041 (12,21) [vehicle] Racing car top-down view [best guess]
+#1042 (13,21) [vehicle] Car top-down view [best guess]
+#1043 (14,21) [armor] Motorcycle helmet with raised visor [best guess]
+#1044 (15,21) [vehicle] Motorcycle top-down view [best guess]
+#1045 (16,21) [structure] Rounded thick frame bottom-left corner
+#1046 (17,21) [structure] Rounded thick frame bottom edge
+#1047 (18,21) [structure] Rounded thick frame bottom-right corner
+#1048 (19,21) [ui] Four-way move arrows
+#1049 (20,21) [ui] Split arrows left and right with stem
+#1050 (21,21) [ui] Vertical double arrow
+#1051 (22,21) [ui] Horizontal double arrow
+#1052 (23,21) [ui] Outlined chevron up
+#1053 (24,21) [ui] Outlined chevron right
+#1054 (25,21) [ui] Outlined chevron down
+#1055 (26,21) [ui] Outlined chevron left
+#1056 (27,21) [ui] Green ring marker with filled centre
+#1057 (28,21) [ui] Green solid arrow up
+#1058 (29,21) [ui] Green solid arrow right
+#1059 (30,21) [ui] Green solid arrow down
+#1060 (31,21) [ui] Green solid arrow left
+#1061 (32,21) [effect] Arrow projectile with motion trail [best guess]
+#1062 (33,21) [weapon] Rocket missile
+#1063 (34,21) [weapon] Rocket missile with exhaust trail
+#1064 (35,21) [ui] Yellow warning triangle with exclamation mark
+#1065 (36,21) [ui] Red danger sign with skull
+#1066 (37,21) [ui] Red prohibition sign
+#1067 (38,21) [ui] Yellow warning triangle filled with X mark
+#1068 (39,21) [ui] Red square no-entry sign
+#1069 (40,21) [ui] Yellow radiation hazard symbol [best guess]
+#1070 (41,21) [ui] Letter C in rounded square
+#1071 (42,21) [game] Chess pawn outlined
+#1072 (43,21) [game] Chess rook outlined
+#1073 (44,21) [game] Chess bishop outlined
+#1074 (45,21) [game] Chess queen outlined [best guess]
+#1075 (46,21) [game] Chess king outlined
+#1076 (47,21) [game] Chess knight outlined
+#1077 (48,21) [ui] Hollow panel frame with ring corner studs
+
+from model 2:
+
+KENNEY 1-BIT PACK (v1.2) - COMPLETE SPRITE LABEL INDEX
+================================================================================
+Source      : https://kenney.nl/assets/1-bit-pack
+Author      : Kenney (www.kenney.nl)
+License     : CC0 1.0 Universal (Public Domain)
+Tile size   : 16 x 16 px
+Sheet grid  : 49 columns x 22 rows (row-major, zero-indexed)
+Total       : 1078 sprites (#0000 - #1077)
+Generated   : 2026-12-20T14:07:23.386Z
+Line format : #ID | row,col | descriptive label | category > subcategory | PNG file
+Example     : #0073 | r1,c24 | Bearded Wizard Holding Wooden Staff | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0073.png
+================================================================================
+
+CATEGORY SUMMARY
+--------------------------------------------------------------------------------
+ 139  UI, Cursors & Controls
+ 124  Walls, Roofs & Architecture
+ 110  Terrain, Water & Paths
+  97  Furniture & Props
+  80  Playing Cards, Dice & Chess
+  74  Weapons & Combat
+  70  Armor, Shields & Gear
+  65  Buildings & Vehicles
+  57  Monsters & Animals
+  56  Doors, Locks & Mechanisms
+  55  Font, Symbols & Signs
+  54  Characters & NPCs
+  47  Potions, Food & Loot
+  33  Nature & Foliage
+  17  VFX & Magic
+
+SHEET ORDER INDEX (every sprite, row by row)
+================================================================================
+ROW 0 (#0000 - #0048)
+--------------------------------------------------------------------------------
+#0000 | r0,c0 | Empty Background Tile | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0000.png
+#0001 | r0,c1 | Sparse Dirt Pebbles and Grass Blades | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0001.png
+#0002 | r0,c2 | Scattered Gravel and Small Stones | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0002.png
+#0003 | r0,c3 | Cobblestone Pavement Patch | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0003.png
+#0004 | r0,c4 | Cracked Flagstone Floor Tile | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0004.png
+#0005 | r0,c5 | Sparse Green Grass Tufts | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0005.png
+#0006 | r0,c6 | Wildflowers and Grass Meadow Patch | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0006.png
+#0007 | r0,c7 | Dense Tall Grass Blades | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0007.png
+#0008 | r0,c8 | Dirt Path Vertical Track with Wheel Ruts | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0008.png
+#0009 | r0,c9 | Dirt Path Top-Left Outer Corner with Pebbles | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0009.png
+#0010 | r0,c10 | Dirt Path Left Edge Border | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0010.png
+#0011 | r0,c11 | Dirt Crossroads Four-Way Path Tile | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0011.png
+#0012 | r0,c12 | Dirt Path Rounded Top Dead-End Cap | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0012.png
+#0013 | r0,c13 | Street Curb Vertical Right Edge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0013.png
+#0014 | r0,c14 | Street Curb Edge with Storm Drain Grate | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0014.png
+#0015 | r0,c15 | Street Curb Bottom-Right Corner Edge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0015.png
+#0016 | r0,c16 | Herringbone Brick Sidewalk Pavement | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0016.png
+#0017 | r0,c17 | Diagonal Crossed Tile Pavement | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0017.png
+#0018 | r0,c18 | Stone Platform Top-Left Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0018.png
+#0019 | r0,c19 | Stone Platform Top Horizontal Ledge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0019.png
+#0020 | r0,c20 | Stone Platform Top-Right Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0020.png
+#0021 | r0,c21 | Wooden Ladder Top Rungs | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0021.png
+#0022 | r0,c22 | Dual Floor Spikes Trap | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0022.png
+#0023 | r0,c23 | Exclamation Item Block Active | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0023.png
+#0024 | r0,c24 | Hooded Cloak Traveler | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0024.png
+#0025 | r0,c25 | Bald Villager Standing | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0025.png
+#0026 | r0,c26 | Spearman Warrior with Sash | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0026.png
+#0027 | r0,c27 | Swordsman with Round Buckler and Sword | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0027.png
+#0028 | r0,c28 | Footman with Heater Shield and Broadsword | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0028.png
+#0029 | r0,c29 | Armored Guard with Tower Shield and Sword | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0029.png
+#0030 | r0,c30 | Heavy Plate Knight Unarmed | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0030.png
+#0031 | r0,c31 | Heavy Paladin with Kite Shield and Longsword | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0031.png
+#0032 | r0,c32 | Corinthian Great Helm with Nose Guard | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0032.png
+#0033 | r0,c33 | Open-Face Iron Barbute Helmet | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0033.png
+#0034 | r0,c34 | Rounded Nasal Infantry Helmet | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0034.png
+#0035 | r0,c35 | Kettle Hat Footman Helmet | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0035.png
+#0036 | r0,c36 | Spiked Horned Viking Helmet | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0036.png
+#0037 | r0,c37 | Visored Space or Motorcycle Helmet | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0037.png
+#0038 | r0,c38 | Brimmed Hard Hat Safari Helmet | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0038.png
+#0039 | r0,c39 | Pair of Leather Greaves Tall Boots | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0039.png
+#0040 | r0,c40 | Pair of Studded Armored Sabatons | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0040.png
+#0041 | r0,c41 | Pair of Open-Fingered Gloves | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0041.png
+#0042 | r0,c42 | Pair of Offset Leather Work Gloves | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0042.png
+#0043 | r0,c43 | Compact Sedan Car Facing Left | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0043.png
+#0044 | r0,c44 | Hatchback Car Facing Left | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0044.png
+#0045 | r0,c45 | Pickup Truck Facing Left | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0045.png
+#0046 | r0,c46 | City Van Front View | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0046.png
+#0047 | r0,c47 | Formula Race Car Top-Down View | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0047.png
+#0048 | r0,c48 | Empty Wheelchair Facing Left | Buildings & Vehicles > Accessibility & Mobility | tile_0048.png
+
+ROW 1 (#0049 - #0097)
+--------------------------------------------------------------------------------
+#0049 | r1,c0 | Small Conifer Pine Tree | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0049.png
+#0050 | r1,c1 | Layered Spruce Evergreen Tree | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0050.png
+#0051 | r1,c2 | Slender Cypress Tree | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0051.png
+#0052 | r1,c3 | Pair of Small Deciduous Trees | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0052.png
+#0053 | r1,c4 | Tall Round-Canopy Oak Tree | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0053.png
+#0054 | r1,c5 | Broad Flat-Topped Savanna Tree | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0054.png
+#0055 | r1,c6 | Tall Saguaro Cactus | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0055.png
+#0056 | r1,c7 | Cluster of Two Small Desert Cacti | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0056.png
+#0057 | r1,c8 | Dirt Terrain Left Edge with Grass Border | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0057.png
+#0058 | r1,c9 | Dirt Terrain Top-Left Rounded Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0058.png
+#0059 | r1,c10 | Dirt Terrain Right Edge with Grass Border | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0059.png
+#0060 | r1,c11 | Solid Packed Dirt Center Ground Tile | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0060.png
+#0061 | r1,c12 | Wide Dirt Mound Top Cap | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0061.png
+#0062 | r1,c13 | Dashed Road Centerline Vertical | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0062.png
+#0063 | r1,c14 | Dashed Road Centerline Top-Right Curve | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0063.png
+#0064 | r1,c15 | Dashed Road Centerline T-Intersection Up | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0064.png
+#0065 | r1,c16 | Dashed Road Centerline Four-Way Intersection | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0065.png
+#0066 | r1,c17 | Staggered Double Road Tire Tracks | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0066.png
+#0067 | r1,c18 | Stone Platform Left Vertical Wall | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0067.png
+#0068 | r1,c19 | Underground Cave Stone Cluster Fill | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0068.png
+#0069 | r1,c20 | Stone Platform Right Vertical Wall | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0069.png
+#0070 | r1,c21 | Wooden Ladder Middle Section | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0070.png
+#0071 | r1,c22 | Vertical Industrial Pipe Pillar Shaft | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0071.png
+#0072 | r1,c23 | Riveted Exclamation Block Inactive | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0072.png
+#0073 | r1,c24 | Bearded Wizard Holding Wooden Staff | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0073.png
+#0074 | r1,c25 | Brimmed-Hat Ranger with Walking Staff | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0074.png
+#0075 | r1,c26 | Long-Haired Maiden in Gown | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0075.png
+#0076 | r1,c27 | Tunic Peasant Man Standing | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0076.png
+#0077 | r1,c28 | Bandana Rogue Pirate Mercenary | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0077.png
+#0078 | r1,c29 | Bald Monk Brawler in Vest | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0078.png
+#0079 | r1,c30 | Hooded Cultist Sorceress | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0079.png
+#0080 | r1,c31 | Hooded Druid Warlock with Staff | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0080.png
+#0081 | r1,c32 | Leather Tunic Armor Vest | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0081.png
+#0082 | r1,c33 | Iron Breastplate Cuirass with Pauldrons | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0082.png
+#0083 | r1,c34 | Heavy Knight Plate Armor Chestpiece | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0083.png
+#0084 | r1,c35 | Ornate Paladin Winged Chest Armor | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0084.png
+#0085 | r1,c36 | Spiked Dark Lord Brigandine Armor | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0085.png
+#0086 | r1,c37 | Open Cloth Trench Coat Jacket | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0086.png
+#0087 | r1,c38 | Hooded Traveler Cloak Cape | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0087.png
+#0088 | r1,c39 | Pair of Leather Ankle Boots | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0088.png
+#0089 | r1,c40 | Pair of Buckled Adventurer Boots | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0089.png
+#0090 | r1,c41 | Pair of Heavy Leather Gauntlets | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0090.png
+#0091 | r1,c42 | Pair of Staggered Leather Mittens | Armor, Shields & Gear > Helmets, Armor, Boots & Gloves | tile_0091.png
+#0092 | r1,c43 | Delivery Van Facing Left | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0092.png
+#0093 | r1,c44 | Box Cargo Truck Facing Left | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0093.png
+#0094 | r1,c45 | Tow Flatbed Pickup Truck Facing Left | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0094.png
+#0095 | r1,c46 | Passenger Bus Front View | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0095.png
+#0096 | r1,c47 | Twin-Hull Fighter Spaceship Top View | Buildings & Vehicles > Cars, Trucks & Aircraft | tile_0096.png
+#0097 | r1,c48 | Empty Wheelchair Facing Right | Buildings & Vehicles > Accessibility & Mobility | tile_0097.png
+
+ROW 2 (#0098 - #0146)
+--------------------------------------------------------------------------------
+#0098 | r2,c0 | Clump of Tall Marsh Reeds | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0098.png
+#0099 | r2,c1 | Leafy Green Shrub Bush | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0099.png
+#0100 | r2,c2 | Hanging Jungle Vines Creeper | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0100.png
+#0101 | r2,c3 | Pair of Conifer Pine Saplings | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0101.png
+#0102 | r2,c4 | Fruit-Bearing Apple Tree Canopy | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0102.png
+#0103 | r2,c5 | Boulders and Small Rocks Cluster | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0103.png
+#0104 | r2,c6 | Leafless Dead Gnarled Tree | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0104.png
+#0105 | r2,c7 | Tropical Palm Tree | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0105.png
+#0106 | r2,c8 | Dirt Path Vertical Rutted Track | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0106.png
+#0107 | r2,c9 | Dirt Path Bottom-Left Corner with Pebbles | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0107.png
+#0108 | r2,c10 | Dirt Path Vertical Dual-Edge Track | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0108.png
+#0109 | r2,c11 | Dirt Path T-Junction Track | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0109.png
+#0110 | r2,c12 | Dirt Path Framed Square Clearing Top | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0110.png
+#0111 | r2,c13 | Pipe Track Vertical End Cap with Valve | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0111.png
+#0112 | r2,c14 | Pipe Track Vertical Straight with Center Joint | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0112.png
+#0113 | r2,c15 | Pipe Track Bottom-Right Elbow with Joint | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0113.png
+#0114 | r2,c16 | Pipe Track Four-Way Hub Junction | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0114.png
+#0115 | r2,c17 | Pipe Track T-Junction Right with Valve | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0115.png
+#0116 | r2,c18 | Stone Platform Bottom-Left Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0116.png
+#0117 | r2,c19 | Stone Platform Bottom Horizontal Edge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0117.png
+#0118 | r2,c20 | Stone Platform Bottom-Right Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0118.png
+#0119 | r2,c21 | Diagonal Tall Grass Patch | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0119.png
+#0120 | r2,c22 | Vertical Industrial Pipe Collar Joint | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0120.png
+#0121 | r2,c23 | Cross-Braced Wooden Crate Block | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0121.png
+#0122 | r2,c24 | Cloaked Wraith Assassin Figure | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0122.png
+#0123 | r2,c25 | Pointy-Eared Goblin Standing | Monsters & Animals > Goblins, Demons & Orcs | tile_0123.png
+#0124 | r2,c26 | Horned Demon Warrior | Monsters & Animals > Goblins, Demons & Orcs | tile_0124.png
+#0125 | r2,c27 | Horned Devil Holding Pitchfork Trident | Monsters & Animals > Goblins, Demons & Orcs | tile_0125.png
+#0126 | r2,c28 | Orc Raider Holding Cleaver Blade | Monsters & Animals > Goblins, Demons & Orcs | tile_0126.png
+#0127 | r2,c29 | Winged Gargoyle Imp Creature | Monsters & Animals > Goblins, Demons & Orcs | tile_0127.png
+#0128 | r2,c30 | Elf Ranger Holding Short Sword | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0128.png
+#0129 | r2,c31 | Wizard in Pointed Hat with Magic Staff | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0129.png
+#0130 | r2,c32 | Wooden Bludgeon Club | Weapons & Combat > Clubs, Polearms & Staves | tile_0130.png
+#0131 | r2,c33 | Spiked Wooden Kanabo Club | Weapons & Combat > Clubs, Polearms & Staves | tile_0131.png
+#0132 | r2,c34 | Heavy Knotted Caveman Club | Weapons & Combat > Clubs, Polearms & Staves | tile_0132.png
+#0133 | r2,c35 | Curved Reaper Scythe | Weapons & Combat > Clubs, Polearms & Staves | tile_0133.png
+#0134 | r2,c36 | Two-Handed War Scythe Polearm | Weapons & Combat > Clubs, Polearms & Staves | tile_0134.png
+#0135 | r2,c37 | Wooden Round Shield with Cross Boss | Armor, Shields & Gear > Shields | tile_0135.png
+#0136 | r2,c38 | Iron-Rimmed Round Buckler Shield | Armor, Shields & Gear > Shields | tile_0136.png
+#0137 | r2,c39 | Banded Wooden Targe Shield | Armor, Shields & Gear > Shields | tile_0137.png
+#0138 | r2,c40 | Polished Steel Mirror Round Shield | Armor, Shields & Gear > Shields | tile_0138.png
+#0139 | r2,c41 | Rolled Parchment Bandage Cylinder | Potions, Food & Loot > Treasure, Keys & Relics | tile_0139.png
+#0140 | r2,c42 | U-Shaped Magnet Clasp | Potions, Food & Loot > Treasure, Keys & Relics | tile_0140.png
+#0141 | r2,c43 | Three-Pointed Golden Royal Crown | Armor, Shields & Gear > Crowns & Hats | tile_0141.png
+#0142 | r2,c44 | Jeweled Five-Pointed Emperor Crown | Armor, Shields & Gear > Crowns & Hats | tile_0142.png
+#0143 | r2,c45 | Tall Gentleman Top Hat | Armor, Shields & Gear > Crowns & Hats | tile_0143.png
+#0144 | r2,c46 | Wide-Brimmed Straw Sun Hat | Armor, Shields & Gear > Crowns & Hats | tile_0144.png
+#0145 | r2,c47 | Adventurer Hooded Cowl Hat | Armor, Shields & Gear > Crowns & Hats | tile_0145.png
+#0146 | r2,c48 | Person Seated in Wheelchair Facing Left | Characters & NPCs > Townsfolk & Adventurers | tile_0146.png
+
+ROW 3 (#0147 - #0195)
+--------------------------------------------------------------------------------
+#0147 | r3,c0 | Low Wooden Picket Fence Bottom Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0147.png
+#0148 | r3,c1 | Double-Rail Wooden Ranch Fence | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0148.png
+#0149 | r3,c2 | Wooden Palisade Picket Fence Section | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0149.png
+#0150 | r3,c3 | Wooden Plank Walkway Vertical Left Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0150.png
+#0151 | r3,c4 | Parallel Wooden Fence Rails Vertical | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0151.png
+#0152 | r3,c5 | Tall Iron Cemetery Bars Fence | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0152.png
+#0153 | r3,c6 | Barbed Wire Horizontal Fence Barrier | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0153.png
+#0154 | r3,c7 | Double-Line Dark Trim Left Edge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0154.png
+#0155 | r3,c8 | Double-Line Dark Trim Top-Left Outer Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0155.png
+#0156 | r3,c9 | Double-Line Dark Trim Bottom-Left Inner Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0156.png
+#0157 | r3,c10 | Double-Line Dark Narrow Vertical Corridor | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0157.png
+#0158 | r3,c11 | Double-Line Dark Top Dead-End Arch | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0158.png
+#0159 | r3,c12 | Double-Line Dark Right Edge with Inner Turn | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0159.png
+#0160 | r3,c13 | Thick White Path Vertical Bottom Stub | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0160.png
+#0161 | r3,c14 | Thick White Path Vertical Straight | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0161.png
+#0162 | r3,c15 | Thick White Path Bottom-Right Corner Bend | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0162.png
+#0163 | r3,c16 | Thick White Path Four-Way Crossroads | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0163.png
+#0164 | r3,c17 | Thick White Path T-Junction Right | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0164.png
+#0165 | r3,c18 | Stone Cave Ceiling Rubble Right Cluster | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0165.png
+#0166 | r3,c19 | Stone Cave Ceiling Rubble Left Cluster | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0166.png
+#0167 | r3,c20 | Stone Platform Upward-Right 45-Degree Slope | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0167.png
+#0168 | r3,c21 | Stone Platform Downward-Right 45-Degree Slope | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0168.png
+#0169 | r3,c22 | Framed Hollow Metal Block | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0169.png
+#0170 | r3,c23 | Checkered Iron Mesh Platform Block | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0170.png
+#0171 | r3,c24 | Muscular Ogre Barbarian Brute | Characters & NPCs > Warriors & Heroes | tile_0171.png
+#0172 | r3,c25 | Armored Cyborg Sci-Fi Trooper | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0172.png
+#0173 | r3,c26 | Visored Knight Space Marine | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0173.png
+#0174 | r3,c27 | Astronaut Hazmat Suit Explorer | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0174.png
+#0175 | r3,c28 | Crowned King in Royal Robes | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0175.png
+#0176 | r3,c29 | Crowned Queen in Royal Gown | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0176.png
+#0177 | r3,c30 | Young Boy Villager Child | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0177.png
+#0178 | r3,c31 | Young Girl with Pigtails | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0178.png
+#0179 | r3,c32 | Pointed Iron Javelin Spear | Weapons & Combat > Clubs, Polearms & Staves | tile_0179.png
+#0180 | r3,c33 | Broadhead Hunting Boar Spear | Weapons & Combat > Clubs, Polearms & Staves | tile_0180.png
+#0181 | r3,c34 | Wooden Fishing Rod with Hooked Line | Weapons & Combat > Clubs, Polearms & Staves | tile_0181.png
+#0182 | r3,c35 | Cross-Hilted Partisan Polearm | Weapons & Combat > Clubs, Polearms & Staves | tile_0182.png
+#0183 | r3,c36 | Barbed Harpoon Pike Spear | Weapons & Combat > Clubs, Polearms & Staves | tile_0183.png
+#0184 | r3,c37 | Wooden Heater Shield with Crest | Armor, Shields & Gear > Shields | tile_0184.png
+#0185 | r3,c38 | Iron Knight Shield with Vertical Stripe | Armor, Shields & Gear > Shields | tile_0185.png
+#0186 | r3,c39 | Crusader Cross Tower Shield | Armor, Shields & Gear > Shields | tile_0186.png
+#0187 | r3,c40 | Banded Wooden Pavise Shield | Armor, Shields & Gear > Shields | tile_0187.png
+#0188 | r3,c41 | Large Embossed Gold Coin Medallion | Potions, Food & Loot > Treasure, Keys & Relics | tile_0188.png
+#0189 | r3,c42 | Lit Wooden Torch Diagonal | Armor, Shields & Gear > Torches & Utility Gear | tile_0189.png
+#0190 | r3,c43 | Blazing Firebrand Torch | Armor, Shields & Gear > Torches & Utility Gear | tile_0190.png
+#0191 | r3,c44 | Ornate Golden Brazier Torch | Armor, Shields & Gear > Torches & Utility Gear | tile_0191.png
+#0192 | r3,c45 | Buckled Leather Utility Belt | Armor, Shields & Gear > Torches & Utility Gear | tile_0192.png
+#0193 | r3,c46 | Metal Garden Watering Can | Armor, Shields & Gear > Torches & Utility Gear | tile_0193.png
+#0194 | r3,c47 | Metal Water Bucket with Handle | Armor, Shields & Gear > Torches & Utility Gear | tile_0194.png
+#0195 | r3,c48 | Person Seated in Wheelchair Facing Right | Characters & NPCs > Townsfolk & Adventurers | tile_0195.png
+
+ROW 4 (#0196 - #0244)
+--------------------------------------------------------------------------------
+#0196 | r4,c0 | Chain-Link Wire Mesh Fence Panel | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0196.png
+#0197 | r4,c1 | Framed Diagonal Wire Lattice Fence | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0197.png
+#0198 | r4,c2 | Woven Diamond Chain-Link Fence Section | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0198.png
+#0199 | r4,c3 | Solid Wooden Gate Door Leaf | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0199.png
+#0200 | r4,c4 | Open Fence Gateway Posts Vertical | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0200.png
+#0201 | r4,c5 | Ornate Wrought-Iron Cemetery Gate | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0201.png
+#0202 | r4,c6 | Arched Wooden Footbridge Horizontal | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0202.png
+#0203 | r4,c7 | Smooth Plank Bridge Deck Horizontal | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0203.png
+#0204 | r4,c8 | Water River Vertical Channel with Banks | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0204.png
+#0205 | r4,c9 | Water Shoreline Top-Left Curved Bank | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0205.png
+#0206 | r4,c10 | Water Shoreline Left Bank Edge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0206.png
+#0207 | r4,c11 | Water Four-Way River Intersection | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0207.png
+#0208 | r4,c12 | Water Rounded Top Cove Springhead | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0208.png
+#0209 | r4,c13 | Hollow Double-Line Track Vertical Bottom Cap | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0209.png
+#0210 | r4,c14 | Hollow Double-Line Track Vertical Straight | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0210.png
+#0211 | r4,c15 | Hollow Double-Line Track Top-Left Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0211.png
+#0212 | r4,c16 | Hollow Double-Line Track Four-Way Crossroads | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0212.png
+#0213 | r4,c17 | Hollow Double-Line Track T-Junction Right | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0213.png
+#0214 | r4,c18 | Stone Cave Floor Rubble Top-Right Cluster | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0214.png
+#0215 | r4,c19 | Stone Cave Floor Rubble Top-Left Cluster | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0215.png
+#0216 | r4,c20 | Stone Platform Inverted Ceiling Slope Left | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0216.png
+#0217 | r4,c21 | Stone Platform Inverted Ceiling Slope Right | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0217.png
+#0218 | r4,c22 | Spinning Gold Coin Collectible | Potions, Food & Loot > Treasure, Keys & Relics | tile_0218.png
+#0219 | r4,c23 | Faceted Blue Diamond Gem | Potions, Food & Loot > Treasure, Keys & Relics | tile_0219.png
+#0220 | r4,c24 | Hooded Parka Villager | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0220.png
+#0221 | r4,c25 | Elderly Man Leaning on Walking Cane | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0221.png
+#0222 | r4,c26 | Sheriff Cowboy in Stetson Hat | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0222.png
+#0223 | r4,c27 | Sombrero Mariachi Traveler | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0223.png
+#0224 | r4,c28 | Gentleman Detective in Fedora with Cane | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0224.png
+#0225 | r4,c29 | Town Citizen in Buttoned Coat | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0225.png
+#0226 | r4,c30 | Robed Merchant Scholar | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0226.png
+#0227 | r4,c31 | Farmer Worker in Overalls | Characters & NPCs > Heroes, Mages & Townsfolk | tile_0227.png
+#0228 | r4,c32 | Wooden Shepherd Crook Staff | Weapons & Combat > Clubs, Polearms & Staves | tile_0228.png
+#0229 | r4,c33 | Crystal-Tipped Arcane Mage Staff | Weapons & Combat > Clubs, Polearms & Staves | tile_0229.png
+#0230 | r4,c34 | Orb-Topped Sorcerer Scepter | Weapons & Combat > Clubs, Polearms & Staves | tile_0230.png
+#0231 | r4,c35 | Pronged Druid Ritual Staff | Weapons & Combat > Clubs, Polearms & Staves | tile_0231.png
+#0232 | r4,c36 | Spiked Iron Morning Star Club | Weapons & Combat > Clubs, Polearms & Staves | tile_0232.png
+#0233 | r4,c37 | Crossed Buckler Kite Shield | Armor, Shields & Gear > Shields | tile_0233.png
+#0234 | r4,c38 | Rectangular Roman Scutum Tower Shield | Armor, Shields & Gear > Shields | tile_0234.png
+#0235 | r4,c39 | Quartered Heraldic Heater Shield | Armor, Shields & Gear > Shields | tile_0235.png
+#0236 | r4,c40 | Spiked Bossed Fortress Shield | Armor, Shields & Gear > Shields | tile_0236.png
+#0237 | r4,c41 | Stacked Gold Coins Pile | Potions, Food & Loot > Treasure, Keys & Relics | tile_0237.png
+#0238 | r4,c42 | Scattered Silver Coins and Pouch | Potions, Food & Loot > Treasure, Keys & Relics | tile_0238.png
+#0239 | r4,c43 | Paper Dollar Banknote Bill | Potions, Food & Loot > Treasure, Keys & Relics | tile_0239.png
+#0240 | r4,c44 | Tied Money Sack with Currency Symbol | Potions, Food & Loot > Treasure, Keys & Relics | tile_0240.png
+#0241 | r4,c45 | Tied Leather Coin Purse Pouch | Armor, Shields & Gear > Bags & Containers | tile_0241.png
+#0242 | r4,c46 | Coiled Woven Basket Bowl | Armor, Shields & Gear > Bags & Containers | tile_0242.png
+#0243 | r4,c47 | Adventurer Leather Backpack Rucksack | Armor, Shields & Gear > Bags & Containers | tile_0243.png
+#0244 | r4,c48 | Blank Wooden Signpost Speech Bubble | Furniture & Props > Signs & Notices | tile_0244.png
+
+ROW 5 (#0245 - #0293)
+--------------------------------------------------------------------------------
+#0245 | r5,c0 | Minecart Railway Track Vertical | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0245.png
+#0246 | r5,c1 | Broken Damaged Railway Track Vertical | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0246.png
+#0247 | r5,c2 | Curved Railway Track Right Turn | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0247.png
+#0248 | r5,c3 | Four-Way Railway Crossing Junction | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0248.png
+#0249 | r5,c4 | Railway Track Diagonal Switch Siding | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0249.png
+#0250 | r5,c5 | Spiked Wooden Palisade Barricade | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0250.png
+#0251 | r5,c6 | Arched Timber Bridge Span | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0251.png
+#0252 | r5,c7 | Wooden Slat Footbridge Horizontal | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0252.png
+#0253 | r5,c8 | Solid Deep Water Center Tile | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0253.png
+#0254 | r5,c9 | Water Shoreline Left Straight Edge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0254.png
+#0255 | r5,c10 | Water Shoreline Top-Left Rounded Edge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0255.png
+#0256 | r5,c11 | Solid Calm Water Surface Tile | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0256.png
+#0257 | r5,c12 | Narrow Winding Stream Vertical | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0257.png
+#0258 | r5,c13 | Narrow Winding Stream Top-Left Bend | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0258.png
+#0259 | r5,c14 | Round Water Oasis Pond | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0259.png
+#0260 | r5,c15 | Rickety Broken Wooden Rope Bridge | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0260.png
+#0261 | r5,c16 | Sturdy Wooden Railed Bridge Horizontal | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0261.png
+#0262 | r5,c17 | Ornate Crenellated Stone Bridge Span | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0262.png
+#0263 | r5,c18 | Floating Crumbling Ledge Platform | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0263.png
+#0264 | r5,c19 | Conical Green Topiary Bush | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0264.png
+#0265 | r5,c20 | Round Dotted Green Hedge Sphere | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0265.png
+#0266 | r5,c21 | Red Springboard Pad Compressed | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0266.png
+#0267 | r5,c22 | Red Springboard Pad Half-Extended | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0267.png
+#0268 | r5,c23 | Red Springboard Pad Fully Sprung | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0268.png
+#0269 | r5,c24 | Giant Scorpion Monster | Monsters & Animals > Insects & Arachnids | tile_0269.png
+#0270 | r5,c25 | Giant Mud Crab Creature | Monsters & Animals > Insects & Arachnids | tile_0270.png
+#0271 | r5,c26 | Winged Wasp Hornet Insect | Monsters & Animals > Insects & Arachnids | tile_0271.png
+#0272 | r5,c27 | Spiny Cave Centipede Bug | Monsters & Animals > Insects & Arachnids | tile_0272.png
+#0273 | r5,c28 | Giant Cave Spider Monster | Monsters & Animals > Insects & Arachnids | tile_0273.png
+#0274 | r5,c29 | Horned Stag Beetle Monster | Monsters & Animals > Insects & Arachnids | tile_0274.png
+#0275 | r5,c30 | Armored Scarab Tick Creature | Monsters & Animals > Insects & Arachnids | tile_0275.png
+#0276 | r5,c31 | Small Flying Mosquito Swarm Bug | Monsters & Animals > Insects & Arachnids | tile_0276.png
+#0277 | r5,c32 | Flame-Tipped Pyromancer Wand Staff | Weapons & Combat > Clubs, Polearms & Staves | tile_0277.png
+#0278 | r5,c33 | Crescent-Moon Cleric Crozier Staff | Weapons & Combat > Clubs, Polearms & Staves | tile_0278.png
+#0279 | r5,c34 | Jeweled Royal Scepter Rod | Weapons & Combat > Clubs, Polearms & Staves | tile_0279.png
+#0280 | r5,c35 | Three-Pronged Poseidon Trident | Weapons & Combat > Clubs, Polearms & Staves | tile_0280.png
+#0281 | r5,c36 | Anchor-Tipped Halberd Polearm | Weapons & Combat > Clubs, Polearms & Staves | tile_0281.png
+#0282 | r5,c37 | Wooden Hunting Shortbow with Arrow | Weapons & Combat > Bows & Arrows | tile_0282.png
+#0283 | r5,c38 | Recurve Composite Bow with Arrow | Weapons & Combat > Bows & Arrows | tile_0283.png
+#0284 | r5,c39 | Heavy Drawn Crossbow Bow | Weapons & Combat > Bows & Arrows | tile_0284.png
+#0285 | r5,c40 | Feathered Wooden Arrow Diagonal | Weapons & Combat > Bows & Arrows | tile_0285.png
+#0286 | r5,c41 | Barbed Broken Arrow Diagonal | Weapons & Combat > Bows & Arrows | tile_0286.png
+#0287 | r5,c42 | Iron Digging Shovel Spade | Armor, Shields & Gear > Tools & Books | tile_0287.png
+#0288 | r5,c43 | Miner Steel Pickaxe | Armor, Shields & Gear > Tools & Books | tile_0288.png
+#0289 | r5,c44 | Metal Crowbar Pry Bar | Armor, Shields & Gear > Tools & Books | tile_0289.png
+#0290 | r5,c45 | Bound Hardcover Spellbook Tome | Armor, Shields & Gear > Tools & Books | tile_0290.png
+#0291 | r5,c46 | Open Torn Notebook Pages | Armor, Shields & Gear > Tools & Books | tile_0291.png
+#0292 | r5,c47 | Leather Doctor Briefcase Satchel | Armor, Shields & Gear > Tools & Books | tile_0292.png
+#0293 | r5,c48 | Sleeping Zzz Speech Bubble Sign | Furniture & Props > Signs & Notices | tile_0293.png
+
+ROW 6 (#0294 - #0342)
+--------------------------------------------------------------------------------
+#0294 | r6,c0 | Tall Wooden Ladder Section | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0294.png
+#0295 | r6,c1 | Damaged Crooked Wooden Ladder | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0295.png
+#0296 | r6,c2 | Stone Staircase Ascending Right | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0296.png
+#0297 | r6,c3 | Dungeon Stairwell Descending into Floor | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0297.png
+#0298 | r6,c4 | Wide Wooden Porch Steps | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0298.png
+#0299 | r6,c5 | Tall Wooden Bookshelf Filled with Tomes | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0299.png
+#0300 | r6,c6 | Draped Wooden Doorway Curtain Arch | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0300.png
+#0301 | r6,c7 | Round Wooden Wash Tub Trough | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0301.png
+#0302 | r6,c8 | Closed Wooden Treasure Chest | Potions, Food & Loot > Treasure, Keys & Relics | tile_0302.png
+#0303 | r6,c9 | Iron-Banded Wooden Treasure Chest | Potions, Food & Loot > Treasure, Keys & Relics | tile_0303.png
+#0304 | r6,c10 | Ornate Silver Mesh Treasure Chest | Potions, Food & Loot > Treasure, Keys & Relics | tile_0304.png
+#0305 | r6,c11 | Opened Treasure Chest with Loot | Potions, Food & Loot > Treasure, Keys & Relics | tile_0305.png
+#0306 | r6,c12 | Tilled Farmland Furrows Soil | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0306.png
+#0307 | r6,c13 | Four Sprouting Seedlings Crop Patch | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0307.png
+#0308 | r6,c14 | Four Growing Herb Stalks Crop Patch | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0308.png
+#0309 | r6,c15 | Four Ripened Cabbage Heads Crop Patch | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0309.png
+#0310 | r6,c16 | Four Flowering Tulip Crops Patch | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0310.png
+#0311 | r6,c17 | Pair of Harvested Turnip Sprouts | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0311.png
+#0312 | r6,c18 | Thick Ancient Tree Trunk Base | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0312.png
+#0313 | r6,c19 | Bare Tree Trunk with Side Branch | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0313.png
+#0314 | r6,c20 | Slender Dead Tree Trunk Snag | Nature & Foliage > Trees, Plants, Crops & Rocks | tile_0314.png
+#0315 | r6,c21 | Overhanging Grassy Ledge Left End | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0315.png
+#0316 | r6,c22 | Overhanging Grassy Ledge Middle Span | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0316.png
+#0317 | r6,c23 | Overhanging Grassy Ledge Right End | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0317.png
+#0318 | r6,c24 | Bearded Dwarven Gnome | Characters & NPCs > Adventurers & Cultists | tile_0318.png
+#0319 | r6,c25 | Pirate Captain in Tricorn Hat | Characters & NPCs > Adventurers & Cultists | tile_0319.png
+#0320 | r6,c26 | Pointed-Hood Cultist Monk | Characters & NPCs > Adventurers & Cultists | tile_0320.png
+#0321 | r6,c27 | Floating Banshee Ghost Spirit | Monsters & Animals > Undead, Ghosts & Golems | tile_0321.png
+#0322 | r6,c28 | Hulking Cave Cyclops Troll | Monsters & Animals > Undead, Ghosts & Golems | tile_0322.png
+#0323 | r6,c29 | Undead Skeleton Warrior | Monsters & Animals > Undead, Ghosts & Golems | tile_0323.png
+#0324 | r6,c30 | Blocky Stone Golem Automaton | Monsters & Animals > Undead, Ghosts & Golems | tile_0324.png
+#0325 | r6,c31 | Heavy Armored Mech Suit | Monsters & Animals > Undead, Ghosts & Golems | tile_0325.png
+#0326 | r6,c32 | Short Iron Dagger Dirk | Weapons & Combat > Daggers & Shortswords | tile_0326.png
+#0327 | r6,c33 | Broad-Bladed Cinquedea Shortsword | Weapons & Combat > Daggers & Shortswords | tile_0327.png
+#0328 | r6,c34 | Slender Stiletto Rondel Dagger | Weapons & Combat > Daggers & Shortswords | tile_0328.png
+#0329 | r6,c35 | Roman Gladius Shortsword | Weapons & Combat > Daggers & Shortswords | tile_0329.png
+#0330 | r6,c36 | Ornate Jeweled Ritual Dagger | Weapons & Combat > Daggers & Shortswords | tile_0330.png
+#0331 | r6,c37 | Simple Curved Wooden Bow | Weapons & Combat > Bows & Quivers | tile_0331.png
+#0332 | r6,c38 | Strung Elven Longbow | Weapons & Combat > Bows & Quivers | tile_0332.png
+#0333 | r6,c39 | Reinforced Composite War Bow | Weapons & Combat > Bows & Quivers | tile_0333.png
+#0334 | r6,c40 | Notched Hunter Recurve Bow | Weapons & Combat > Bows & Quivers | tile_0334.png
+#0335 | r6,c41 | Heavy Horn Longbow | Weapons & Combat > Bows & Quivers | tile_0335.png
+#0336 | r6,c42 | Leather Quiver Sling Pouch | Weapons & Combat > Bows & Quivers | tile_0336.png
+#0337 | r6,c43 | Copper Band Ring with Gem | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0337.png
+#0338 | r6,c44 | Silver Diamond Engagement Ring | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0338.png
+#0339 | r6,c45 | Gold Signet Ring with Gem | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0339.png
+#0340 | r6,c46 | Sapphire Magic Ring | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0340.png
+#0341 | r6,c47 | Tufted Floor Cushion Mat | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0341.png
+#0342 | r6,c48 | Left-Arrow Wooden Signpost | Furniture & Props > Signs & Notices | tile_0342.png
+
+ROW 7 (#0343 - #0391)
+--------------------------------------------------------------------------------
+#0343 | r7,c0 | Round Pedestal Cafe Table | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0343.png
+#0344 | r7,c1 | Wooden Lectern Podium Stand | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0344.png
+#0345 | r7,c2 | Craftsman Workbench Anvil Table | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0345.png
+#0346 | r7,c3 | Half-Height Wooden Bookcase | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0346.png
+#0347 | r7,c4 | Writer Desk with Quill and Scroll | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0347.png
+#0348 | r7,c5 | Double-Door Wooden Wardrobe Cabinet | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0348.png
+#0349 | r7,c6 | Long Wooden Banquet Table Left End | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0349.png
+#0350 | r7,c7 | Long Wooden Banquet Table Middle Section | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0350.png
+#0351 | r7,c8 | Long Wooden Banquet Table Right End | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0351.png
+#0352 | r7,c9 | Two-Knob Wooden Dresser Chest | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0352.png
+#0353 | r7,c10 | Low Wooden Bench Side Table | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0353.png
+#0354 | r7,c11 | Kitchen Sink Countertop Cabinet | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0354.png
+#0355 | r7,c12 | Upright Refrigerator Appliance | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0355.png
+#0356 | r7,c13 | Front-Load Washing Machine | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0356.png
+#0357 | r7,c14 | Hanging Blacksmith Shop Signboard | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0357.png
+#0358 | r7,c15 | Hanging Tavern Mug Signboard | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0358.png
+#0359 | r7,c16 | Wooden Town Bulletin Board on Posts | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0359.png
+#0360 | r7,c17 | Red Hanging Market Banner Arch | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0360.png
+#0361 | r7,c18 | Blue Alien Bug Monster Idle | Monsters & Animals > Platformer Critters | tile_0361.png
+#0362 | r7,c19 | Blue Alien Bug Monster Step Left | Monsters & Animals > Platformer Critters | tile_0362.png
+#0363 | r7,c20 | Blue Alien Bug Monster Step Right | Monsters & Animals > Platformer Critters | tile_0363.png
+#0364 | r7,c21 | Blue Alien Bug Monster Arms Raised | Monsters & Animals > Platformer Critters | tile_0364.png
+#0365 | r7,c22 | Blue Alien Bug Monster Leaping | Monsters & Animals > Platformer Critters | tile_0365.png
+#0366 | r7,c23 | Blue Alien Bug Monster Squished | Monsters & Animals > Platformer Critters | tile_0366.png
+#0367 | r7,c24 | Clay Golem Mannequin Figure | Monsters & Animals > Farm Animals & Pets | tile_0367.png
+#0368 | r7,c25 | Swimming Duck Waterfowl | Monsters & Animals > Farm Animals & Pets | tile_0368.png
+#0369 | r7,c26 | Clucking Farm Chicken Hen | Monsters & Animals > Farm Animals & Pets | tile_0369.png
+#0370 | r7,c27 | Spotted Dairy Cow | Monsters & Animals > Farm Animals & Pets | tile_0370.png
+#0371 | r7,c28 | Standing Farm Horse | Monsters & Animals > Farm Animals & Pets | tile_0371.png
+#0372 | r7,c29 | Farm Piglet Boar | Monsters & Animals > Farm Animals & Pets | tile_0372.png
+#0373 | r7,c30 | Sitting Domestic Cat | Monsters & Animals > Farm Animals & Pets | tile_0373.png
+#0374 | r7,c31 | Trotting Hound Dog | Monsters & Animals > Farm Animals & Pets | tile_0374.png
+#0375 | r7,c32 | Knightly Arming Sword | Weapons & Combat > Swords & Greatswords | tile_0375.png
+#0376 | r7,c33 | Heavy Broadsword with Crossguard | Weapons & Combat > Swords & Greatswords | tile_0376.png
+#0377 | r7,c34 | Slender Fencing Estoc Sword | Weapons & Combat > Swords & Greatswords | tile_0377.png
+#0378 | r7,c35 | Straight Knight Longsword | Weapons & Combat > Swords & Greatswords | tile_0378.png
+#0379 | r7,c36 | Curved Pirate Cutlass Sabre | Weapons & Combat > Swords & Greatswords | tile_0379.png
+#0380 | r7,c37 | Heavy Iron War Hammer | Weapons & Combat > Axes, Hammers & Maces | tile_0380.png
+#0381 | r7,c38 | Double-Bit Battle Axe | Weapons & Combat > Axes, Hammers & Maces | tile_0381.png
+#0382 | r7,c39 | Ornate Dwarven Greataxe | Weapons & Combat > Axes, Hammers & Maces | tile_0382.png
+#0383 | r7,c40 | Single-Bladed Bearded Hatchet | Weapons & Combat > Axes, Hammers & Maces | tile_0383.png
+#0384 | r7,c41 | Heavy Executioner Halberd Axe | Weapons & Combat > Axes, Hammers & Maces | tile_0384.png
+#0385 | r7,c42 | Woodcutter Hand Tomahawk | Weapons & Combat > Axes, Hammers & Maces | tile_0385.png
+#0386 | r7,c43 | Bronze Amulet Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0386.png
+#0387 | r7,c44 | Silver Pearl Pendant Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0387.png
+#0388 | r7,c45 | Gold Chain Locket Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0388.png
+#0389 | r7,c46 | Sapphire Gem Talisman Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0389.png
+#0390 | r7,c47 | Folded Cloth Shirt Garment | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0390.png
+#0391 | r7,c48 | Hanging Potion Bottle Signboard | Furniture & Props > Signs & Notices | tile_0391.png
+
+ROW 8 (#0392 - #0440)
+--------------------------------------------------------------------------------
+#0392 | r8,c0 | Ornate Standing Dressing Mirror | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0392.png
+#0393 | r8,c1 | Upholstered Dining Chair Stool | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0393.png
+#0394 | r8,c2 | Framed Wall Painting Blackboard | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0394.png
+#0395 | r8,c3 | Low Wooden Platform Bed Frame Left | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0395.png
+#0396 | r8,c4 | Low Wooden Platform Bed Frame Middle | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0396.png
+#0397 | r8,c5 | Single Wooden Bed with Pillow and Blanket | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0397.png
+#0398 | r8,c6 | Wide Wooden Bed Left Headboard Half | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0398.png
+#0399 | r8,c7 | Wide Wooden Bed Right Footboard Half | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0399.png
+#0400 | r8,c8 | Brick Hearth Fireplace Oven | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0400.png
+#0401 | r8,c9 | Cozy Wooden Armchair Throne | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0401.png
+#0402 | r8,c10 | Round Swivel Stool Basin | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0402.png
+#0403 | r8,c11 | Kitchen Stove Range with Two Burners | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0403.png
+#0404 | r8,c12 | Double-Drawer Kitchen Sideboard | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0404.png
+#0405 | r8,c13 | Kitchen Oven with Glass Window | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0405.png
+#0406 | r8,c14 | Left-Bracket Hanging Boot Shop Sign | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0406.png
+#0407 | r8,c15 | Left-Bracket Hanging Tavern Mug Sign | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0407.png
+#0408 | r8,c16 | Vertical Banquet Table Top End | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0408.png
+#0409 | r8,c17 | Tall Red Checkpoint Flag on Pole | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0409.png
+#0410 | r8,c18 | Yellow Horned Imp Monster Idle | Monsters & Animals > Platformer Critters | tile_0410.png
+#0411 | r8,c19 | Yellow Horned Imp Monster Step Left | Monsters & Animals > Platformer Critters | tile_0411.png
+#0412 | r8,c20 | Yellow Horned Imp Monster Step Right | Monsters & Animals > Platformer Critters | tile_0412.png
+#0413 | r8,c21 | Yellow Horned Imp Monster Cheering | Monsters & Animals > Platformer Critters | tile_0413.png
+#0414 | r8,c22 | Yellow Horned Imp Monster Jumping | Monsters & Animals > Platformer Critters | tile_0414.png
+#0415 | r8,c23 | Yellow Horned Imp Monster Squished | Monsters & Animals > Platformer Critters | tile_0415.png
+#0416 | r8,c24 | Outlined Ghost Apparition Silhouette | Monsters & Animals > Wild Beasts & Monsters | tile_0416.png
+#0417 | r8,c25 | Tentacled Octopus Kraken | Monsters & Animals > Wild Beasts & Monsters | tile_0417.png
+#0418 | r8,c26 | Flying Vampire Bat | Monsters & Animals > Wild Beasts & Monsters | tile_0418.png
+#0419 | r8,c27 | gelatinous Blob Slime Monster | Monsters & Animals > Wild Beasts & Monsters | tile_0419.png
+#0420 | r8,c28 | Coiled Cobra Snake Serpent | Monsters & Animals > Wild Beasts & Monsters | tile_0420.png
+#0421 | r8,c29 | Snapping Crocodile Beast | Monsters & Animals > Wild Beasts & Monsters | tile_0421.png
+#0422 | r8,c30 | Standing Grizzly Bear | Monsters & Animals > Wild Beasts & Monsters | tile_0422.png
+#0423 | r8,c31 | Leaping Fish Creature | Monsters & Animals > Wild Beasts & Monsters | tile_0423.png
+#0424 | r8,c32 | Heavy Claymore Greatsword | Weapons & Combat > Swords & Greatswords | tile_0424.png
+#0425 | r8,c33 | Wide-Bladed Executioner Greatsword | Weapons & Combat > Swords & Greatswords | tile_0425.png
+#0426 | r8,c34 | Notched Flamberge Broadsword | Weapons & Combat > Swords & Greatswords | tile_0426.png
+#0427 | r8,c35 | Runed Paladin Greatsword | Weapons & Combat > Swords & Greatswords | tile_0427.png
+#0428 | r8,c36 | Twin-Edged Heroic Buster Sword | Weapons & Combat > Swords & Greatswords | tile_0428.png
+#0429 | r8,c37 | Spiked Flanged Heavy Mace | Weapons & Combat > Axes, Hammers & Maces | tile_0429.png
+#0430 | r8,c38 | Crescent Double-Bladed Battleaxe | Weapons & Combat > Axes, Hammers & Maces | tile_0430.png
+#0431 | r8,c39 | Cross-Bladed Halberd Poleaxe | Weapons & Combat > Axes, Hammers & Maces | tile_0431.png
+#0432 | r8,c40 | Compact Dwarven Throwing Axe | Weapons & Combat > Axes, Hammers & Maces | tile_0432.png
+#0433 | r8,c41 | Round-Headed Cleric Maul | Weapons & Combat > Axes, Hammers & Maces | tile_0433.png
+#0434 | r8,c42 | Winged Battle Hatchet | Weapons & Combat > Axes, Hammers & Maces | tile_0434.png
+#0435 | r8,c43 | Copper Cross Rosary Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0435.png
+#0436 | r8,c44 | Silver Medallion Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0436.png
+#0437 | r8,c45 | Golden Sun Pendant Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0437.png
+#0438 | r8,c46 | Sapphire Tear Amulet Necklace | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0438.png
+#0439 | r8,c47 | Stretched Animal Hide Pelt Rug | Armor, Shields & Gear > Rings, Necklaces & Cloth | tile_0439.png
+#0440 | r8,c48 | Sharp-Cornered Framed UI Dialog Box | UI, Cursors & Controls > UI Dialog Frames | tile_0440.png
+
+ROW 9 (#0441 - #0489)
+--------------------------------------------------------------------------------
+#0441 | r9,c0 | Locked Blue Magic Door with Keyhole | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0441.png
+#0442 | r9,c1 | Shimmering Blue Forcefield Barrier Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0442.png
+#0443 | r9,c2 | Open Blue Portal Doorframe | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0443.png
+#0444 | r9,c3 | Closed Wooden Cabin Door with Handle | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0444.png
+#0445 | r9,c4 | Reinforced Grate-Window Dungeon Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0445.png
+#0446 | r9,c5 | Open Wooden Doorframe Archway | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0446.png
+#0447 | r9,c6 | Recessed Dark Doorway Passage | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0447.png
+#0448 | r9,c7 | Half-Open Swinging Wooden Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0448.png
+#0449 | r9,c8 | Paneled Wooden Front House Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0449.png
+#0450 | r9,c9 | Wide Wooden Barn Doorframe | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0450.png
+#0451 | r9,c10 | Arched Wooden Cellar Hobbit Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0451.png
+#0452 | r9,c11 | Side-Profile Dining Chair Facing Right | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0452.png
+#0453 | r9,c12 | Top-View Chair or Toilet Seat | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0453.png
+#0454 | r9,c13 | Pedestal Bathroom Washbasin Sink | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0454.png
+#0455 | r9,c14 | Clawfoot Porcelain Bathtub | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0455.png
+#0456 | r9,c15 | Wide Television Monitor on Stand | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0456.png
+#0457 | r9,c16 | Vertical Banquet Table Middle Span | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0457.png
+#0458 | r9,c17 | Waving Red Triangular Pennant Flag | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0458.png
+#0459 | r9,c18 | Green Antenna Slime Bug Idle | Monsters & Animals > Platformer Critters | tile_0459.png
+#0460 | r9,c19 | Green Antenna Slime Bug Step Left | Monsters & Animals > Platformer Critters | tile_0460.png
+#0461 | r9,c20 | Green Antenna Slime Bug Step Right | Monsters & Animals > Platformer Critters | tile_0461.png
+#0462 | r9,c21 | Green Antenna Slime Bug Cheering | Monsters & Animals > Platformer Critters | tile_0462.png
+#0463 | r9,c22 | Green Antenna Slime Bug Jumping | Monsters & Animals > Platformer Critters | tile_0463.png
+#0464 | r9,c23 | Green Antenna Slime Bug Squished | Monsters & Animals > Platformer Critters | tile_0464.png
+#0465 | r9,c24 | Hooded Lich Grim Reaper | Monsters & Animals > Undead & Spirits | tile_0465.png
+#0466 | r9,c25 | Masked Ninja Shinobi | Characters & NPCs > Specialists & Fantasy Folk | tile_0466.png
+#0467 | r9,c26 | Pointed-Hat Witch Sorceress | Characters & NPCs > Specialists & Fantasy Folk | tile_0467.png
+#0468 | r9,c27 | Bandaged Undead Mummy | Monsters & Animals > Undead & Spirits | tile_0468.png
+#0469 | r9,c28 | Deep-Sea Diving Suit Character | Characters & NPCs > Specialists & Fantasy Folk | tile_0469.png
+#0470 | r9,c29 | Armored Samurai Warrior | Characters & NPCs > Specialists & Fantasy Folk | tile_0470.png
+#0471 | r9,c30 | Chef Baker in Tall Hat | Characters & NPCs > Specialists & Fantasy Folk | tile_0471.png
+#0472 | r9,c31 | Mermaid with Fish Tail | Characters & NPCs > Specialists & Fantasy Folk | tile_0472.png
+#0473 | r9,c32 | Serrated Sawtooth Greatsword | Weapons & Combat > Blades & Rapiers | tile_0473.png
+#0474 | r9,c33 | Guarded Duelist Saber Foil | Weapons & Combat > Blades & Rapiers | tile_0474.png
+#0475 | r9,c34 | Straight Katana Blade | Weapons & Combat > Blades & Rapiers | tile_0475.png
+#0476 | r9,c35 | Cup-Hilted Slender Rapier | Weapons & Combat > Blades & Rapiers | tile_0476.png
+#0477 | r9,c36 | Barbed Demon Spine Sword | Weapons & Combat > Blades & Rapiers | tile_0477.png
+#0478 | r9,c37 | Compact Semi-Auto Handgun Pistol | Weapons & Combat > Firearms & Explosives | tile_0478.png
+#0479 | r9,c38 | Six-Shooter Revolver Pistol | Weapons & Combat > Firearms & Explosives | tile_0479.png
+#0480 | r9,c39 | Sawed-Off Shotgun Firearm | Weapons & Combat > Firearms & Explosives | tile_0480.png
+#0481 | r9,c40 | Tactical Assault Carbine Rifle | Weapons & Combat > Firearms & Explosives | tile_0481.png
+#0482 | r9,c41 | Compact Submachine Gun | Weapons & Combat > Firearms & Explosives | tile_0482.png
+#0483 | r9,c42 | Scoped Hunting Sniper Rifle | Weapons & Combat > Firearms & Explosives | tile_0483.png
+#0484 | r9,c43 | Heavy Rocket Launcher Bazooka | Weapons & Combat > Firearms & Explosives | tile_0484.png
+#0485 | r9,c44 | Open Ammo Supply Crate | Weapons & Combat > Firearms & Explosives | tile_0485.png
+#0486 | r9,c45 | Lit Round Black-Powder Bomb | Weapons & Combat > Firearms & Explosives | tile_0486.png
+#0487 | r9,c46 | Bundled Red Dynamite Sticks | Weapons & Combat > Firearms & Explosives | tile_0487.png
+#0488 | r9,c47 | Green Hand Grenade Canister | Weapons & Combat > Firearms & Explosives | tile_0488.png
+#0489 | r9,c48 | Ornate Notched UI Dialog Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0489.png
+
+ROW 10 (#0490 - #0538)
+--------------------------------------------------------------------------------
+#0490 | r10,c0 | Closed Blue Metal Padlock | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0490.png
+#0491 | r10,c1 | Blue Floor Pressure Plate Unpressed | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0491.png
+#0492 | r10,c2 | Blue Floor Pressure Plate Recessed | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0492.png
+#0493 | r10,c3 | Blue Floor Lever Tilted Left | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0493.png
+#0494 | r10,c4 | Blue Floor Lever Tilted Right | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0494.png
+#0495 | r10,c5 | Sealed Carved Stone Vault Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0495.png
+#0496 | r10,c6 | Recessed Keyhole Lock Block | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0496.png
+#0497 | r10,c7 | Slatted Metal Roll-Up Garage Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0497.png
+#0498 | r10,c8 | Thick White Stone Doorframe Arch | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0498.png
+#0499 | r10,c9 | Corner Grate Counter Alcove | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0499.png
+#0500 | r10,c10 | Half-Open Rolling Shutter Garage Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0500.png
+#0501 | r10,c11 | Minimalist Top-Left Wall Frame Corner | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0501.png
+#0502 | r10,c12 | Side-Profile Porcelain Toilet with Tank | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0502.png
+#0503 | r10,c13 | Desktop Radio Computer Console | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0503.png
+#0504 | r10,c14 | Crackling Wood Campfire with Sparks | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0504.png
+#0505 | r10,c15 | Roaring Fire Flame Blaze | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0505.png
+#0506 | r10,c16 | Vertical Banquet Table Bottom End with Legs | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0506.png
+#0507 | r10,c17 | Flat-Screen Monitor TV on Stand | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0507.png
+#0508 | r10,c18 | Glowing Green Shrine Terminal Booth | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0508.png
+#0509 | r10,c19 | Green A-Frame Camping Tent | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0509.png
+#0510 | r10,c20 | Ornate Red Woven Carpet Rug | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0510.png
+#0511 | r10,c21 | Red Hanging Vertical Shop Banner | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0511.png
+#0512 | r10,c22 | Festive String Bunting Garland Flags | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0512.png
+#0513 | r10,c23 | Golden Shop Dispenser Counter | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0513.png
+#0514 | r10,c24 | Character Portrait — Short-Haired Boy | Characters & NPCs > Character Portraits | tile_0514.png
+#0515 | r10,c25 | Character Portrait — Bob-Cut Girl | Characters & NPCs > Character Portraits | tile_0515.png
+#0516 | r10,c26 | Character Portrait — Mustachioed Man | Characters & NPCs > Character Portraits | tile_0516.png
+#0517 | r10,c27 | Character Portrait — Balding Elder | Characters & NPCs > Character Portraits | tile_0517.png
+#0518 | r10,c28 | Character Portrait — Curly-Haired Youth | Characters & NPCs > Character Portraits | tile_0518.png
+#0519 | r10,c29 | Character Portrait — Bearded Gentleman | Characters & NPCs > Character Portraits | tile_0519.png
+#0520 | r10,c30 | Character Portrait — Side-Bangs Rogue | Characters & NPCs > Character Portraits | tile_0520.png
+#0521 | r10,c31 | Character Portrait — Long-Haired Woman | Characters & NPCs > Character Portraits | tile_0521.png
+#0522 | r10,c32 | Round Golden Honeycomb Shield | Armor, Shields & Gear > Shields | tile_0522.png
+#0523 | r10,c33 | Blue Diamond Potion Crystal | Potions, Food & Loot > Potions & Alchemy | tile_0523.png
+#0524 | r10,c34 | Red Pill Capsule Ruby | Potions, Food & Loot > Treasure, Keys & Relics | tile_0524.png
+#0525 | r10,c35 | Solid White Mouse Cursor Arrow | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0525.png
+#0526 | r10,c36 | Outlined Mouse Pointer Cursor | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0526.png
+#0527 | r10,c37 | Framed Thick Arrow Cursor | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0527.png
+#0528 | r10,c38 | Sharp Standard Pointer Cursor | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0528.png
+#0529 | r10,c39 | Solid Red Heart Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0529.png
+#0530 | r10,c40 | Empty Red Heart Outline | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0530.png
+#0531 | r10,c41 | Half-Full Red Heart Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0531.png
+#0532 | r10,c42 | Full Framed Red Heart Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0532.png
+#0533 | r10,c43 | Blue Gamepad D-Pad Neutral | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0533.png
+#0534 | r10,c44 | Blue Gamepad D-Pad Up Pressed | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0534.png
+#0535 | r10,c45 | Blue Gamepad D-Pad Right Pressed | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0535.png
+#0536 | r10,c46 | Blue Gamepad D-Pad Down Pressed | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0536.png
+#0537 | r10,c47 | Blue Gamepad D-Pad Left Pressed | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0537.png
+#0538 | r10,c48 | Double-Bordered Ornate UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0538.png
+
+ROW 11 (#0539 - #0587)
+--------------------------------------------------------------------------------
+#0539 | r11,c0 | Blue Keyhole Lock Block | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0539.png
+#0540 | r11,c1 | Crumbling Stone Steps Ascending Right | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0540.png
+#0541 | r11,c2 | Low Ruined Stone Wall Blocks | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0541.png
+#0542 | r11,c3 | Wooden Market Stall Counter | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0542.png
+#0543 | r11,c4 | Blue Electrified Cage Grate | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0543.png
+#0544 | r11,c5 | Red Gabled Clay Roof Ridge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0544.png
+#0545 | r11,c6 | Red Clay Shingle Roof Slope | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0545.png
+#0546 | r11,c7 | Red Scalloped Shop Awning Eaves | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0546.png
+#0547 | r11,c8 | Wooden Step Scaffolding Ladder | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0547.png
+#0548 | r11,c9 | Arched Stone Furnace Chute | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0548.png
+#0549 | r11,c10 | Vaulted Stone Arch Doorway | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0549.png
+#0550 | r11,c11 | Arched Double-Window Shop Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0550.png
+#0551 | r11,c12 | Tall Stone Portal Pillars Arch | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0551.png
+#0552 | r11,c13 | Iron Portcullis Dungeon Gate | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0552.png
+#0553 | r11,c14 | Roadwork Construction Sawhorse Barrier | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0553.png
+#0554 | r11,c15 | Stacked Coins Poker Chips Pile | Potions, Food & Loot > Treasure, Keys & Relics | tile_0554.png
+#0555 | r11,c16 | Diagonal Wooden Wall Buttress Brace | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0555.png
+#0556 | r11,c17 | Ruined Wooden Frame Archway | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0556.png
+#0557 | r11,c18 | Green Slime Block Looking Right | Monsters & Animals > Slime Blocks | tile_0557.png
+#0558 | r11,c19 | Green Gelatinous Cube Center Block | Monsters & Animals > Slime Blocks | tile_0558.png
+#0559 | r11,c20 | Green Slime Block Looking Left | Monsters & Animals > Slime Blocks | tile_0559.png
+#0560 | r11,c21 | Simple Red Shinto Torii Gate | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0560.png
+#0561 | r11,c22 | Ornate Red Shinto Torii Shrine Arch | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0561.png
+#0562 | r11,c23 | Hanging Golden Temple Gong | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0562.png
+#0563 | r11,c24 | Diagonal Sword Slash Effect | VFX & Magic > Combat Slashes, Fire & Particles | tile_0563.png
+#0564 | r11,c25 | Curved Crescent Blade Swipe Arc | VFX & Magic > Combat Slashes, Fire & Particles | tile_0564.png
+#0565 | r11,c26 | Triple Claw Scratch Marks | VFX & Magic > Combat Slashes, Fire & Particles | tile_0565.png
+#0566 | r11,c27 | Explosion Impact Burst Splat | VFX & Magic > Combat Slashes, Fire & Particles | tile_0566.png
+#0567 | r11,c28 | Rising Fireball Flame Wisp | VFX & Magic > Combat Slashes, Fire & Particles | tile_0567.png
+#0568 | r11,c29 | Diagonal Meteor Fireball Projectile | VFX & Magic > Combat Slashes, Fire & Particles | tile_0568.png
+#0569 | r11,c30 | Crossed Hit Spark Impact Mark | VFX & Magic > Combat Slashes, Fire & Particles | tile_0569.png
+#0570 | r11,c31 | Glowing Flame Puddle Aura | VFX & Magic > Combat Slashes, Fire & Particles | tile_0570.png
+#0571 | r11,c32 | Classic Golden Skeleton Key | Potions, Food & Loot > Treasure, Keys & Relics | tile_0571.png
+#0572 | r11,c33 | Blue Dungeon Boss Key | Potions, Food & Loot > Treasure, Keys & Relics | tile_0572.png
+#0573 | r11,c34 | Ornate Red Copper Key | Potions, Food & Loot > Treasure, Keys & Relics | tile_0573.png
+#0574 | r11,c35 | Floating Bubbles Particle Effect | VFX & Magic > Combat Slashes, Fire & Particles | tile_0574.png
+#0575 | r11,c36 | Twinkling Magic Sparkles Effect | VFX & Magic > Combat Slashes, Fire & Particles | tile_0575.png
+#0576 | r11,c37 | Spinning Arcane Sunburst Vortex | VFX & Magic > Combat Slashes, Fire & Particles | tile_0576.png
+#0577 | r11,c38 | Human Skull Front View | Potions, Food & Loot > Treasure, Keys & Relics | tile_0577.png
+#0578 | r11,c39 | Solid Blue Potion Flask Silhouette | Potions, Food & Loot > Potions & Alchemy | tile_0578.png
+#0579 | r11,c40 | Empty Blue Erlenmeyer Potion Flask | Potions, Food & Loot > Potions & Alchemy | tile_0579.png
+#0580 | r11,c41 | Half-Full Blue Mana Potion Flask | Potions, Food & Loot > Potions & Alchemy | tile_0580.png
+#0581 | r11,c42 | Full Blue Mana Potion Flask | Potions, Food & Loot > Potions & Alchemy | tile_0581.png
+#0582 | r11,c43 | Red Cross Medkit Disc Solid | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0582.png
+#0583 | r11,c44 | Red Circular D-Pad Up Highlighted | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0583.png
+#0584 | r11,c45 | Red Circular D-Pad Right Highlighted | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0584.png
+#0585 | r11,c46 | Red Circular D-Pad Down Highlighted | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0585.png
+#0586 | r11,c47 | Red Circular D-Pad Left Highlighted | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0586.png
+#0587 | r11,c48 | Thick White Rounded UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0587.png
+
+ROW 12 (#0588 - #0636)
+--------------------------------------------------------------------------------
+#0588 | r12,c0 | Framed Castle Window Crevice | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0588.png
+#0589 | r12,c1 | Domed Castle Battlement Cap | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0589.png
+#0590 | r12,c2 | Stone Cross-Slit Arrow Loop Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0590.png
+#0591 | r12,c3 | Vertical Stone Pillar Shaft | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0591.png
+#0592 | r12,c4 | Carved Stone Tomb Sarcophagus | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0592.png
+#0593 | r12,c5 | Red Brick Sloped Roof Left Gable | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0593.png
+#0594 | r12,c6 | Red Brick Foundation Wall with Vents | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0594.png
+#0595 | r12,c7 | Red Brick Sloped Roof Right Gable | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0595.png
+#0596 | r12,c8 | Red Industrial Pipe Up-Right Elbow | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0596.png
+#0597 | r12,c9 | Red Serrated Ceiling Trim Spikes | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0597.png
+#0598 | r12,c10 | Red Industrial Pipe Valve Flange | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0598.png
+#0599 | r12,c11 | Red Overhead Crane Trolley Pulley | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0599.png
+#0600 | r12,c12 | Hanging Iron Chain Vertical | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0600.png
+#0601 | r12,c13 | Red Street Fire Hydrant | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0601.png
+#0602 | r12,c14 | Mounted Bull Horns Skull Trophy | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0602.png
+#0603 | r12,c15 | Round Porthole Window Frame | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0603.png
+#0604 | r12,c16 | Collapsed Stone Rubble Pile | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0604.png
+#0605 | r12,c17 | Puffing Smoke Cloud Burst | VFX & Magic > Combat Slashes, Fire & Particles | tile_0605.png
+#0606 | r12,c18 | Wooden Wall Bracket Lever Arm | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0606.png
+#0607 | r12,c19 | Square Wooden Trellis Grate | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0607.png
+#0608 | r12,c20 | Vertical Planked Shed Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0608.png
+#0609 | r12,c21 | Ornate Lattice Stained-Glass Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0609.png
+#0610 | r12,c22 | Wooden Post-and-Rail Balcony Fence | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0610.png
+#0611 | r12,c23 | Triple Horizontal Menu Stripes | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0611.png
+#0612 | r12,c24 | Bold Upward Block Arrow | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0612.png
+#0613 | r12,c25 | Thick White Plus Cross Symbol | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0613.png
+#0614 | r12,c26 | Four-Petal Pinwheel Cross | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0614.png
+#0615 | r12,c27 | Bubbling Fountain Splash Effect | VFX & Magic > Combat Slashes, Fire & Particles | tile_0615.png
+#0616 | r12,c28 | Eight-Ray Firework Starburst | VFX & Magic > Combat Slashes, Fire & Particles | tile_0616.png
+#0617 | r12,c29 | Dotted Particle Ring Burst | VFX & Magic > Combat Slashes, Fire & Particles | tile_0617.png
+#0618 | r12,c30 | Four-Cluster Pixie Dust Sparkles | VFX & Magic > Combat Slashes, Fire & Particles | tile_0618.png
+#0619 | r12,c31 | Radiant Diamond Shockwave Ring | VFX & Magic > Combat Slashes, Fire & Particles | tile_0619.png
+#0620 | r12,c32 | Femur Bone Item | Potions, Food & Loot > Treasure, Keys & Relics | tile_0620.png
+#0621 | r12,c33 | Dinosaur Reptile Skull Side View | Potions, Food & Loot > Treasure, Keys & Relics | tile_0621.png
+#0622 | r12,c34 | Grinning Undead Skull with Jaw | Potions, Food & Loot > Treasure, Keys & Relics | tile_0622.png
+#0623 | r12,c35 | Thick Corner Target Selection Brackets | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0623.png
+#0624 | r12,c36 | Thin Corner Target Selection Brackets | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0624.png
+#0625 | r12,c37 | Ornate Corner Flourish Selection Frame | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0625.png
+#0626 | r12,c38 | Minimal Pixel-Corner Selection Frame | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0626.png
+#0627 | r12,c39 | Solid White Hourglass Silhouette | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0627.png
+#0628 | r12,c40 | Empty Glass Hourglass Timer | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0628.png
+#0629 | r12,c41 | Half-Sand Running Hourglass Timer | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0629.png
+#0630 | r12,c42 | Full-Sand Hourglass Timer | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0630.png
+#0631 | r12,c43 | Golden Full Radial Ring Gauge | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0631.png
+#0632 | r12,c44 | Golden Radial Cooldown Gauge Top | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0632.png
+#0633 | r12,c45 | Golden Radial Cooldown Gauge Right | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0633.png
+#0634 | r12,c46 | Golden Radial Cooldown Gauge Bottom | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0634.png
+#0635 | r12,c47 | Golden Radial Cooldown Gauge Left | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0635.png
+#0636 | r12,c48 | Chunky Beveled Light UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0636.png
+
+ROW 13 (#0637 - #0685)
+--------------------------------------------------------------------------------
+#0637 | r13,c0 | Classic Grey Castle Stone Brick Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0637.png
+#0638 | r13,c1 | Stone Brick Wall with Vertical Slit Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0638.png
+#0639 | r13,c2 | Stone Brick Wall with Square Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0639.png
+#0640 | r13,c3 | Stone Wall Recessed Pillar Niche | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0640.png
+#0641 | r13,c4 | Stone Castle Archway Top Header | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0641.png
+#0642 | r13,c5 | Red Brick Wall with Octagonal Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0642.png
+#0643 | r13,c6 | Red Clay Running-Bond Brick Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0643.png
+#0644 | r13,c7 | Red Brick Wall with Square Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0644.png
+#0645 | r13,c8 | Wooden Y-Braced Support Column | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0645.png
+#0646 | r13,c9 | Double Wooden Support Pillars | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0646.png
+#0647 | r13,c10 | Red Overhead Crane Girder Beam | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0647.png
+#0648 | r13,c11 | Diagonal Braced Steel Crane Tower | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0648.png
+#0649 | r13,c12 | Heavy Steel Crane Lifting Hook | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0649.png
+#0650 | r13,c13 | Red Ribbed Oil Drum Barrel | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0650.png
+#0651 | r13,c14 | Open-Top Hazardous Drum Barrel | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0651.png
+#0652 | r13,c15 | Industrial Flatbed Trailer Wheels | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0652.png
+#0653 | r13,c16 | Crenellated Rooftop Wall Top-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0653.png
+#0654 | r13,c17 | Crenellated Rooftop Wall Top Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0654.png
+#0655 | r13,c18 | Crenellated Rooftop Wall Top-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0655.png
+#0656 | r13,c19 | Greek-Key Decorative Frieze Left End | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0656.png
+#0657 | r13,c20 | Greek-Key Decorative Frieze Horizontal | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0657.png
+#0658 | r13,c21 | Horizontal Double-Line Pipe Left Cap | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0658.png
+#0659 | r13,c22 | Horizontal Double-Line Pipe Straight | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0659.png
+#0660 | r13,c23 | Horizontal U-Turn Rounded Right Cap | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0660.png
+#0661 | r13,c24 | Rounded Upward Direction Arrow | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0661.png
+#0662 | r13,c25 | Thick White Vertical Road Stripe | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0662.png
+#0663 | r13,c26 | Thick White Vertical Rounded Top Cap | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0663.png
+#0664 | r13,c27 | Thick White Vertical Fading Trail | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0664.png
+#0665 | r13,c28 | Thick White Track Rounded Top-Left Elbow | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0665.png
+#0666 | r13,c29 | Thick White Track Rounded T-Junction Down | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0666.png
+#0667 | r13,c30 | Thick White Track Sharp Top-Left Corner | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0667.png
+#0668 | r13,c31 | Thick White Track Sharp T-Junction Down | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0668.png
+#0669 | r13,c32 | Round-Bottom Blue Alchemist Potion | Potions, Food & Loot > Potions & Alchemy | tile_0669.png
+#0670 | r13,c33 | Corked White Glass Healing Potion | Potions, Food & Loot > Potions & Alchemy | tile_0670.png
+#0671 | r13,c34 | Corked Brown Clay Elixir Jug | Potions, Food & Loot > Potions & Alchemy | tile_0671.png
+#0672 | r13,c35 | Exclamation Mark Alert Symbol | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0672.png
+#0673 | r13,c36 | Exclamation Mark Speech Bubble | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0673.png
+#0674 | r13,c37 | Question Mark Inquiry Symbol | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0674.png
+#0675 | r13,c38 | Question Mark Speech Bubble | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0675.png
+#0676 | r13,c39 | Hollow Circle Button Symbol | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0676.png
+#0677 | r13,c40 | Bold Cancel X Cross Symbol | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0677.png
+#0678 | r13,c41 | Hollow Square Checkbox Unchecked | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0678.png
+#0679 | r13,c42 | Crossed Square Checkbox Checked | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0679.png
+#0680 | r13,c43 | Four-Button Gamepad Cluster Neutral | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0680.png
+#0681 | r13,c44 | Four-Button Gamepad Cluster Top Yellow | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0681.png
+#0682 | r13,c45 | Four-Button Gamepad Cluster Right Red | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0682.png
+#0683 | r13,c46 | Four-Button Gamepad Cluster Bottom Green | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0683.png
+#0684 | r13,c47 | Four-Button Gamepad Cluster Left Blue | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0684.png
+#0685 | r13,c48 | Solid Filled Light-Grey UI Panel | UI, Cursors & Controls > UI Dialog Frames | tile_0685.png
+
+ROW 14 (#0686 - #0734)
+--------------------------------------------------------------------------------
+#0686 | r14,c0 | Rounded Cemetery Headstone with Cross | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0686.png
+#0687 | r14,c1 | Stone Grave Cross Monument on Mound | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0687.png
+#0688 | r14,c2 | Stone Tomb Plinth with Cross | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0688.png
+#0689 | r14,c3 | Inscribed Stone Epitaph Tablet | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0689.png
+#0690 | r14,c4 | Stone Wishing Well Water Basin | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0690.png
+#0691 | r14,c5 | Handled Iron Cauldron Cooking Pot | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0691.png
+#0692 | r14,c6 | Red Brick Crenellated Parapet Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0692.png
+#0693 | r14,c7 | Low Red Brick Garden Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0693.png
+#0694 | r14,c8 | Modern Storefront Garage Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0694.png
+#0695 | r14,c9 | Modern Glass Shopfront Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0695.png
+#0696 | r14,c10 | Shattered Cracked Shopfront Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0696.png
+#0697 | r14,c11 | Coiled Winding Rope Cord | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0697.png
+#0698 | r14,c12 | Corrugated Metal Dumpster Container | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0698.png
+#0699 | r14,c13 | Stacked Horizontal Planks Cargo | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0699.png
+#0700 | r14,c14 | Wooden Storage Crate Stand | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0700.png
+#0701 | r14,c15 | Two-Drawer Wooden Filing Cabinet | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0701.png
+#0702 | r14,c16 | Crenellated Rooftop Wall Left Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0702.png
+#0703 | r14,c17 | Crenellated Rooftop Wall Bottom Inner Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0703.png
+#0704 | r14,c18 | Crenellated Rooftop Wall Right Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0704.png
+#0705 | r14,c19 | Thin Circular Crosshair Reticle | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0705.png
+#0706 | r14,c20 | Segmented Circular Radar Reticle | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0706.png
+#0707 | r14,c21 | Sniper Scope Crosshair with Center Dot | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0707.png
+#0708 | r14,c22 | Precision Crosshair with Diagonal X | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0708.png
+#0709 | r14,c23 | Concentric Bullseye Target Ring | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0709.png
+#0710 | r14,c24 | Dashed Circular Selection Ring | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0710.png
+#0711 | r14,c25 | Small Four-Corner Focus Reticle | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0711.png
+#0712 | r14,c26 | Medium Eight-Tick Aiming Reticle | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0712.png
+#0713 | r14,c27 | Bracketed Square Target Reticle | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0713.png
+#0714 | r14,c28 | Outward Four-Corner Expand Arrows | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0714.png
+#0715 | r14,c29 | Inward Four-Corner Pinch Brackets | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0715.png
+#0716 | r14,c30 | Eight-Way Radial Burst Ticks | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0716.png
+#0717 | r14,c31 | Four-Way Diagonal Resize X Arrows | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0717.png
+#0718 | r14,c32 | Tall-Necked Blue Potion Bottle Outline | Potions, Food & Loot > Potions & Alchemy | tile_0718.png
+#0719 | r14,c33 | Tall-Necked White Glass Decanter | Potions, Food & Loot > Treasure, Keys & Relics | tile_0719.png
+#0720 | r14,c34 | Small Brown Corked Poison Vial | Potions, Food & Loot > Potions & Alchemy | tile_0720.png
+#0721 | r14,c35 | Happy Smiling Emoticon Face | UI, Cursors & Controls > Emotes & Keycaps | tile_0721.png
+#0722 | r14,c36 | Angry Scowling Emoticon Face | UI, Cursors & Controls > Emotes & Keycaps | tile_0722.png
+#0723 | r14,c37 | Laughing Open-Mouth Emoticon Face | UI, Cursors & Controls > Emotes & Keycaps | tile_0723.png
+#0724 | r14,c38 | Sad Worried Frowning Emoticon Face | UI, Cursors & Controls > Emotes & Keycaps | tile_0724.png
+#0725 | r14,c39 | Dark Outlined Blank Keycap Tile | UI, Cursors & Controls > Emotes & Keycaps | tile_0725.png
+#0726 | r14,c40 | Dark Outlined Close X Button Tile | UI, Cursors & Controls > Emotes & Keycaps | tile_0726.png
+#0727 | r14,c41 | Dark Outlined Skull Danger Tile | UI, Cursors & Controls > Emotes & Keycaps | tile_0727.png
+#0728 | r14,c42 | Dark Die Face Showing 1 Pip | Playing Cards, Dice & Chess > Dice | tile_0728.png
+#0729 | r14,c43 | Dark Die Face Showing 2 Pips | Playing Cards, Dice & Chess > Dice | tile_0729.png
+#0730 | r14,c44 | Dark Die Face Showing 3 Pips | Playing Cards, Dice & Chess > Dice | tile_0730.png
+#0731 | r14,c45 | Dark Die Face Showing 4 Pips | Playing Cards, Dice & Chess > Dice | tile_0731.png
+#0732 | r14,c46 | Dark Die Face Showing 5 Pips | Playing Cards, Dice & Chess > Dice | tile_0732.png
+#0733 | r14,c47 | Dark Die Face Showing 6 Pips | Playing Cards, Dice & Chess > Dice | tile_0733.png
+#0734 | r14,c48 | Embossed Raised Light-Grey UI Panel | UI, Cursors & Controls > UI Dialog Frames | tile_0734.png
+
+ROW 15 (#0735 - #0783)
+--------------------------------------------------------------------------------
+#0735 | r15,c0 | Skull and Crossbones Remains | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0735.png
+#0736 | r15,c1 | Bleached Horned Animal Skull | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0736.png
+#0737 | r15,c2 | Corner Spiderweb Cobweb | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0737.png
+#0738 | r15,c3 | Unlit Wall Torch Sconce | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0738.png
+#0739 | r15,c4 | Lit Flaming Wall Torch Sconce | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0739.png
+#0740 | r15,c5 | Lit Golden Three-Branch Candelabra | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0740.png
+#0741 | r15,c6 | Weathered Exposed Red Brick Patch | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0741.png
+#0742 | r15,c7 | Solid Red Brick Masonry Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0742.png
+#0743 | r15,c8 | Vertical Bridge Guardrail Posts | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0743.png
+#0744 | r15,c9 | H-Shaped Wooden Scaffolding Coupling | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0744.png
+#0745 | r15,c10 | Slanted Wooden Roof Left Slope | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0745.png
+#0746 | r15,c11 | Flat Wooden Shingle Roof Span | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0746.png
+#0747 | r15,c12 | Slanted Wooden Roof Right Slope | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0747.png
+#0748 | r15,c13 | Square Wooden Hatch Crate Top | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0748.png
+#0749 | r15,c14 | Top-Down Car Hood Chassis | Buildings & Vehicles > Top-Down Cars | tile_0749.png
+#0750 | r15,c15 | Top-Down Compact Car Vertical | Buildings & Vehicles > Top-Down Cars | tile_0750.png
+#0751 | r15,c16 | Crenellated Rooftop Wall Bottom-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0751.png
+#0752 | r15,c17 | Crenellated Rooftop Wall Bottom Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0752.png
+#0753 | r15,c18 | Crenellated Rooftop Wall Bottom-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0753.png
+#0754 | r15,c19 | Horizontal Progress Bar Left Cap | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0754.png
+#0755 | r15,c20 | Horizontal Progress Bar Middle Span | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0755.png
+#0756 | r15,c21 | Horizontal Slider with Vertical Knob | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0756.png
+#0757 | r15,c22 | Horizontal Slider with Checkered Knob | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0757.png
+#0758 | r15,c23 | Horizontal Meter Bar Mostly Full | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0758.png
+#0759 | r15,c24 | Horizontal Meter Bar Half Checkered | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0759.png
+#0760 | r15,c25 | Solid Light-Grey Square Tile | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0760.png
+#0761 | r15,c26 | Double-Inset Hollow Square Button | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0761.png
+#0762 | r15,c27 | Thick-Framed Light Square Button | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0762.png
+#0763 | r15,c28 | PC Mouse Left-Click Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0763.png
+#0764 | r15,c29 | PC Mouse Right-Click Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0764.png
+#0765 | r15,c30 | PC Mouse Neutral Scroll Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0765.png
+#0766 | r15,c31 | Retro Wired Gamepad Controller | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0766.png
+#0767 | r15,c32 | Tattered Treasure Map Sheet | Potions, Food & Loot > Treasure, Keys & Relics | tile_0767.png
+#0768 | r15,c33 | Unrolled Written Parchment Scroll | Potions, Food & Loot > Treasure, Keys & Relics | tile_0768.png
+#0769 | r15,c34 | Dotted Cipher Sheet Scroll | Potions, Food & Loot > Treasure, Keys & Relics | tile_0769.png
+#0770 | r15,c35 | Speech Bubble with Heart Emote | UI, Cursors & Controls > Emotes & Keycaps | tile_0770.png
+#0771 | r15,c36 | Speech Bubble with Skull Emote | UI, Cursors & Controls > Emotes & Keycaps | tile_0771.png
+#0772 | r15,c37 | Speech Bubble with Cross X Emote | UI, Cursors & Controls > Emotes & Keycaps | tile_0772.png
+#0773 | r15,c38 | Speech Bubble with Happy Face Emote | UI, Cursors & Controls > Emotes & Keycaps | tile_0773.png
+#0774 | r15,c39 | Light Filled Blank Keycap Button | UI, Cursors & Controls > Emotes & Keycaps | tile_0774.png
+#0775 | r15,c40 | Light Filled Close X Keycap Button | UI, Cursors & Controls > Emotes & Keycaps | tile_0775.png
+#0776 | r15,c41 | Light Filled Skull Keycap Button | UI, Cursors & Controls > Emotes & Keycaps | tile_0776.png
+#0777 | r15,c42 | White Die Face Showing 1 Pip | Playing Cards, Dice & Chess > Dice | tile_0777.png
+#0778 | r15,c43 | White Die Face Showing 2 Pips | Playing Cards, Dice & Chess > Dice | tile_0778.png
+#0779 | r15,c44 | White Die Face Showing 3 Pips | Playing Cards, Dice & Chess > Dice | tile_0779.png
+#0780 | r15,c45 | White Die Face Showing 4 Pips | Playing Cards, Dice & Chess > Dice | tile_0780.png
+#0781 | r15,c46 | White Die Face Showing 5 Pips | Playing Cards, Dice & Chess > Dice | tile_0781.png
+#0782 | r15,c47 | White Die Face Showing 6 Pips | Playing Cards, Dice & Chess > Dice | tile_0782.png
+#0783 | r15,c48 | Dark-Center Double-Bordered UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0783.png
+
+ROW 16 (#0784 - #0832)
+--------------------------------------------------------------------------------
+#0784 | r16,c0 | Hip Roof Diagonal Ridge Top-Left | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0784.png
+#0785 | r16,c1 | Hip Roof Horizontal Top Eave | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0785.png
+#0786 | r16,c2 | Hip Roof Shaded Slope Top-Right | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0786.png
+#0787 | r16,c3 | Pyramid Roof Shaded Left Slope | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0787.png
+#0788 | r16,c4 | Pyramid Roof Lit Top-Right Slope | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0788.png
+#0789 | r16,c5 | Arched Stone Cave Tunnel Mouth | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0789.png
+#0790 | r16,c6 | White Modern Office Door | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0790.png
+#0791 | r16,c7 | Thin Double-Line Wall Top-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0791.png
+#0792 | r16,c8 | Thin Double-Line Wall Top Horizontal | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0792.png
+#0793 | r16,c9 | Thin Double-Line Wall Top-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0793.png
+#0794 | r16,c10 | Wooden Barn Roof Top-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0794.png
+#0795 | r16,c11 | Wooden Barn Roof Top Ridge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0795.png
+#0796 | r16,c12 | Wooden Barn Roof Top-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0796.png
+#0797 | r16,c13 | Slatted Wooden Pallet Floor | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0797.png
+#0798 | r16,c14 | Paneled Wooden Double Cupboard | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0798.png
+#0799 | r16,c15 | Wooden Trapdoor Hatch with Ring | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0799.png
+#0800 | r16,c16 | Skyscraper Rooftop Parapet Top-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0800.png
+#0801 | r16,c17 | Skyscraper Rooftop Parapet Top Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0801.png
+#0802 | r16,c18 | Skyscraper Rooftop Parapet Top-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0802.png
+#0803 | r16,c19 | Dashed Empty Playing Card Slot | Playing Cards, Dice & Chess > Playing Cards | tile_0803.png
+#0804 | r16,c20 | Playing Card — Ace of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0804.png
+#0805 | r16,c21 | Playing Card — 2 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0805.png
+#0806 | r16,c22 | Playing Card — 3 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0806.png
+#0807 | r16,c23 | Playing Card — 4 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0807.png
+#0808 | r16,c24 | Playing Card — 5 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0808.png
+#0809 | r16,c25 | Playing Card — 6 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0809.png
+#0810 | r16,c26 | Playing Card — 7 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0810.png
+#0811 | r16,c27 | Playing Card — 8 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0811.png
+#0812 | r16,c28 | Playing Card — 9 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0812.png
+#0813 | r16,c29 | Playing Card — 10 of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0813.png
+#0814 | r16,c30 | Playing Card — Jack of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0814.png
+#0815 | r16,c31 | Playing Card — Queen of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0815.png
+#0816 | r16,c32 | Playing Card — King of Hearts | Playing Cards, Dice & Chess > Playing Cards | tile_0816.png
+#0817 | r16,c33 | Whole Cooked Fish Food | Potions, Food & Loot > Food & Ingredients | tile_0817.png
+#0818 | r16,c34 | Wedge of Yellow Swiss Cheese | Potions, Food & Loot > Food & Ingredients | tile_0818.png
+#0819 | r16,c35 | Dollar Currency Symbol ($) | Font, Symbols & Signs > Currency Symbols | tile_0819.png
+#0820 | r16,c36 | Cent Currency Symbol (¢) | Font, Symbols & Signs > Currency Symbols | tile_0820.png
+#0821 | r16,c37 | Speaker Low Volume Audio Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0821.png
+#0822 | r16,c38 | Speaker High Volume Sound Waves Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0822.png
+#0823 | r16,c39 | Beamed Musical Notes Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0823.png
+#0824 | r16,c40 | Champion Trophy Cup Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0824.png
+#0825 | r16,c41 | Home House UI Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0825.png
+#0826 | r16,c42 | Floppy Disk Save Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0826.png
+#0827 | r16,c43 | Single User Profile Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0827.png
+#0828 | r16,c44 | Multiplayer Three-Users Group Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0828.png
+#0829 | r16,c45 | Settings Gear Cog Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0829.png
+#0830 | r16,c46 | Fullscreen Expand Corners Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0830.png
+#0831 | r16,c47 | Exit Fullscreen Compress Icon | UI, Cursors & Controls > HUD, Cursors & Gamepad | tile_0831.png
+#0832 | r16,c48 | Ornate Riveted Dark UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0832.png
+
+ROW 17 (#0833 - #0881)
+--------------------------------------------------------------------------------
+#0833 | r17,c0 | Hip Roof Vertical Left Eave | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0833.png
+#0834 | r17,c1 | Crosshatched Shingle Roof Fill | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0834.png
+#0835 | r17,c2 | Hip Roof Shaded Right Eave | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0835.png
+#0836 | r17,c3 | Pyramid Roof Shaded Hip Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0836.png
+#0837 | r17,c4 | Hip Roof Diagonal Bottom-Right Ridge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0837.png
+#0838 | r17,c5 | Barred Stone Dungeon Archway | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0838.png
+#0839 | r17,c6 | Recessed White Modern Doorway | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0839.png
+#0840 | r17,c7 | Framed Square Skylight Block | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0840.png
+#0841 | r17,c8 | Ornate Carved Temple Doorway | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0841.png
+#0842 | r17,c9 | Thin Double-Line Vertical Corridor | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0842.png
+#0843 | r17,c10 | Modern White Ashlar Brick Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0843.png
+#0844 | r17,c11 | Modern White Brick Wall with Slot Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0844.png
+#0845 | r17,c12 | Modern White Brick Wall with Double Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0845.png
+#0846 | r17,c13 | Coffered Stone Courtyard Frame | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0846.png
+#0847 | r17,c14 | Red Brick Wall with Arched Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0847.png
+#0848 | r17,c15 | Red Brick Wall with Framed Window | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0848.png
+#0849 | r17,c16 | Skyscraper Rooftop Parapet Left Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0849.png
+#0850 | r17,c17 | Skyscraper Rooftop Skylight Vent | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0850.png
+#0851 | r17,c18 | Skyscraper Rooftop Parapet Right Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0851.png
+#0852 | r17,c19 | Playing Card Back — Checkered Pattern | Playing Cards, Dice & Chess > Playing Cards | tile_0852.png
+#0853 | r17,c20 | Playing Card — Ace of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0853.png
+#0854 | r17,c21 | Playing Card — 2 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0854.png
+#0855 | r17,c22 | Playing Card — 3 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0855.png
+#0856 | r17,c23 | Playing Card — 4 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0856.png
+#0857 | r17,c24 | Playing Card — 5 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0857.png
+#0858 | r17,c25 | Playing Card — 6 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0858.png
+#0859 | r17,c26 | Playing Card — 7 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0859.png
+#0860 | r17,c27 | Playing Card — 8 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0860.png
+#0861 | r17,c28 | Playing Card — 9 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0861.png
+#0862 | r17,c29 | Playing Card — 10 of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0862.png
+#0863 | r17,c30 | Playing Card — Jack of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0863.png
+#0864 | r17,c31 | Playing Card — Queen of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0864.png
+#0865 | r17,c32 | Playing Card — King of Diamonds | Playing Cards, Dice & Chess > Playing Cards | tile_0865.png
+#0866 | r17,c33 | Eaten Fishbone Skeleton | Potions, Food & Loot > Food & Ingredients | tile_0866.png
+#0867 | r17,c34 | Whole White Egg Food | Potions, Food & Loot > Food & Ingredients | tile_0867.png
+#0868 | r17,c35 | Number Digit 0 | Font, Symbols & Signs > Digits & Punctuation | tile_0868.png
+#0869 | r17,c36 | Number Digit 1 | Font, Symbols & Signs > Digits & Punctuation | tile_0869.png
+#0870 | r17,c37 | Number Digit 2 | Font, Symbols & Signs > Digits & Punctuation | tile_0870.png
+#0871 | r17,c38 | Number Digit 3 | Font, Symbols & Signs > Digits & Punctuation | tile_0871.png
+#0872 | r17,c39 | Number Digit 4 | Font, Symbols & Signs > Digits & Punctuation | tile_0872.png
+#0873 | r17,c40 | Number Digit 5 | Font, Symbols & Signs > Digits & Punctuation | tile_0873.png
+#0874 | r17,c41 | Number Digit 6 | Font, Symbols & Signs > Digits & Punctuation | tile_0874.png
+#0875 | r17,c42 | Number Digit 7 | Font, Symbols & Signs > Digits & Punctuation | tile_0875.png
+#0876 | r17,c43 | Number Digit 8 | Font, Symbols & Signs > Digits & Punctuation | tile_0876.png
+#0877 | r17,c44 | Number Digit 9 | Font, Symbols & Signs > Digits & Punctuation | tile_0877.png
+#0878 | r17,c45 | Colon Punctuation Symbol (:) | Font, Symbols & Signs > Digits & Punctuation | tile_0878.png
+#0879 | r17,c46 | Period Punctuation Dot (.) | Font, Symbols & Signs > Digits & Punctuation | tile_0879.png
+#0880 | r17,c47 | Percent Sign Symbol (%) | Font, Symbols & Signs > Digits & Punctuation | tile_0880.png
+#0881 | r17,c48 | Corner-Studded Metallic UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0881.png
+
+ROW 18 (#0882 - #0930)
+--------------------------------------------------------------------------------
+#0882 | r18,c0 | Pyramid Roof Lit Bottom-Left Slope | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0882.png
+#0883 | r18,c1 | Solid Lit Flat Roof Plaza Tile | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0883.png
+#0884 | r18,c2 | Diagonal Half-Lit Half-Shaded Roof | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0884.png
+#0885 | r18,c3 | Four-Sided Shaded Pyramid Roof Peak | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0885.png
+#0886 | r18,c4 | Four-Sided Smooth Pyramid Roof Peak | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0886.png
+#0887 | r18,c5 | Wide Arched Stone Overpass Mouth | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0887.png
+#0888 | r18,c6 | Framed Open Doorway Threshold | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0888.png
+#0889 | r18,c7 | Modern Rolling Metal Shutter | Doors, Locks & Mechanisms > Doors, Switches, Ladders & Traps | tile_0889.png
+#0890 | r18,c8 | Concentric Carved Stone Block | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0890.png
+#0891 | r18,c9 | Thin Double-Line Wall Bottom U-Cap | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0891.png
+#0892 | r18,c10 | Tall Narrow Stone Masonry Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0892.png
+#0893 | r18,c11 | Dense Small-Cobble Brick Wall | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0893.png
+#0894 | r18,c12 | Red Checkered Crate Block | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0894.png
+#0895 | r18,c13 | Red Cross-Braced Wooden Crate | Furniture & Props > Interior Furniture, Signs & Industrial | tile_0895.png
+#0896 | r18,c14 | Blue Water Droplet Icon | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0896.png
+#0897 | r18,c15 | Blue Water Geyser Splash Icon | Terrain, Water & Paths > Ground, Roads, Rivers & Platforms | tile_0897.png
+#0898 | r18,c16 | Skyscraper Rooftop Parapet Bottom-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0898.png
+#0899 | r18,c17 | Skyscraper Rooftop Parapet Bottom Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0899.png
+#0900 | r18,c18 | Skyscraper Rooftop Parapet Bottom-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0900.png
+#0901 | r18,c19 | Playing Card Back — Solid Blank Face | Playing Cards, Dice & Chess > Playing Cards | tile_0901.png
+#0902 | r18,c20 | Playing Card — Ace of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0902.png
+#0903 | r18,c21 | Playing Card — 2 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0903.png
+#0904 | r18,c22 | Playing Card — 3 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0904.png
+#0905 | r18,c23 | Playing Card — 4 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0905.png
+#0906 | r18,c24 | Playing Card — 5 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0906.png
+#0907 | r18,c25 | Playing Card — 6 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0907.png
+#0908 | r18,c26 | Playing Card — 7 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0908.png
+#0909 | r18,c27 | Playing Card — 8 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0909.png
+#0910 | r18,c28 | Playing Card — 9 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0910.png
+#0911 | r18,c29 | Playing Card — 10 of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0911.png
+#0912 | r18,c30 | Playing Card — Jack of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0912.png
+#0913 | r18,c31 | Playing Card — Queen of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0913.png
+#0914 | r18,c32 | Playing Card — King of Clubs | Playing Cards, Dice & Chess > Playing Cards | tile_0914.png
+#0915 | r18,c33 | Red Apple Fruit | Potions, Food & Loot > Food & Ingredients | tile_0915.png
+#0916 | r18,c34 | Green Pear Fruit | Potions, Food & Loot > Food & Ingredients | tile_0916.png
+#0917 | r18,c35 | Uppercase Letter A | Font, Symbols & Signs > Alphabet A–Z | tile_0917.png
+#0918 | r18,c36 | Uppercase Letter B | Font, Symbols & Signs > Alphabet A–Z | tile_0918.png
+#0919 | r18,c37 | Uppercase Letter C | Font, Symbols & Signs > Alphabet A–Z | tile_0919.png
+#0920 | r18,c38 | Uppercase Letter D | Font, Symbols & Signs > Alphabet A–Z | tile_0920.png
+#0921 | r18,c39 | Uppercase Letter E | Font, Symbols & Signs > Alphabet A–Z | tile_0921.png
+#0922 | r18,c40 | Uppercase Letter F | Font, Symbols & Signs > Alphabet A–Z | tile_0922.png
+#0923 | r18,c41 | Uppercase Letter G | Font, Symbols & Signs > Alphabet A–Z | tile_0923.png
+#0924 | r18,c42 | Uppercase Letter H | Font, Symbols & Signs > Alphabet A–Z | tile_0924.png
+#0925 | r18,c43 | Uppercase Letter I | Font, Symbols & Signs > Alphabet A–Z | tile_0925.png
+#0926 | r18,c44 | Uppercase Letter J | Font, Symbols & Signs > Alphabet A–Z | tile_0926.png
+#0927 | r18,c45 | Uppercase Letter K | Font, Symbols & Signs > Alphabet A–Z | tile_0927.png
+#0928 | r18,c46 | Uppercase Letter L | Font, Symbols & Signs > Alphabet A–Z | tile_0928.png
+#0929 | r18,c47 | Uppercase Letter M | Font, Symbols & Signs > Alphabet A–Z | tile_0929.png
+#0930 | r18,c48 | Clean Thin-Bordered Dark UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0930.png
+
+ROW 19 (#0931 - #0979)
+--------------------------------------------------------------------------------
+#0931 | r19,c0 | Small Red Gabled Cottage Icon | Buildings & Vehicles > Overworld Buildings | tile_0931.png
+#0932 | r19,c1 | Red Two-Story Farmhouse Icon | Buildings & Vehicles > Overworld Buildings | tile_0932.png
+#0933 | r19,c2 | Stone Watchtower Turret Icon | Buildings & Vehicles > Overworld Buildings | tile_0933.png
+#0934 | r19,c3 | Fortified Stone Keep Icon | Buildings & Vehicles > Overworld Buildings | tile_0934.png
+#0935 | r19,c4 | Large Crenellated Citadel Icon | Buildings & Vehicles > Overworld Buildings | tile_0935.png
+#0936 | r19,c5 | Twin-Towered Royal Castle Icon | Buildings & Vehicles > Overworld Buildings | tile_0936.png
+#0937 | r19,c6 | Ruined Stone Fortress Walls Icon | Buildings & Vehicles > Overworld Buildings | tile_0937.png
+#0938 | r19,c7 | Wide Crenellated Barracks Icon | Buildings & Vehicles > Overworld Buildings | tile_0938.png
+#0939 | r19,c8 | Small Roadside Kiosk Garage Icon | Buildings & Vehicles > Overworld Buildings | tile_0939.png
+#0940 | r19,c9 | Wooden Rowboat Facing Up | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0940.png
+#0941 | r19,c10 | Wooden Rowboat Facing Down | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0941.png
+#0942 | r19,c11 | Wooden Rowboat Facing Right | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0942.png
+#0943 | r19,c12 | Flatbed Semi-Trailer Rear Half | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0943.png
+#0944 | r19,c13 | Semi-Truck Cab Facing Right | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0944.png
+#0945 | r19,c14 | Domed Flying Saucer UFO | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0945.png
+#0946 | r19,c15 | Blue Space Satellite Drone | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0946.png
+#0947 | r19,c16 | Rounded Rooftop Border Top-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0947.png
+#0948 | r19,c17 | Rounded Rooftop Border Top Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0948.png
+#0949 | r19,c18 | Rounded Rooftop Border Top-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0949.png
+#0950 | r19,c19 | Spade Card Suit Emblem | Playing Cards, Dice & Chess > Playing Cards | tile_0950.png
+#0951 | r19,c20 | Playing Card — Ace of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0951.png
+#0952 | r19,c21 | Playing Card — 2 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0952.png
+#0953 | r19,c22 | Playing Card — 3 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0953.png
+#0954 | r19,c23 | Playing Card — 4 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0954.png
+#0955 | r19,c24 | Playing Card — 5 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0955.png
+#0956 | r19,c25 | Playing Card — 6 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0956.png
+#0957 | r19,c26 | Playing Card — 7 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0957.png
+#0958 | r19,c27 | Playing Card — 8 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0958.png
+#0959 | r19,c28 | Playing Card — 9 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0959.png
+#0960 | r19,c29 | Playing Card — 10 of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0960.png
+#0961 | r19,c30 | Playing Card — Jack of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0961.png
+#0962 | r19,c31 | Playing Card — Queen of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0962.png
+#0963 | r19,c32 | Playing Card — King of Spades | Playing Cards, Dice & Chess > Playing Cards | tile_0963.png
+#0964 | r19,c33 | Green Herbal Poison Bottle | Potions, Food & Loot > Food & Ingredients | tile_0964.png
+#0965 | r19,c34 | Raw Red T-Bone Meat Steak | Potions, Food & Loot > Food & Ingredients | tile_0965.png
+#0966 | r19,c35 | Uppercase Letter N | Font, Symbols & Signs > Alphabet A–Z | tile_0966.png
+#0967 | r19,c36 | Uppercase Letter O | Font, Symbols & Signs > Alphabet A–Z | tile_0967.png
+#0968 | r19,c37 | Uppercase Letter P | Font, Symbols & Signs > Alphabet A–Z | tile_0968.png
+#0969 | r19,c38 | Uppercase Letter Q | Font, Symbols & Signs > Alphabet A–Z | tile_0969.png
+#0970 | r19,c39 | Uppercase Letter R | Font, Symbols & Signs > Alphabet A–Z | tile_0970.png
+#0971 | r19,c40 | Uppercase Letter S | Font, Symbols & Signs > Alphabet A–Z | tile_0971.png
+#0972 | r19,c41 | Uppercase Letter T | Font, Symbols & Signs > Alphabet A–Z | tile_0972.png
+#0973 | r19,c42 | Uppercase Letter U | Font, Symbols & Signs > Alphabet A–Z | tile_0973.png
+#0974 | r19,c43 | Uppercase Letter V | Font, Symbols & Signs > Alphabet A–Z | tile_0974.png
+#0975 | r19,c44 | Uppercase Letter W | Font, Symbols & Signs > Alphabet A–Z | tile_0975.png
+#0976 | r19,c45 | Uppercase Letter X | Font, Symbols & Signs > Alphabet A–Z | tile_0976.png
+#0977 | r19,c46 | Uppercase Letter Y | Font, Symbols & Signs > Alphabet A–Z | tile_0977.png
+#0978 | r19,c47 | Uppercase Letter Z | Font, Symbols & Signs > Alphabet A–Z | tile_0978.png
+#0979 | r19,c48 | Notched Recessed Dark UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_0979.png
+
+ROW 20 (#0980 - #1028)
+--------------------------------------------------------------------------------
+#0980 | r20,c0 | Red Domed Adobe Igloo Hut Icon | Buildings & Vehicles > Overworld Buildings | tile_0980.png
+#0981 | r20,c1 | Red Timber Barn Cabin Icon | Buildings & Vehicles > Overworld Buildings | tile_0981.png
+#0982 | r20,c2 | White A-Frame Tent Icon | Buildings & Vehicles > Overworld Buildings | tile_0982.png
+#0983 | r20,c3 | Village Steeple Church Chapel Icon | Buildings & Vehicles > Overworld Buildings | tile_0983.png
+#0984 | r20,c4 | White Gabled Townhouse Icon | Buildings & Vehicles > Overworld Buildings | tile_0984.png
+#0985 | r20,c5 | Two-Tiered Pagoda Hall Icon | Buildings & Vehicles > Overworld Buildings | tile_0985.png
+#0986 | r20,c6 | Striped Nomad Yurt Tent Icon | Buildings & Vehicles > Overworld Buildings | tile_0986.png
+#0987 | r20,c7 | Brown Conical Tipi Tent Icon | Buildings & Vehicles > Overworld Buildings | tile_0987.png
+#0988 | r20,c8 | Wooden Woodland Cabin Icon | Buildings & Vehicles > Overworld Buildings | tile_0988.png
+#0989 | r20,c9 | Armored Tank Top-Down Facing Up | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0989.png
+#0990 | r20,c10 | Armored Tank Top-Down Facing Down | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0990.png
+#0991 | r20,c11 | Military Battle Tank Facing Right | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0991.png
+#0992 | r20,c12 | Enclosed Box Trailer Rear Half | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0992.png
+#0993 | r20,c13 | Box Semi-Truck Cab Facing Right | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0993.png
+#0994 | r20,c14 | Sleek Flying Saucer UFO | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0994.png
+#0995 | r20,c15 | Upright Space Rocket Nosecone | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_0995.png
+#0996 | r20,c16 | Rounded Rooftop Border Left Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0996.png
+#0997 | r20,c17 | Concentric Rooftop Skylight Well | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0997.png
+#0998 | r20,c18 | Rounded Rooftop Border Right Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_0998.png
+#0999 | r20,c19 | Curved Turn-Up-From-Right Arrow | UI, Cursors & Controls > Directional Arrows | tile_0999.png
+#1000 | r20,c20 | Curved Turn-Right-From-Bottom Arrow | UI, Cursors & Controls > Directional Arrows | tile_1000.png
+#1001 | r20,c21 | Curved Turn-Down-From-Left Arrow | UI, Cursors & Controls > Directional Arrows | tile_1001.png
+#1002 | r20,c22 | Curved Turn-Left-From-Top Arrow | UI, Cursors & Controls > Directional Arrows | tile_1002.png
+#1003 | r20,c23 | Bold White Chevron Arrow Up | UI, Cursors & Controls > Directional Arrows | tile_1003.png
+#1004 | r20,c24 | Bold White Chevron Arrow Right | UI, Cursors & Controls > Directional Arrows | tile_1004.png
+#1005 | r20,c25 | Bold White Chevron Arrow Down | UI, Cursors & Controls > Directional Arrows | tile_1005.png
+#1006 | r20,c26 | Bold White Chevron Arrow Left | UI, Cursors & Controls > Directional Arrows | tile_1006.png
+#1007 | r20,c27 | Outlined Yellow Circle Indicator | UI, Cursors & Controls > Directional Arrows | tile_1007.png
+#1008 | r20,c28 | Outlined Yellow Up Arrow | UI, Cursors & Controls > Directional Arrows | tile_1008.png
+#1009 | r20,c29 | Outlined Yellow Right Arrow | UI, Cursors & Controls > Directional Arrows | tile_1009.png
+#1010 | r20,c30 | Outlined Yellow Down Arrow | UI, Cursors & Controls > Directional Arrows | tile_1010.png
+#1011 | r20,c31 | Outlined Yellow Left Arrow | UI, Cursors & Controls > Directional Arrows | tile_1011.png
+#1012 | r20,c32 | Green Pineapple Fruit | Potions, Food & Loot > Food & Ingredients | tile_1012.png
+#1013 | r20,c33 | Green Leafy Herb Stalk | Potions, Food & Loot > Food & Ingredients | tile_1013.png
+#1014 | r20,c34 | Orange Carrot Root Vegetable | Potions, Food & Loot > Food & Ingredients | tile_1014.png
+#1015 | r20,c35 | Hash Pound Sign (#) | Font, Symbols & Signs > Math & Operators | tile_1015.png
+#1016 | r20,c36 | Plus Addition Sign (+) | Font, Symbols & Signs > Math & Operators | tile_1016.png
+#1017 | r20,c37 | Minus Subtraction Sign (-) | Font, Symbols & Signs > Math & Operators | tile_1017.png
+#1018 | r20,c38 | Multiplication Cross Sign (×) | Font, Symbols & Signs > Math & Operators | tile_1018.png
+#1019 | r20,c39 | Division Obelus Sign (÷) | Font, Symbols & Signs > Math & Operators | tile_1019.png
+#1020 | r20,c40 | Equals Sign (=) | Font, Symbols & Signs > Math & Operators | tile_1020.png
+#1021 | r20,c41 | At-Sign Spiral Keycap (@) | Font, Symbols & Signs > Math & Operators | tile_1021.png
+#1022 | r20,c42 | Solid White Chess Pawn Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1022.png
+#1023 | r20,c43 | Solid White Chess Rook Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1023.png
+#1024 | r20,c44 | Solid White Chess Bishop Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1024.png
+#1025 | r20,c45 | Solid White Chess Queen Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1025.png
+#1026 | r20,c46 | Solid White Chess King Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1026.png
+#1027 | r20,c47 | Solid White Chess Knight Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1027.png
+#1028 | r20,c48 | Double-Framed Beveled Dark UI Box | UI, Cursors & Controls > UI Dialog Frames | tile_1028.png
+
+ROW 21 (#1029 - #1077)
+--------------------------------------------------------------------------------
+#1029 | r21,c0 | Industrial Factory with Smokestack Icon | Buildings & Vehicles > Overworld Buildings | tile_1029.png
+#1030 | r21,c1 | Half-Timbered Medieval House Icon | Buildings & Vehicles > Overworld Buildings | tile_1030.png
+#1031 | r21,c2 | Columned Classical Bank Temple Icon | Buildings & Vehicles > Overworld Buildings | tile_1031.png
+#1032 | r21,c3 | Multi-Story Apartment Building Icon | Buildings & Vehicles > Overworld Buildings | tile_1032.png
+#1033 | r21,c4 | Small Urban Office Building Icon | Buildings & Vehicles > Overworld Buildings | tile_1033.png
+#1034 | r21,c5 | Modern Corner-Window Shop Icon | Buildings & Vehicles > Overworld Buildings | tile_1034.png
+#1035 | r21,c6 | Roadside Gas Station Store Icon | Buildings & Vehicles > Overworld Buildings | tile_1035.png
+#1036 | r21,c7 | Compact Urban Bodega Kiosk Icon | Buildings & Vehicles > Overworld Buildings | tile_1036.png
+#1037 | r21,c8 | Domed Observatory Bunker Icon | Buildings & Vehicles > Overworld Buildings | tile_1037.png
+#1038 | r21,c9 | Wooden Minecart Top View | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_1038.png
+#1039 | r21,c10 | Wooden Cargo Crate Cart | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_1039.png
+#1040 | r21,c11 | Wheeled Wooden Handcart Trolley | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_1040.png
+#1041 | r21,c12 | Twin-Hull Catamaran Shuttle Top View | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_1041.png
+#1042 | r21,c13 | Handheld Retro Game Console | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_1042.png
+#1043 | r21,c14 | Bipedal Mech Walker Side View | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_1043.png
+#1044 | r21,c15 | Radio Communications Tower Icon | Buildings & Vehicles > Boats, Trucks, Tanks & Sci-Fi | tile_1044.png
+#1045 | r21,c16 | Rounded Rooftop Border Bottom-Left Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_1045.png
+#1046 | r21,c17 | Rounded Rooftop Border Bottom Edge | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_1046.png
+#1047 | r21,c18 | Rounded Rooftop Border Bottom-Right Corner | Walls, Roofs & Architecture > Walls, Rooftops, Fences & Stairs | tile_1047.png
+#1048 | r21,c19 | Four-Way Compass Move Arrows | UI, Cursors & Controls > Directional Arrows | tile_1048.png
+#1049 | r21,c20 | Curved Bidirectional Left-Right Arrow | UI, Cursors & Controls > Directional Arrows | tile_1049.png
+#1050 | r21,c21 | Vertical Double-Headed Up-Down Arrow | UI, Cursors & Controls > Directional Arrows | tile_1050.png
+#1051 | r21,c22 | Horizontal Double-Headed Left-Right Arrow | UI, Cursors & Controls > Directional Arrows | tile_1051.png
+#1052 | r21,c23 | Outlined Boomerang Chevron Up | UI, Cursors & Controls > Directional Arrows | tile_1052.png
+#1053 | r21,c24 | Outlined Boomerang Chevron Right | UI, Cursors & Controls > Directional Arrows | tile_1053.png
+#1054 | r21,c25 | Outlined Boomerang Chevron Down | UI, Cursors & Controls > Directional Arrows | tile_1054.png
+#1055 | r21,c26 | Outlined Boomerang Chevron Left | UI, Cursors & Controls > Directional Arrows | tile_1055.png
+#1056 | r21,c27 | Filled Green Circle Indicator | UI, Cursors & Controls > Directional Arrows | tile_1056.png
+#1057 | r21,c28 | Filled Green Up Arrow | UI, Cursors & Controls > Directional Arrows | tile_1057.png
+#1058 | r21,c29 | Filled Green Right Arrow | UI, Cursors & Controls > Directional Arrows | tile_1058.png
+#1059 | r21,c30 | Filled Green Down Arrow | UI, Cursors & Controls > Directional Arrows | tile_1059.png
+#1060 | r21,c31 | Filled Green Left Arrow | UI, Cursors & Controls > Directional Arrows | tile_1060.png
+#1061 | r21,c32 | Diagonal Striped Firework Rocket | Buildings & Vehicles > Rockets & Fireworks | tile_1061.png
+#1062 | r21,c33 | Ascending Space Rocket Ship | Buildings & Vehicles > Rockets & Fireworks | tile_1062.png
+#1063 | r21,c34 | Finned Retro Space Missile | Buildings & Vehicles > Rockets & Fireworks | tile_1063.png
+#1064 | r21,c35 | Yellow Caution Warning Triangle (!) | Font, Symbols & Signs > Hazard & Warning Signs | tile_1064.png
+#1065 | r21,c36 | Red Skull Poison Hazard Sign | Font, Symbols & Signs > Hazard & Warning Signs | tile_1065.png
+#1066 | r21,c37 | Red Prohibited No-Entry Sign | Font, Symbols & Signs > Hazard & Warning Signs | tile_1066.png
+#1067 | r21,c38 | Yellow Biohazard Warning Triangle | Font, Symbols & Signs > Hazard & Warning Signs | tile_1067.png
+#1068 | r21,c39 | Red Do-Not-Enter Stop Sign | Font, Symbols & Signs > Hazard & Warning Signs | tile_1068.png
+#1069 | r21,c40 | Yellow Radioactive Hazard Disc | Font, Symbols & Signs > Hazard & Warning Signs | tile_1069.png
+#1070 | r21,c41 | Copyright Symbol Keycap (©) | Font, Symbols & Signs > Hazard & Warning Signs | tile_1070.png
+#1071 | r21,c42 | Outlined Chess Pawn Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1071.png
+#1072 | r21,c43 | Outlined Chess Rook Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1072.png
+#1073 | r21,c44 | Outlined Chess Bishop Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1073.png
+#1074 | r21,c45 | Outlined Chess Queen Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1074.png
+#1075 | r21,c46 | Outlined Chess King Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1075.png
+#1076 | r21,c47 | Outlined Chess Knight Piece | Playing Cards, Dice & Chess > Chess Pieces | tile_1076.png
+#1077 | r21,c48 | Ornate Gothic Bracketed UI Frame | UI, Cursors & Controls > UI Dialog Frames | tile_1077.png
+
+================================================================================
+END OF INDEX - 1078 LABELED SPRITES
