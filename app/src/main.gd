@@ -21,6 +21,10 @@ func _ready() -> void:
 	add_child(interface_layer)
 	var hud: Control = HUD_SCRIPT.new() as Control
 	interface_layer.add_child(hud)
+	hud.connect("building_selected", Callable(overworld, "set_selected_building"))
+	overworld.connect("build_cursor_changed", Callable(hud, "set_map_build_cursor"))
+	overworld.connect("building_placed", Callable(hud, "notify_building_placed"))
+	overworld.connect("building_rejected", Callable(hud, "notify_placement_rejected"))
 
 	_camera = Camera2D.new()
 	_camera.position = Vector2(1024.0, 768.0)
