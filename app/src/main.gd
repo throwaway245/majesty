@@ -4,62 +4,110 @@ const OVERWORLD_MAP_SCRIPT: GDScript = preload("res://src/world/overworld_map.gd
 const HUD_SCRIPT: GDScript = preload("res://src/ui/ingame_hud.gd")
 const WAVE_DIRECTOR_SCRIPT: GDScript = preload("res://src/game/wave_director.gd")
 const KINGDOM_TRANSITION_SCRIPT: GDScript = preload("res://src/ui/kingdom_transition.gd")
+const TRADE_PANEL_SCRIPT: GDScript = preload("res://src/ui/trade_panel.gd")
 const RESOURCE_LOGISTICS_SCRIPT: GDScript = preload("res://src/game/resource_logistics.gd")
+const RESOURCE_ECONOMY_SCRIPT: GDScript = preload("res://src/game/resource_economy.gd")
+const EDGE_AA_SHADER: Shader = preload("res://src/render/edge_aa_2d.gdshader")
+const GAME_UI_THEME: Theme = preload("res://assets/fonts/ui_theme.tres")
 const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
+const BASE_VIEWPORT_SIZE: Vector2 = Vector2(1280.0, 720.0)
 const START_ZOOM: float = 2.0
 const MIN_ZOOM: float = 2.0
 const MAX_ZOOM: float = 3.5
 const PAN_SPEED: float = 620.0
 
 var _camera: Camera2D
+var _user_zoom: float = START_ZOOM
+var _hud: Control
+var _transition_screen: Control
+var _wave_director: Node2D
+var _overworld: Node2D
+var _resource_economy: Node
+var _trade_panel: Control
+var _pending_trade_payout: Dictionary = {}
+var _pending_trade_terms: Dictionary = {}
+var _caravan_in_transit: bool = false
+var _kingdom_number: int = 1
+var _prestige_unlocked: bool = false
+var _hearts_lost: int = 0
 
 
 func _ready() -> void:
-	# Keep MSAA enabled for geometric edges and use FXAA for the atlas sprites,
-	# whose alpha-texture contours are not smoothed by MSAA alone.
+	# Godot's built-in FXAA is a 3D post-process; atlas-based 2D sprites need
+	# their own edge-aware screen pass. Keep MSAA for geometric 2D primitives.
 	get_viewport().msaa_2d = Viewport.MSAA_4X
-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 
-	var overworld: Node2D = OVERWORLD_MAP_SCRIPT.new() as Node2D
-	add_child(overworld)
+	_resource_economy = RESOURCE_ECONOMY_SCRIPT.new() as Node
+	_resource_economy.name = "ResourceEconomy"
+	add_child(_resource_economy)
+
+	_overworld = OVERWORLD_MAP_SCRIPT.new() as Node2D
+	_overworld.name = "OverworldMap"
+	add_child(_overworld)
+	_overworld.call("configure_economy", _resource_economy)
 
 	var resource_logistics: Node2D = RESOURCE_LOGISTICS_SCRIPT.new() as Node2D
 	resource_logistics.name = "ResourceLogistics"
 	add_child(resource_logistics)
-	resource_logistics.call("configure", overworld)
-	overworld.connect("building_placed", Callable(resource_logistics, "register_building"))
-	overworld.connect("pipe_placed", Callable(resource_logistics, "on_pipe_placed"))
-	var wave_director: Node2D = WAVE_DIRECTOR_SCRIPT.new() as Node2D
-	wave_director.z_index = 9
-	add_child(wave_director)
+	resource_logistics.call("configure", _overworld)
+	_overworld.connect("building_placed", Callable(resource_logistics, "register_building"))
+	_overworld.connect("pipe_placed", Callable(resource_logistics, "on_pipe_placed"))
+	_overworld.connect("trade_wagon_home", Callable(self, "_on_trade_wagon_home"))
+	_wave_director = WAVE_DIRECTOR_SCRIPT.new() as Node2D
+	_wave_director.z_index = 9
+	add_child(_wave_director)
 
 	var interface_layer: CanvasLayer = CanvasLayer.new()
 	interface_layer.name = "InterfaceLayer"
 	interface_layer.layer = 10
 	add_child(interface_layer)
-	var hud: Control = HUD_SCRIPT.new() as Control
-	interface_layer.add_child(hud)
-	hud.connect("building_selected", Callable(overworld, "set_selected_building"))
-	overworld.connect("build_cursor_changed", Callable(hud, "set_map_build_cursor"))
-	overworld.connect("building_placed", Callable(hud, "notify_building_placed"))
-	overworld.connect("building_rejected", Callable(hud, "notify_placement_rejected"))
-	resource_logistics.connect("resource_delivered", Callable(hud, "add_resource"))
-	resource_logistics.connect("logistics_status_changed", Callable(hud, "notify_logistics_status"))
-	hud.connect("start_wave_requested", Callable(wave_director, "start_wave"))
-	hud.connect("kingdom_transition_requested", Callable(self, "_open_kingdom_transition"))
-	wave_director.connect("gold_earned", Callable(hud, "award_gold"))
-	wave_director.connect("wave_status_changed", Callable(hud, "set_wave_status"))
-	wave_director.connect("wave_activity_changed", Callable(resource_logistics, "set_wave_active"))
-	wave_director.call("configure", overworld)
+	_hud = HUD_SCRIPT.new() as Control
+	_hud.theme = GAME_UI_THEME
+	interface_layer.add_child(_hud)
+	_hud.connect("building_selected", Callable(_overworld, "set_selected_building"))
+	_overworld.connect("build_cursor_changed", Callable(_hud, "set_map_build_cursor"))
+	_overworld.connect("building_placed", Callable(_hud, "notify_building_placed"))
+	_overworld.connect("building_rejected", Callable(_hud, "notify_placement_rejected"))
+	resource_logistics.connect("resource_delivered", Callable(_resource_economy, "add_resource"))
+	resource_logistics.connect("logistics_status_changed", Callable(_hud, "notify_logistics_status"))
+	_resource_economy.connect("resources_changed", Callable(_hud, "set_resource_snapshot"))
+	_hud.call("set_resource_snapshot", _resource_economy.call("get_snapshot"))
+	_hud.connect("start_wave_requested", Callable(self, "_on_start_wave_requested"))
+	_hud.connect("kingdom_transition_requested", Callable(self, "_open_kingdom_transition"))
+	_hud.connect("resource_spend_requested", Callable(_resource_economy, "spend"))
+	_wave_director.connect("gold_earned", Callable(self, "_on_gold_earned"))
+	_wave_director.connect("wave_status_changed", Callable(_hud, "set_wave_status"))
+	_wave_director.connect("wave_activity_changed", Callable(resource_logistics, "set_wave_active"))
+	_wave_director.connect("castle_hearts_changed", Callable(_overworld, "set_castle_hearts"))
+	_wave_director.connect("boss_defeated", Callable(self, "_on_boss_defeated"))
+	_wave_director.connect("wave_started", Callable(self, "_on_wave_started"))
+	_wave_director.connect("wave_ended", Callable(self, "_on_wave_ended"))
+	_wave_director.call("configure", _overworld)
+	_add_2d_edge_aa_layer()
 
 	var transition_layer: CanvasLayer = CanvasLayer.new()
 	transition_layer.name = "KingdomTransitionLayer"
 	transition_layer.layer = 20
 	add_child(transition_layer)
-	var transition_screen: Control = KINGDOM_TRANSITION_SCRIPT.new() as Control
-	transition_screen.name = "KingdomTransitionScreen"
-	transition_screen.visible = false
-	transition_layer.add_child(transition_screen)
+	_transition_screen = KINGDOM_TRANSITION_SCRIPT.new() as Control
+	_transition_screen.theme = GAME_UI_THEME
+	_transition_screen.name = "KingdomTransitionScreen"
+	_transition_screen.visible = false
+	transition_layer.add_child(_transition_screen)
+	_transition_screen.connect("voyage_requested", Callable(self, "_on_voyage_requested"))
+
+	var trade_layer: CanvasLayer = CanvasLayer.new()
+	trade_layer.name = "TradeOfferLayer"
+	trade_layer.layer = 30
+	add_child(trade_layer)
+	_trade_panel = TRADE_PANEL_SCRIPT.new() as Control
+	_trade_panel.theme = GAME_UI_THEME
+	_trade_panel.name = "FarAwayKingdomTradeOffer"
+	_trade_panel.call("configure", _resource_economy)
+	trade_layer.add_child(_trade_panel)
+	_trade_panel.connect("depart_requested", Callable(self, "_on_trade_depart_requested"))
+	_trade_panel.connect("skip_requested", Callable(self, "_on_trade_skip_requested"))
 
 	_camera = Camera2D.new()
 	_camera.position = Vector2(1024.0, 768.0)
@@ -68,10 +116,107 @@ func _ready() -> void:
 	_camera.position_smoothing_speed = 8.0
 	add_child(_camera)
 	_camera.make_current()
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
+	_apply_resolution_aware_zoom()
+
+
+func _add_2d_edge_aa_layer() -> void:
+	var aa_layer: CanvasLayer = CanvasLayer.new()
+	aa_layer.name = "EdgeAware2DAntialiasing"
+	aa_layer.layer = 5
+	add_child(aa_layer)
+	var screen_copy: BackBufferCopy = BackBufferCopy.new()
+	screen_copy.name = "WorldBackBufferCopy"
+	screen_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	aa_layer.add_child(screen_copy)
+
+	var aa_overlay: ColorRect = ColorRect.new()
+	aa_overlay.name = "EdgeAwarePass"
+	aa_overlay.color = Color.WHITE
+	aa_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aa_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var aa_material: ShaderMaterial = ShaderMaterial.new()
+	aa_material.shader = EDGE_AA_SHADER
+	aa_overlay.material = aa_material
+	aa_layer.add_child(aa_overlay)
 
 
 func _open_kingdom_transition() -> void:
-	$KingdomTransitionLayer/KingdomTransitionScreen.show()
+	if not _prestige_unlocked:
+		_hud.call("notify_progression_locked")
+		return
+	_transition_screen.call("set_hearts_lost", _hearts_lost)
+	_transition_screen.show()
+
+
+func _on_boss_defeated(hearts_lost: int) -> void:
+	_prestige_unlocked = true
+	_hearts_lost = hearts_lost
+	_hud.call("set_progression_unlocked", true)
+
+
+func _on_gold_earned(amount: int) -> void:
+	_resource_economy.call("add_resource", "gold", amount)
+
+
+func _on_start_wave_requested() -> void:
+	if _caravan_in_transit:
+		_hud.call("notify_caravan_busy")
+		return
+	var next_wave: int = int(_wave_director.call("get_next_wave_number"))
+	var is_retry: bool = bool(_wave_director.call("is_retry_wave"))
+	_trade_panel.call("open_for_wave", next_wave, int(_wave_director.call("get_total_waves")), is_retry)
+
+
+func _on_trade_depart_requested(payout: Dictionary, terms: Dictionary) -> void:
+	if _caravan_in_transit:
+		return
+	_pending_trade_payout = payout.duplicate()
+	_pending_trade_terms = terms.duplicate()
+	_caravan_in_transit = true
+	_overworld.call("dispatch_trade_wagon")
+	_wave_director.call("start_wave")
+
+
+func _on_trade_skip_requested() -> void:
+	if _caravan_in_transit:
+		return
+	_wave_director.call("start_wave")
+
+
+func _on_wave_started(wave_number: int) -> void:
+	if _caravan_in_transit:
+		_hud.call("notify_trade_departed", wave_number, _pending_trade_terms)
+
+
+func _on_wave_ended(_wave_number: int, _cleared: bool) -> void:
+	if _caravan_in_transit:
+		_overworld.call("return_trade_wagon")
+
+
+func _on_trade_wagon_home() -> void:
+	if not _caravan_in_transit:
+		return
+	for resource_variant: Variant in _pending_trade_payout.keys():
+		_resource_economy.call(
+			"add_resource", str(resource_variant), int(_pending_trade_payout[resource_variant])
+		)
+	_hud.call("notify_trade_returned", _pending_trade_payout, _pending_trade_terms)
+	_pending_trade_payout.clear()
+	_pending_trade_terms.clear()
+	_caravan_in_transit = false
+
+
+func _on_voyage_requested() -> void:
+	if _caravan_in_transit:
+		_hud.call("notify_caravan_busy")
+		return
+	_kingdom_number += 1
+	_prestige_unlocked = false
+	_hearts_lost = 0
+	_wave_director.call("begin_next_kingdom", _kingdom_number)
+	_hud.call("set_progression_unlocked", false)
+	_hud.call("notify_kingdom_started", _kingdom_number)
 
 
 func _process(delta: float) -> void:
@@ -95,7 +240,7 @@ func _process(delta: float) -> void:
 
 	if movement.length_squared() > 0.0:
 		movement = movement.normalized()
-		var world_speed: float = PAN_SPEED / _camera.zoom.x
+		var world_speed: float = PAN_SPEED / _user_zoom
 		_camera.position += movement * world_speed * delta
 		_clamp_camera_to_map()
 
@@ -104,22 +249,41 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_set_zoom(_camera.zoom.x * 1.15)
+			_set_zoom(_user_zoom * 1.15)
 		elif mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_set_zoom(_camera.zoom.x / 1.15)
+			_set_zoom(_user_zoom / 1.15)
 	elif event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
 		if key_event.pressed and not key_event.echo:
 			if key_event.keycode == KEY_EQUAL or key_event.keycode == KEY_KP_ADD:
-				_set_zoom(_camera.zoom.x * 1.15)
+				_set_zoom(_user_zoom * 1.15)
 			elif key_event.keycode == KEY_MINUS or key_event.keycode == KEY_KP_SUBTRACT:
-				_set_zoom(_camera.zoom.x / 1.15)
+				_set_zoom(_user_zoom / 1.15)
+
+
+func _on_viewport_size_changed() -> void:
+	_apply_resolution_aware_zoom()
+
+
+func _apply_resolution_aware_zoom() -> void:
+	if _camera == null:
+		return
+	# canvas_items + expand keeps the scene at native output resolution but
+	# extends the logical viewport on the non-16:9 axis. Zoom by that extension
+	# so wider/taller windows crop the 16:9 world framing instead of revealing more.
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var aspect_crop_scale: float = maxf(
+		viewport_size.x / BASE_VIEWPORT_SIZE.x,
+		viewport_size.y / BASE_VIEWPORT_SIZE.y
+	)
+	var effective_zoom: float = _user_zoom * aspect_crop_scale
+	_camera.zoom = Vector2(effective_zoom, effective_zoom)
+	_clamp_camera_to_map()
 
 
 func _set_zoom(requested_zoom: float) -> void:
-	var zoom_value: float = clampf(requested_zoom, MIN_ZOOM, MAX_ZOOM)
-	_camera.zoom = Vector2(zoom_value, zoom_value)
-	_clamp_camera_to_map()
+	_user_zoom = clampf(requested_zoom, MIN_ZOOM, MAX_ZOOM)
+	_apply_resolution_aware_zoom()
 
 
 func _clamp_camera_to_map() -> void:

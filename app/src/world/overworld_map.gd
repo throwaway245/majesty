@@ -2,8 +2,9 @@ class_name OverworldMap
 extends Node2D
 
 signal building_placed(building_name: String, cell: Vector2i)
-signal building_rejected
+signal building_rejected(reason: String)
 signal pipe_placed(cell: Vector2i)
+signal trade_wagon_home
 signal build_cursor_changed(
 	outline_rect: Rect2,
 	preview_rect: Rect2,
@@ -35,6 +36,9 @@ const COLORED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colo
 const TRANSPARENT_ATLAS_PATH: String = (
 	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-transparent.png"
 )
+const TRADE_WAGON_TEXTURE_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
+const TRADE_HORSE_TILE_ID: int = 371
+const TRADE_CART_TILE_ID: int = 1039
 
 const CASTLE_CENTER: Vector2i = Vector2i(64, 48)
 const ROAD_STRAIGHT: Vector2i = Vector2i(8, 0)  # Atlas #0008: outlined dirt track.
@@ -119,6 +123,11 @@ var _revealed_cell_lookup: Dictionary = {}
 var _pipe_cells: Dictionary = {}
 var _pipe_packets: Array[Dictionary] = []
 var _pipe_overlay: Node2D
+var _last_pipe_drag_cell: Vector2i = Vector2i(-1, -1)
+var _resource_economy: Node
+var _castle_hearts_label: Label
+var _trade_wagon: Node2D
+var _trade_wagon_tween: Tween
 
 
 func _ready() -> void:
@@ -152,6 +161,103 @@ func _ready() -> void:
 	add_child(_pipe_overlay)
 	_pipe_overlay.call("configure", _ground_layer, _tile_set)
 	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	_create_castle_hearts_display()
+	_create_trade_wagon()
+
+
+func configure_economy(economy: Node) -> void:
+	_resource_economy = economy
+
+
+func _create_castle_hearts_display() -> void:
+	_castle_hearts_label = Label.new()
+	_castle_hearts_label.name = "CastleHearts"
+	_castle_hearts_label.text = "♥  ♥  ♥"
+	_castle_hearts_label.add_theme_font_size_override("font_size", 16)
+	_castle_hearts_label.add_theme_color_override("font_color", Color("#e46c72"))
+	_castle_hearts_label.add_theme_color_override("font_shadow_color", Color("#21151a"))
+	_castle_hearts_label.add_theme_constant_override("shadow_offset_x", 1)
+	_castle_hearts_label.add_theme_constant_override("shadow_offset_y", 2)
+	_castle_hearts_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_castle_hearts_label.position = _ground_layer.map_to_local(CASTLE_CENTER) + Vector2(-27, -43)
+	_castle_hearts_label.z_index = 12
+	add_child(_castle_hearts_label)
+
+
+func _create_trade_wagon() -> void:
+	_trade_wagon = Node2D.new()
+	_trade_wagon.name = "FarAwayKingdomTradeWagon"
+	_trade_wagon.z_index = 13
+	_trade_wagon.visible = false
+	_trade_wagon.position = _ground_layer.map_to_local(Vector2i(67, CASTLE_CENTER.y))
+	add_child(_trade_wagon)
+	var cart: Sprite2D = Sprite2D.new()
+	cart.name = "CargoCart"
+	cart.texture = _trade_atlas_texture(TRADE_CART_TILE_ID)
+	cart.position = Vector2(0, 9)
+	cart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_trade_wagon.add_child(cart)
+	var horse: Sprite2D = Sprite2D.new()
+	horse.name = "CaravanHorse"
+	horse.texture = _trade_atlas_texture(TRADE_HORSE_TILE_ID)
+	horse.position = Vector2(0, -8)
+	horse.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_trade_wagon.add_child(horse)
+
+
+func _trade_atlas_texture(tile_id: int) -> AtlasTexture:
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = load(TRADE_WAGON_TEXTURE_PATH) as Texture2D
+	var column: int = tile_id % ATLAS_COLUMNS
+	var row: int = int(tile_id / ATLAS_COLUMNS)
+	texture.region = Rect2(float(column * 17), float(row * 17), TILE_SIZE, TILE_SIZE)
+	return texture
+
+
+func dispatch_trade_wagon() -> void:
+	if _trade_wagon == null:
+		return
+	if _trade_wagon_tween != null and _trade_wagon_tween.is_running():
+		_trade_wagon_tween.kill()
+	_trade_wagon.position = _ground_layer.map_to_local(Vector2i(67, CASTLE_CENTER.y))
+	_trade_wagon.visible = true
+	var northern_destination: Vector2 = _ground_layer.map_to_local(Vector2i(67, 37))
+	_trade_wagon_tween = create_tween()
+	_trade_wagon_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_trade_wagon_tween.tween_property(_trade_wagon, "position", northern_destination, 3.0)
+
+
+func return_trade_wagon() -> void:
+	if _trade_wagon == null or not _trade_wagon.visible:
+		trade_wagon_home.emit()
+		return
+	if _trade_wagon_tween != null and _trade_wagon_tween.is_running():
+		_trade_wagon_tween.kill()
+	var castle_destination: Vector2 = _ground_layer.map_to_local(Vector2i(67, CASTLE_CENTER.y))
+	_trade_wagon_tween = create_tween()
+	_trade_wagon_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_trade_wagon_tween.tween_property(_trade_wagon, "position", castle_destination, 3.0)
+	_trade_wagon_tween.finished.connect(_on_trade_wagon_returned)
+
+
+func _on_trade_wagon_returned() -> void:
+	if _trade_wagon != null:
+		_trade_wagon.visible = false
+	trade_wagon_home.emit()
+
+
+func set_castle_hearts(hearts: int) -> void:
+	if _castle_hearts_label == null:
+		return
+	var heart_text: String = ""
+	for heart_index: int in range(3):
+		heart_text += "♥" if heart_index < hearts else "♡"
+		if heart_index < 2:
+			heart_text += "  "
+	_castle_hearts_label.text = heart_text
+	_castle_hearts_label.add_theme_color_override(
+		"font_color", Color("#e46c72") if hearts > 0 else Color("#817a7d")
+	)
 
 
 func get_map_size() -> Vector2:
@@ -205,27 +311,45 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventMouseButton:
-		return
-	var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-	if not mouse_event.pressed or mouse_event.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if _selected_building_name.is_empty():
+	if event is InputEventMouseButton:
+		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if not mouse_event.pressed:
+			_last_pipe_drag_cell = Vector2i(-1, -1)
+			return
+	elif event is InputEventMouseMotion and _selected_building_name == "Pipe":
+		var motion_event: InputEventMouseMotion = event as InputEventMouseMotion
+		if (motion_event.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+			return
+	else:
 		return
 
+	if _selected_building_name.is_empty():
+		return
 	var cell: Vector2i = _get_mouse_map_cell()
 	if _selected_building_name == "Pipe":
-		if not _is_valid_pipe_cell(cell):
-			building_rejected.emit()
-			return
-		_pipe_cells[cell] = true
-		_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
-		building_placed.emit("Pipe", cell)
-		pipe_placed.emit(cell)
-		_update_build_cursor()
+		if event is InputEventMouseMotion:
+			_place_pipe_drag_to(cell)
+		else:
+			_place_pipe_at(cell)
+			_last_pipe_drag_cell = cell
+		return
+	if event is InputEventMouseMotion:
 		return
 	if not _is_valid_build_cell(cell):
-		building_rejected.emit()
+		building_rejected.emit("Cannot build here")
+		return
+	var building_costs: Dictionary = _building_costs(_selected_building_name)
+	if _resource_economy != null and not _resource_economy.call("spend", building_costs):
+		var shortage: Dictionary = _resource_economy.call("get_shortage", building_costs)
+		building_rejected.emit(
+			"Not enough %s · need %d, have %d" % [
+				str(shortage.get("resource", "resources")),
+				int(shortage.get("required", 0)),
+				int(shortage.get("available", 0)),
+			]
+		)
 		return
 
 	_place_building(cell, _selected_building_atlas_cell)
@@ -233,9 +357,56 @@ func _unhandled_input(event: InputEvent) -> void:
 	_update_build_cursor()
 
 
+func _building_costs(building_name: String) -> Dictionary:
+	match building_name:
+		"Hut":
+			return {"wood": 15}
+		"Lumber Camp":
+			return {"wood": 20}
+		"Quarry":
+			return {"wood": 25}
+		"Farm":
+			return {"wood": 30}
+		"Well":
+			return {"stone": 20}
+		_:
+			return {}
+
+
+func _place_pipe_drag_to(cell: Vector2i) -> void:
+	if _last_pipe_drag_cell.x < 0:
+		_place_pipe_at(cell, true)
+	else:
+		var cursor_cell: Vector2i = _last_pipe_drag_cell
+		while cursor_cell != cell:
+			var horizontal_distance: int = abs(cell.x - cursor_cell.x)
+			var vertical_distance: int = abs(cell.y - cursor_cell.y)
+			if horizontal_distance >= vertical_distance and horizontal_distance > 0:
+				cursor_cell.x += signi(cell.x - cursor_cell.x)
+			else:
+				cursor_cell.y += signi(cell.y - cursor_cell.y)
+			_place_pipe_at(cursor_cell, true)
+	_last_pipe_drag_cell = cell
+
+
+func _place_pipe_at(cell: Vector2i, is_drag: bool = false) -> void:
+	if _pipe_cells.has(cell):
+		return
+	if not _is_valid_pipe_cell(cell):
+		if not is_drag:
+			building_rejected.emit("Cannot place a pipe here")
+		return
+	_pipe_cells[cell] = true
+	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	building_placed.emit("Pipe", cell)
+	pipe_placed.emit(cell)
+	_update_build_cursor()
+
+
 func set_selected_building(building_name: String, atlas_tile_id: int) -> void:
 	_selected_building_name = building_name
 	_selected_building_atlas_cell = Vector2i(atlas_tile_id % ATLAS_COLUMNS, int(atlas_tile_id / ATLAS_COLUMNS))
+	_last_pipe_drag_cell = Vector2i(-1, -1)
 	_update_build_cursor()
 
 

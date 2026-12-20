@@ -80,7 +80,39 @@ func _run_tests() -> void:
 		"A resource packet should bank only after reaching the castle bridge."
 	)
 
-	print("PASS: natural-resource suitability and bridge-gated pipe delivery")
+	var drag_line: Array[Vector2i] = []
+	for row: int in range(36, 60):
+		for column: int in range(68, 88):
+			var candidate_line: Array[Vector2i] = [
+				Vector2i(column, row),
+				Vector2i(column + 1, row),
+				Vector2i(column + 2, row),
+			]
+			var line_is_open: bool = true
+			for cell: Vector2i in candidate_line:
+				if not bool(overworld.call("_is_valid_pipe_cell", cell)):
+					line_is_open = false
+					break
+			if line_is_open:
+				drag_line = candidate_line
+				break
+		if not drag_line.is_empty():
+			break
+	_expect(drag_line.size() == 3, "The test map should have room for a pipe drag run.")
+	overworld.call("_place_pipe_drag_to", drag_line[0])
+	overworld.call("_place_pipe_drag_to", drag_line[2])
+	var placed_pipes: Dictionary = overworld.get("_pipe_cells")
+	var every_drag_cell_placed: bool = true
+	for cell: Vector2i in drag_line:
+		if not placed_pipes.has(cell):
+			every_drag_cell_placed = false
+			break
+	_expect(
+		every_drag_cell_placed,
+		"Holding the mouse should place pipes across consecutive eligible cells."
+	)
+
+	print("PASS: natural-resource suitability, bridge-gated delivery, and pipe drag placement")
 	quit(0)
 
 

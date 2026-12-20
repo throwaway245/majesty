@@ -2,14 +2,20 @@ config_version=5
 
 [application]
 config/name="HIS HUNGRY MAJESTY"
-run/main_scene="res://main.tscn"
+run/main_scene="res://src/ui/boot_logo_sequence.tscn"
+boot_splash/image="res://assets/branding/boot_splash.png"
+boot_splash/bg_color=Color(0.0627451, 0.0627451, 0.0627451, 1)
+boot_splash/fullsize=true
+boot_splash/show_image=true
+boot_splash/use_filter=true
+boot_splash/minimum_display_time=500
 
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/size/mode=3
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 
 [rendering]
 textures/canvas_textures/default_texture_filter=0

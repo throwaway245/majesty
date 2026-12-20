@@ -16,16 +16,18 @@ var gold_reward: int = 25
 var is_alive: bool = true
 var _target_waypoint: int = 1
 var _sprite: Sprite2D
+var is_boss: bool = false
 
 
 func configure(
-	path_points: Array[Vector2], enemy_health: int, speed: float, reward: int
+	path_points: Array[Vector2], enemy_health: int, speed: float, reward: int, boss: bool = false
 ) -> void:
 	route = path_points.duplicate()
 	health = enemy_health
 	max_health = enemy_health
 	move_speed = speed
 	gold_reward = reward
+	is_boss = boss
 	_target_waypoint = 1
 	if not route.is_empty():
 		position = route[0]
@@ -36,7 +38,8 @@ func _ready() -> void:
 	_sprite.name = "RaiderSprite"
 	_sprite.texture = _make_enemy_texture()
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_sprite.modulate = Color("#e76f61")
+	_sprite.modulate = Color("#c65356") if is_boss else Color("#e76f61")
+	_sprite.scale = Vector2(1.65, 1.65) if is_boss else Vector2.ONE
 	_sprite.position = Vector2(0.0, -1.0)
 	add_child(_sprite)
 	queue_redraw()
