@@ -1,4 +1,4 @@
-His Hungry Majesty — Godot project
+HIS HUNGRY MAJESTY — Godot project
 
 The Godot project root is this app/ directory. It uses Godot 4.8 Standard
 (the regular build, not the .NET build).
