@@ -8,6 +8,18 @@ const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
 const ATLAS_COLUMNS: int = 49
 const ATLAS_ROWS: int = 22
 const ATLAS_SEPARATION: int = 1
+const BORDERLESS_SPRITE_SOURCE_ID: int = 1
+const OUTLINED_SPRITE_SOURCE_ID: int = 2
+const FOG_SOURCE_ID: int = 3
+const OUTLINED_ATLAS_PATH: String = (
+	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-outlined-18.png"
+)
+const BUILDING_REVEAL_RADIUS: int = 5
+const CASTLE_REVEAL_RADIUS: int = 6
+const ROAD_REVEAL_RADIUS: int = 3
+const DEFENSE_TOWER_REVEAL_RADIUS: int = 9
+const RESOURCE_NODE_REVEAL_RADIUS: int = 7
+const FOG_COLOR: Color = Color("#080a0e")
 const COLORED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored.png"
 const TRANSPARENT_ATLAS_PATH: String = (
 	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-transparent.png"
@@ -37,9 +49,16 @@ const GOLD_PILE: Vector2i = Vector2i(41, 4)  # Atlas #0237.
 const COIN_POUCH: Vector2i = Vector2i(42, 4)  # Atlas #0238.
 const SUPPLY_CRATE: Vector2i = Vector2i(23, 2)  # Atlas #0121.
 const RED_PENNANT: Vector2i = Vector2i(17, 9)  # Atlas #0458.
+const FOREST_TREE_TILES: Array[Vector2i] = [
+	Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(4, 1), Vector2i(3, 2), Vector2i(4, 2)
+]
+# Existing Kenney rubble mounds and boulder clusters compose the mountain ridge.
+const MOUNTAIN_TILES: Array[Vector2i] = [
+	Vector2i(16, 12), Vector2i(5, 2), Vector2i(17, 12), Vector2i(19, 1)
+]
 
-const TOWER_DEFENSE_BOUNDS: Rect2i = Rect2i(7, 36, 22, 24)
-const RESOURCE_VALLEY_BOUNDS: Rect2i = Rect2i(99, 36, 22, 24)
+const TOWER_DEFENSE_BOUNDS: Rect2i = Rect2i(38, 36, 22, 24)
+const RESOURCE_VALLEY_BOUNDS: Rect2i = Rect2i(68, 36, 22, 24)
 
 const DIR_NORTH: int = 1
 const DIR_EAST: int = 2
@@ -62,6 +81,9 @@ var _wall_layer: TileMapLayer
 var _building_layer: TileMapLayer
 var _detail_layer: TileMapLayer
 var _flora_layer: TileMapLayer
+var _fog_layer: TileMapLayer
+var _revealed_cells: Array[Vector2i] = []
+var _revealed_cell_lookup: Dictionary = {}
 
 
 func _ready() -> void:
@@ -74,6 +96,7 @@ func _ready() -> void:
 	_building_layer = _make_layer("Castle, Watchtowers, and Mine", 5)
 	_detail_layer = _make_layer("Gems, Cart, Tools, and Supplies", 6)
 	_flora_layer = _make_layer("Kenney Trees and Ground Cover", 7)
+	_fog_layer = _make_layer("Opaque Fog of War", 8)
 
 	_fill_ground()
 	_place_zone_floors()
@@ -85,6 +108,9 @@ func _ready() -> void:
 	_place_tower_defense_area()
 	_place_resource_valley()
 	_place_flora()
+	_place_tower_forest()
+	_place_resource_mountains()
+	_apply_fog_of_war()
 
 
 func get_map_size() -> Vector2:
@@ -99,7 +125,9 @@ func _build_tile_set() -> TileSet:
 	var result: TileSet = TileSet.new()
 	result.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	result.add_source(_build_atlas_source(COLORED_ATLAS_PATH), 0)
-	result.add_source(_build_atlas_source(TRANSPARENT_ATLAS_PATH), 1)
+	result.add_source(_build_atlas_source(TRANSPARENT_ATLAS_PATH), BORDERLESS_SPRITE_SOURCE_ID)
+	result.add_source(_build_outlined_atlas_source(), OUTLINED_SPRITE_SOURCE_ID)
+	result.add_source(_build_fog_atlas_source(), FOG_SOURCE_ID)
 	return result
 
 
@@ -115,6 +143,33 @@ func _build_atlas_source(texture_path: String) -> TileSetAtlasSource:
 	return atlas
 
 
+func _build_outlined_atlas_source() -> TileSetAtlasSource:
+	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
+	atlas.texture = load(OUTLINED_ATLAS_PATH) as Texture2D
+	atlas.texture_region_size = Vector2i(TILE_SIZE + 2, TILE_SIZE + 2)
+	atlas.margins = Vector2i.ZERO
+	atlas.separation = Vector2i.ZERO
+	for row: int in range(ATLAS_ROWS):
+		for column: int in range(ATLAS_COLUMNS):
+			var atlas_coordinates: Vector2i = Vector2i(column, row)
+			atlas.create_tile(atlas_coordinates)
+			var tile_data: TileData = atlas.get_tile_data(atlas_coordinates, 0)
+			# Let the 18px sprite overhang the 16px cell evenly on all sides.
+			tile_data.texture_origin = Vector2i(-1, -1)
+	return atlas
+
+
+func _build_fog_atlas_source() -> TileSetAtlasSource:
+	var fog_image: Image = Image.create(TILE_SIZE, TILE_SIZE, false, Image.FORMAT_RGBA8)
+	fog_image.fill(FOG_COLOR)
+	var fog_texture: ImageTexture = ImageTexture.create_from_image(fog_image)
+	var fog_atlas: TileSetAtlasSource = TileSetAtlasSource.new()
+	fog_atlas.texture = fog_texture
+	fog_atlas.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
+	fog_atlas.create_tile(Vector2i.ZERO)
+	return fog_atlas
+
+
 func _make_layer(layer_name: String, layer_z: int) -> TileMapLayer:
 	var layer: TileMapLayer = TileMapLayer.new()
 	layer.name = layer_name
@@ -125,11 +180,48 @@ func _make_layer(layer_name: String, layer_z: int) -> TileMapLayer:
 	return layer
 
 
-func _fill_ground() -> void:
-	# Source 0's first row is the pack's dirt, pebble, cobble, and flagstone ground set.
+func _place_building(
+	cell: Vector2i, atlas_cell: Vector2i, reveal_radius: int = BUILDING_REVEAL_RADIUS
+) -> void:
+	_building_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, atlas_cell)
+	_reveal_around(cell, reveal_radius)
+
+
+func _reveal_around(center: Vector2i, radius: int) -> void:
+	for offset_y: int in range(-radius, radius + 1):
+		for offset_x: int in range(-radius, radius + 1):
+			if offset_x * offset_x + offset_y * offset_y > radius * radius:
+				continue
+			var cell: Vector2i = center + Vector2i(offset_x, offset_y)
+			if cell.x < 0 or cell.x >= MAP_COLUMNS or cell.y < 0 or cell.y >= MAP_ROWS:
+				continue
+			if _revealed_cell_lookup.has(cell):
+				continue
+			_revealed_cell_lookup[cell] = true
+			_revealed_cells.append(cell)
+
+
+func _apply_fog_of_war() -> void:
 	for cell_y: int in range(MAP_ROWS):
 		for cell_x: int in range(MAP_COLUMNS):
-			var variation: int = abs(cell_x * 17 + cell_y * 31 + cell_x * cell_y) % 53
+			_fog_layer.set_cell(Vector2i(cell_x, cell_y), FOG_SOURCE_ID, Vector2i.ZERO)
+	for revealed_cell: Vector2i in _revealed_cells:
+		_fog_layer.erase_cell(revealed_cell)
+
+
+func _fill_ground() -> void:
+	# Sprite ID 0 in the colored atlas is a fully filled 16×16 ground swatch.
+	for cell_y: int in range(MAP_ROWS):
+		for cell_x: int in range(MAP_COLUMNS):
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			var pattern: int = abs(
+				(cell_x * 73856093) ^ (cell_y * 19349663) ^ (cell_x * cell_y * 83492791) ^ 20261220
+			)
+			if pattern % 100 < 65:
+				_ground_layer.set_cell(cell, 0, Vector2i.ZERO)
+				continue
+
+			var variation: int = pattern % 53
 			var ground_cell: Vector2i = Vector2i(1, 0)
 			if variation < 10:
 				ground_cell = Vector2i(2, 0)
@@ -137,7 +229,7 @@ func _fill_ground() -> void:
 				ground_cell = Vector2i(3, 0)
 			elif variation == 14:
 				ground_cell = Vector2i(4, 0)
-			_ground_layer.set_cell(Vector2i(cell_x, cell_y), 0, ground_cell)
+			_ground_layer.set_cell(cell, 0, ground_cell)
 
 
 func _place_zone_floors() -> void:
@@ -157,10 +249,12 @@ func _fill_valley_floor() -> void:
 	for cell_y: int in range(37, 60):
 		var distance_from_middle: int = abs(cell_y - 48)
 		var inset: int = maxi(0, int((distance_from_middle - 5) / 2))
-		var left_edge: int = 99 + inset
-		var right_edge: int = 120 - inset
+		var left_edge: int = RESOURCE_VALLEY_BOUNDS.position.x + inset
+		var right_edge: int = (
+			RESOURCE_VALLEY_BOUNDS.position.x + RESOURCE_VALLEY_BOUNDS.size.x - 1 - inset
+		)
 		for cell_x: int in range(left_edge, right_edge + 1):
-			_ground_layer.set_cell(Vector2i(cell_x, cell_y), 0, Vector2i(1, 0))
+			_ground_layer.set_cell(Vector2i(cell_x, cell_y), 0, Vector2i.ZERO)
 
 
 func _place_waterways() -> void:
@@ -205,37 +299,53 @@ func _place_waterways() -> void:
 func _place_paths() -> void:
 	var road_cells: Array[Vector2i] = []
 	var road_cell_lookup: Dictionary = {}
+	var defense_left: int = TOWER_DEFENSE_BOUNDS.position.x
+	var defense_right: int = defense_left + TOWER_DEFENSE_BOUNDS.size.x - 1
+	var valley_left: int = RESOURCE_VALLEY_BOUNDS.position.x
+	var valley_right: int = valley_left + RESOURCE_VALLEY_BOUNDS.size.x - 1
+	var valley_mid: int = valley_left + 7
+	var valley_far: int = valley_left + 16
 	_add_road_route([Vector2i(64, 0), Vector2i(64, 95)], road_cells, road_cell_lookup)
-	_add_road_route([Vector2i(28, 48), Vector2i(99, 48)], road_cells, road_cell_lookup)
+	_add_road_route(
+		[Vector2i(defense_right, 48), Vector2i(valley_right, 48)], road_cells, road_cell_lookup
+	)
+
+	# Troops enter from the far west on a straight, fog-covered approach to the defense gate.
+	_add_road_route([Vector2i(0, 48), Vector2i(defense_left, 48)], road_cells, road_cell_lookup)
+	_add_road_route(
+		[Vector2i(defense_left, 48), Vector2i(defense_right, 48)], road_cells, road_cell_lookup
+	)
 
 	# The left branch folds through the watchtower arena before ending at its spawn flag.
 	_add_road_route(
 		[
-			Vector2i(28, 48),
-			Vector2i(25, 48),
-			Vector2i(25, 41),
-			Vector2i(12, 41),
-			Vector2i(12, 55),
-			Vector2i(21, 55),
+			Vector2i(defense_right, 48),
+			Vector2i(defense_right - 3, 48),
+			Vector2i(defense_right - 3, 41),
+			Vector2i(defense_left + 5, 41),
+			Vector2i(defense_left + 5, 55),
+			Vector2i(defense_left + 14, 55),
 		],
 		road_cells,
 		road_cell_lookup
 	)
 
-	# The right spur links the basin entrance to the minecart and gem deposits.
+	# Short spurs connect the near-castle valley to the cave and resource deposits.
 	_add_road_route(
 		[
-			Vector2i(99, 48),
-			Vector2i(106, 48),
-			Vector2i(106, 43),
-			Vector2i(115, 43),
-			Vector2i(115, 41),
+			Vector2i(valley_left, 48),
+			Vector2i(valley_mid, 48),
+			Vector2i(valley_mid, 43),
+			Vector2i(valley_far, 43),
+			Vector2i(valley_far, 41),
 		],
 		road_cells,
 		road_cell_lookup
 	)
 	_add_road_route(
-		[Vector2i(106, 48), Vector2i(115, 48), Vector2i(115, 54)], road_cells, road_cell_lookup
+		[Vector2i(valley_mid, 48), Vector2i(valley_far, 48), Vector2i(valley_far, 54)],
+		road_cells,
+		road_cell_lookup
 	)
 	_draw_road_cells(road_cells, road_cell_lookup)
 
@@ -320,40 +430,53 @@ func _draw_road_cells(road_cells: Array[Vector2i], road_cell_lookup: Dictionary)
 			elif connection_mask == DIR_EAST:
 				transform = ROTATE_270_CW
 		_path_layer.set_cell(road_cell, 1, road_tile, transform)
+		var on_western_troop_approach: bool = (
+			road_cell.y == CASTLE_CENTER.y
+			and road_cell.x <= TOWER_DEFENSE_BOUNDS.position.x + ROAD_REVEAL_RADIUS
+		)
+		if not on_western_troop_approach:
+			_reveal_around(road_cell, ROAD_REVEAL_RADIUS)
 
 
 func _place_bridges() -> void:
 	# Bridge decks cover the north/south moat crossings.
 	for cell_y: int in [43, 44, 45, 51, 52, 53]:
-		_bridge_layer.set_cell(Vector2i(64, cell_y), 1, BRIDGE_DECK, ROTATE_90_CW)
+		_bridge_layer.set_cell(
+			Vector2i(64, cell_y), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK, ROTATE_90_CW
+		)
 
 	# The horizontal castle exits bridge the west and east moat arms.
 	for cell_x: int in [59, 60, 61, 63, 65, 67, 68, 69]:
-		_bridge_layer.set_cell(Vector2i(cell_x, 48), 1, BRIDGE_DECK)
+		_bridge_layer.set_cell(Vector2i(cell_x, 48), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK)
 
 
 func _place_castle() -> void:
 	# Atlas platform border tiles form an exact five-by-five castle wall.
 	for cell_x: int in range(63, 66):
 		if cell_x != CASTLE_CENTER.x:
-			_wall_layer.set_cell(Vector2i(cell_x, 46), 1, Vector2i(19, 0))
-			_wall_layer.set_cell(Vector2i(cell_x, 50), 1, Vector2i(19, 2))
+			_wall_layer.set_cell(Vector2i(cell_x, 46), OUTLINED_SPRITE_SOURCE_ID, Vector2i(19, 0))
+			_wall_layer.set_cell(Vector2i(cell_x, 50), OUTLINED_SPRITE_SOURCE_ID, Vector2i(19, 2))
 	for cell_y: int in range(47, 50):
 		if cell_y != CASTLE_CENTER.y:
-			_wall_layer.set_cell(Vector2i(62, cell_y), 1, Vector2i(18, 1))
-			_wall_layer.set_cell(Vector2i(66, cell_y), 1, Vector2i(20, 1))
+			_wall_layer.set_cell(Vector2i(62, cell_y), OUTLINED_SPRITE_SOURCE_ID, Vector2i(18, 1))
+			_wall_layer.set_cell(Vector2i(66, cell_y), OUTLINED_SPRITE_SOURCE_ID, Vector2i(20, 1))
 
-	_wall_layer.set_cell(Vector2i(62, 46), 1, Vector2i(18, 0))
-	_wall_layer.set_cell(Vector2i(66, 46), 1, Vector2i(20, 0))
-	_wall_layer.set_cell(Vector2i(62, 50), 1, Vector2i(18, 2))
-	_wall_layer.set_cell(Vector2i(66, 50), 1, Vector2i(20, 2))
+	_wall_layer.set_cell(Vector2i(62, 46), OUTLINED_SPRITE_SOURCE_ID, Vector2i(18, 0))
+	_wall_layer.set_cell(Vector2i(66, 46), OUTLINED_SPRITE_SOURCE_ID, Vector2i(20, 0))
+	_wall_layer.set_cell(Vector2i(62, 50), OUTLINED_SPRITE_SOURCE_ID, Vector2i(18, 2))
+	_wall_layer.set_cell(Vector2i(66, 50), OUTLINED_SPRITE_SOURCE_ID, Vector2i(20, 2))
 
 	# The courtyard path remains continuous through all four gates.
 	for court_cell: Vector2i in [
 		Vector2i(63, 47), Vector2i(65, 47), Vector2i(63, 49), Vector2i(65, 49)
 	]:
-		_building_layer.set_cell(court_cell, 1, WATCHTOWER)
-	_building_layer.set_cell(Vector2i(65, 49), 1, CASTLE_KEEP)
+		_place_building(court_cell, WATCHTOWER)
+	_place_building(Vector2i(65, 49), CASTLE_KEEP)
+
+	# Every cell in the castle footprint acts as a stronger discovery beacon.
+	for castle_y: int in range(46, 51):
+		for castle_x: int in range(62, 67):
+			_reveal_around(Vector2i(castle_x, castle_y), CASTLE_REVEAL_RADIUS)
 
 
 func _place_distant_kingdom_gates() -> void:
@@ -361,63 +484,71 @@ func _place_distant_kingdom_gates() -> void:
 	for tower_cell: Vector2i in [
 		Vector2i(62, 5), Vector2i(66, 5), Vector2i(62, 90), Vector2i(66, 90)
 	]:
-		_building_layer.set_cell(tower_cell, 1, WATCHTOWER)
+		_place_building(tower_cell, WATCHTOWER)
 
 
 func _place_tower_defense_area() -> void:
-	_draw_platform_frame(TOWER_DEFENSE_BOUNDS, "east")
+	_draw_platform_frame(TOWER_DEFENSE_BOUNDS, "both")
 
 	# Watchtowers guard the S-bend lane and its entry point.
 	for tower_cell: Vector2i in [
-		Vector2i(10, 39),
-		Vector2i(25, 39),
-		Vector2i(10, 57),
-		Vector2i(25, 57),
-		Vector2i(18, 45),
-		Vector2i(18, 52)
+		Vector2i(41, 39),
+		Vector2i(56, 39),
+		Vector2i(41, 57),
+		Vector2i(56, 57),
+		Vector2i(49, 45),
+		Vector2i(49, 52)
 	]:
-		_building_layer.set_cell(tower_cell, 1, WATCHTOWER)
-	_detail_layer.set_cell(Vector2i(9, 48), 1, RED_PENNANT)
+		_place_building(tower_cell, WATCHTOWER, DEFENSE_TOWER_REVEAL_RADIUS)
+	_detail_layer.set_cell(Vector2i(40, 48), OUTLINED_SPRITE_SOURCE_ID, RED_PENNANT)
 
 
 func _place_resource_valley() -> void:
+	# Shift all valley landmarks together when the basin is repositioned.
+	var x_shift: int = RESOURCE_VALLEY_BOUNDS.position.x - 99
+
 	# Boulders make an irregular basin edge; this is intentionally not a second walled arena.
 	for rock_cell: Vector2i in [
-		Vector2i(102, 38),
-		Vector2i(107, 37),
-		Vector2i(114, 37),
-		Vector2i(119, 39),
-		Vector2i(100, 43),
-		Vector2i(99, 46),
-		Vector2i(99, 52),
-		Vector2i(102, 57),
-		Vector2i(108, 59),
-		Vector2i(115, 58),
-		Vector2i(120, 54),
-		Vector2i(119, 45)
+		Vector2i(102 + x_shift, 38),
+		Vector2i(107 + x_shift, 37),
+		Vector2i(114 + x_shift, 37),
+		Vector2i(119 + x_shift, 39),
+		Vector2i(100 + x_shift, 43),
+		Vector2i(99 + x_shift, 46),
+		Vector2i(99 + x_shift, 52),
+		Vector2i(102 + x_shift, 57),
+		Vector2i(108 + x_shift, 59),
+		Vector2i(115 + x_shift, 58),
+		Vector2i(120 + x_shift, 54),
+		Vector2i(119 + x_shift, 45)
 	]:
-		_wall_layer.set_cell(rock_cell, 1, BOULDER_CLUSTER)
+		_wall_layer.set_cell(rock_cell, OUTLINED_SPRITE_SOURCE_ID, BOULDER_CLUSTER)
 
 	# A separate arched cave-mouth tile makes the path destination read as a mine entrance.
-	_building_layer.set_cell(Vector2i(115, 39), 1, CAVE_ENTRANCE)
+	_place_building(Vector2i(115 + x_shift, 39), CAVE_ENTRANCE, RESOURCE_NODE_REVEAL_RADIUS)
 
 	# Three distinct Kenney gem tiles mark resources in the valley.
 	for deposit: Vector2i in [
-		Vector2i(105, 42), Vector2i(116, 42), Vector2i(108, 54), Vector2i(117, 53)
+		Vector2i(105 + x_shift, 42),
+		Vector2i(116 + x_shift, 42),
+		Vector2i(108 + x_shift, 54),
+		Vector2i(117 + x_shift, 53)
 	]:
 		var gem_variant: int = abs(deposit.x + deposit.y) % RESOURCE_GEMS.size()
-		_building_layer.set_cell(deposit, 1, RESOURCE_GEMS[gem_variant])
+		_place_building(deposit, RESOURCE_GEMS[gem_variant], RESOURCE_NODE_REVEAL_RADIUS)
 
 	# Mining kit and haul-out props use the atlas's mining cart, rail, pickaxe, crate, and coin cells.
 	for rail_y: int in range(49, 52):
-		_building_layer.set_cell(Vector2i(112, rail_y), 1, RAIL_TRACK)
-	_building_layer.set_cell(Vector2i(112, 49), 1, MINECART)
-	_detail_layer.set_cell(Vector2i(106, 51), 1, PICKAXE)
-	_detail_layer.set_cell(Vector2i(118, 48), 1, PICKAXE)
-	_detail_layer.set_cell(Vector2i(110, 46), 1, GOLD_PILE)
-	_detail_layer.set_cell(Vector2i(105, 55), 1, COIN_POUCH)
-	for crate_cell: Vector2i in [Vector2i(104, 45), Vector2i(114, 47), Vector2i(110, 55)]:
-		_detail_layer.set_cell(crate_cell, 1, SUPPLY_CRATE)
+		_place_building(Vector2i(112 + x_shift, rail_y), RAIL_TRACK)
+	_place_building(Vector2i(112 + x_shift, 49), MINECART)
+	_detail_layer.set_cell(Vector2i(106 + x_shift, 51), OUTLINED_SPRITE_SOURCE_ID, PICKAXE)
+	_detail_layer.set_cell(Vector2i(118 + x_shift, 48), OUTLINED_SPRITE_SOURCE_ID, PICKAXE)
+	_detail_layer.set_cell(Vector2i(110 + x_shift, 46), OUTLINED_SPRITE_SOURCE_ID, GOLD_PILE)
+	_detail_layer.set_cell(Vector2i(105 + x_shift, 55), OUTLINED_SPRITE_SOURCE_ID, COIN_POUCH)
+	for crate_cell: Vector2i in [
+		Vector2i(104 + x_shift, 45), Vector2i(114 + x_shift, 47), Vector2i(110 + x_shift, 55)
+	]:
+		_detail_layer.set_cell(crate_cell, OUTLINED_SPRITE_SOURCE_ID, SUPPLY_CRATE)
 
 
 func _draw_platform_frame(bounds: Rect2i, open_side: String) -> void:
@@ -426,17 +557,21 @@ func _draw_platform_frame(bounds: Rect2i, open_side: String) -> void:
 	var right: int = left + bounds.size.x - 1
 	var bottom: int = top + bounds.size.y - 1
 	for cell_x: int in range(left + 1, right):
-		_wall_layer.set_cell(Vector2i(cell_x, top), 1, Vector2i(19, 0))
-		_wall_layer.set_cell(Vector2i(cell_x, bottom), 1, Vector2i(19, 2))
+		_wall_layer.set_cell(Vector2i(cell_x, top), OUTLINED_SPRITE_SOURCE_ID, Vector2i(19, 0))
+		_wall_layer.set_cell(Vector2i(cell_x, bottom), OUTLINED_SPRITE_SOURCE_ID, Vector2i(19, 2))
 	for cell_y: int in range(top + 1, bottom):
-		if not (open_side == "west" and cell_y == CASTLE_CENTER.y):
-			_wall_layer.set_cell(Vector2i(left, cell_y), 1, Vector2i(18, 1))
-		if not (open_side == "east" and cell_y == CASTLE_CENTER.y):
-			_wall_layer.set_cell(Vector2i(right, cell_y), 1, Vector2i(20, 1))
-	_wall_layer.set_cell(Vector2i(left, top), 1, Vector2i(18, 0))
-	_wall_layer.set_cell(Vector2i(right, top), 1, Vector2i(20, 0))
-	_wall_layer.set_cell(Vector2i(left, bottom), 1, Vector2i(18, 2))
-	_wall_layer.set_cell(Vector2i(right, bottom), 1, Vector2i(20, 2))
+		var open_west: bool = open_side == "west" or open_side == "both"
+		var open_east: bool = open_side == "east" or open_side == "both"
+		if not (open_west and cell_y == CASTLE_CENTER.y):
+			_wall_layer.set_cell(Vector2i(left, cell_y), OUTLINED_SPRITE_SOURCE_ID, Vector2i(18, 1))
+		if not (open_east and cell_y == CASTLE_CENTER.y):
+			_wall_layer.set_cell(
+				Vector2i(right, cell_y), OUTLINED_SPRITE_SOURCE_ID, Vector2i(20, 1)
+			)
+	_wall_layer.set_cell(Vector2i(left, top), OUTLINED_SPRITE_SOURCE_ID, Vector2i(18, 0))
+	_wall_layer.set_cell(Vector2i(right, top), OUTLINED_SPRITE_SOURCE_ID, Vector2i(20, 0))
+	_wall_layer.set_cell(Vector2i(left, bottom), OUTLINED_SPRITE_SOURCE_ID, Vector2i(18, 2))
+	_wall_layer.set_cell(Vector2i(right, bottom), OUTLINED_SPRITE_SOURCE_ID, Vector2i(20, 2))
 
 
 func _place_flora() -> void:
@@ -450,7 +585,7 @@ func _place_flora() -> void:
 		if _is_reserved_cell(grass_cell) or rng.randi_range(0, 3) == 0:
 			continue
 		var grass_tile: Vector2i = Vector2i(rng.randi_range(5, 7), 0)
-		_flora_layer.set_cell(grass_cell, 1, grass_tile)
+		_flora_layer.set_cell(grass_cell, OUTLINED_SPRITE_SOURCE_ID, grass_tile)
 
 	for tree_index: int in range(700):
 		var tree_cell: Vector2i = Vector2i(
@@ -459,7 +594,89 @@ func _place_flora() -> void:
 		if _is_reserved_cell(tree_cell) or rng.randi_range(0, 3) != 0:
 			continue
 		var tree_tile: Vector2i = Vector2i(rng.randi_range(0, 5), 1)
-		_flora_layer.set_cell(tree_cell, 1, tree_tile)
+		_flora_layer.set_cell(tree_cell, OUTLINED_SPRITE_SOURCE_ID, tree_tile)
+
+
+func _place_tower_forest() -> void:
+	var left: int = TOWER_DEFENSE_BOUNDS.position.x
+	var top: int = TOWER_DEFENSE_BOUNDS.position.y
+	var right: int = left + TOWER_DEFENSE_BOUNDS.size.x - 1
+	var bottom: int = top + TOWER_DEFENSE_BOUNDS.size.y - 1
+	for cell_y: int in range(top - 4, bottom + 5):
+		for cell_x: int in range(left - 4, right + 3):
+			var north_forest: bool = (
+				cell_y >= top - 4 and cell_y < top and cell_x >= left - 2 and cell_x <= right + 2
+			)
+			var south_forest: bool = (
+				cell_y > bottom
+				and cell_y <= bottom + 4
+				and cell_x >= left - 2
+				and cell_x <= right + 2
+			)
+			var west_forest: bool = (
+				cell_x >= left - 4 and cell_x < left and cell_y >= top - 3 and cell_y <= bottom + 3
+			)
+			var east_forest: bool = (
+				cell_x > right and cell_x <= right + 2 and cell_y >= top and cell_y <= bottom
+			)
+			if not north_forest and not south_forest and not west_forest and not east_forest:
+				continue
+			if cell_y == CASTLE_CENTER.y and cell_x >= left - 4 and cell_x <= left:
+				continue
+			if cell_x >= 62 and cell_x <= 66:
+				continue
+			if cell_x >= 60 and cell_y >= 45 and cell_y <= 51:
+				continue
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			var placement_hash: int = _cell_hash(cell, 1931)
+			if placement_hash % 100 < 24:
+				continue
+			var tree_variant: int = int(placement_hash / 100) % FOREST_TREE_TILES.size()
+			_flora_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, FOREST_TREE_TILES[tree_variant])
+			_reveal_around(cell, 0)
+
+
+func _place_resource_mountains() -> void:
+	var left: int = RESOURCE_VALLEY_BOUNDS.position.x
+	var top: int = RESOURCE_VALLEY_BOUNDS.position.y
+	var right: int = left + RESOURCE_VALLEY_BOUNDS.size.x - 1
+	var bottom: int = top + RESOURCE_VALLEY_BOUNDS.size.y - 1
+	for cell_y: int in range(top - 2, bottom + 4):
+		for cell_x: int in range(left + 2, right + 5):
+			var north_ridge: bool = (
+				cell_y >= top - 2
+				and cell_y < top + 3
+				and cell_x >= left + 2
+				and cell_x <= right + 3
+			)
+			var east_ridge: bool = (
+				cell_x >= right - 1
+				and cell_x <= right + 4
+				and cell_y >= top + 2
+				and cell_y <= bottom - 1
+			)
+			var south_ridge: bool = (
+				cell_y >= bottom - 2
+				and cell_y <= bottom + 3
+				and cell_x >= left + 3
+				and cell_x <= right + 3
+			)
+			if not north_ridge and not east_ridge and not south_ridge:
+				continue
+			# Leave the castle-facing western mouth and its eastbound trade road open.
+			if cell_y == CASTLE_CENTER.y:
+				continue
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			var placement_hash: int = _cell_hash(cell, 4729)
+			if placement_hash % 100 < 12:
+				continue
+			var mountain_variant: int = int(placement_hash / 100) % MOUNTAIN_TILES.size()
+			_wall_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, MOUNTAIN_TILES[mountain_variant])
+			_reveal_around(cell, 1)
+
+
+func _cell_hash(cell: Vector2i, salt: int) -> int:
+	return abs((cell.x * 73856093) ^ (cell.y * 19349663) ^ (cell.x * cell.y * 83492791) ^ salt)
 
 
 func _is_reserved_cell(cell: Vector2i) -> bool:
@@ -469,16 +686,16 @@ func _is_reserved_cell(cell: Vector2i) -> bool:
 		abs(cell.x - CASTLE_CENTER.x) <= 6 and abs(cell.y - CASTLE_CENTER.y) <= 6
 	)
 	var in_tower_defense_area: bool = (
-		cell.x >= TOWER_DEFENSE_BOUNDS.position.x - 1
-		and cell.x <= TOWER_DEFENSE_BOUNDS.position.x + TOWER_DEFENSE_BOUNDS.size.x
-		and cell.y >= TOWER_DEFENSE_BOUNDS.position.y - 1
-		and cell.y <= TOWER_DEFENSE_BOUNDS.position.y + TOWER_DEFENSE_BOUNDS.size.y
+		cell.x >= TOWER_DEFENSE_BOUNDS.position.x - 5
+		and cell.x <= TOWER_DEFENSE_BOUNDS.position.x + TOWER_DEFENSE_BOUNDS.size.x + 4
+		and cell.y >= TOWER_DEFENSE_BOUNDS.position.y - 5
+		and cell.y <= TOWER_DEFENSE_BOUNDS.position.y + TOWER_DEFENSE_BOUNDS.size.y + 4
 	)
 	var in_resource_valley: bool = (
-		cell.x >= RESOURCE_VALLEY_BOUNDS.position.x - 1
-		and cell.x <= RESOURCE_VALLEY_BOUNDS.position.x + RESOURCE_VALLEY_BOUNDS.size.x
-		and cell.y >= RESOURCE_VALLEY_BOUNDS.position.y - 1
-		and cell.y <= RESOURCE_VALLEY_BOUNDS.position.y + RESOURCE_VALLEY_BOUNDS.size.y
+		cell.x >= RESOURCE_VALLEY_BOUNDS.position.x - 5
+		and cell.x <= RESOURCE_VALLEY_BOUNDS.position.x + RESOURCE_VALLEY_BOUNDS.size.x + 4
+		and cell.y >= RESOURCE_VALLEY_BOUNDS.position.y - 5
+		and cell.y <= RESOURCE_VALLEY_BOUNDS.position.y + RESOURCE_VALLEY_BOUNDS.size.y + 4
 	)
 	var on_lateral_route: bool = abs(cell.y - CASTLE_CENTER.y) <= 2
 	return (
