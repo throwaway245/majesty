@@ -296,7 +296,7 @@ func _make_layer(layer_name: String, layer_z: int) -> TileMapLayer:
 	var layer: TileMapLayer = TileMapLayer.new()
 	layer.name = layer_name
 	layer.tile_set = _tile_set
-	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.z_index = layer_z
 	add_child(layer)
 	return layer

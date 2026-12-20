@@ -120,7 +120,7 @@ func _create_map_cursor_overlay() -> void:
 	_cursor_preview = TextureRect.new()
 	_cursor_preview.name = "SelectedBuildingPreview"
 	_cursor_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cursor_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cursor_preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_cursor_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cursor_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_cursor_preview.modulate = Color(1.0, 1.0, 1.0, 0.65)
@@ -575,7 +575,7 @@ func _make_icon(tile_id: int, icon_size: Vector2) -> TextureRect:
 	icon.custom_minimum_size = icon_size
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	return icon
 
 
