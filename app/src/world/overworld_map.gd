@@ -3,6 +3,7 @@ extends Node2D
 
 signal building_placed(building_name: String, cell: Vector2i)
 signal building_rejected
+signal pipe_placed(cell: Vector2i)
 signal build_cursor_changed(
 	outline_rect: Rect2,
 	preview_rect: Rect2,
@@ -68,6 +69,22 @@ const TOWER_DEFENSE_SITES: Array[Vector2i] = [
 	Vector2i(49, 52),
 ]
 const RESOURCE_VALLEY_BOUNDS: Rect2i = Rect2i(68, 36, 22, 24)
+const IRON_RESOURCE_CELLS: Array[Vector2i] = [
+	Vector2i(75, 41), Vector2i(76, 41), Vector2i(82, 45),
+	Vector2i(83, 45), Vector2i(76, 53), Vector2i(77, 53)
+]
+const GOLD_RESOURCE_CELLS: Array[Vector2i] = [
+	Vector2i(82, 41), Vector2i(83, 41), Vector2i(83, 52),
+	Vector2i(84, 52), Vector2i(73, 55), Vector2i(74, 55)
+]
+const PIPE_BRIDGE_DOCKS: Array[Vector2i] = [
+	Vector2i(59, 48), Vector2i(60, 48), Vector2i(61, 48),
+	Vector2i(67, 48), Vector2i(68, 48), Vector2i(69, 48)
+]
+const PIPE_DIRECTIONS: Array[Vector2i] = [
+	Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
+]
+const PIPE_OVERLAY_SCRIPT: GDScript = preload("res://src/game/pipe_overlay.gd")
 
 const DIR_NORTH: int = 1
 const DIR_EAST: int = 2
@@ -99,6 +116,9 @@ var _hovered_preview_cell: Vector2i = Vector2i(-1, -1)
 var _has_hovered_cell: bool = false
 var _revealed_cells: Array[Vector2i] = []
 var _revealed_cell_lookup: Dictionary = {}
+var _pipe_cells: Dictionary = {}
+var _pipe_packets: Array[Dictionary] = []
+var _pipe_overlay: Node2D
 
 
 func _ready() -> void:
@@ -126,6 +146,12 @@ func _ready() -> void:
 	_place_tower_forest()
 	_place_resource_deposits()
 	_apply_fog_of_war()
+	_pipe_overlay = PIPE_OVERLAY_SCRIPT.new() as Node2D
+	_pipe_overlay.name = "ResourcePipeOverlay"
+	_pipe_overlay.z_index = 6
+	add_child(_pipe_overlay)
+	_pipe_overlay.call("configure", _ground_layer, _tile_set)
+	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
 
 
 func get_map_size() -> Vector2:
@@ -188,6 +214,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var cell: Vector2i = _get_mouse_map_cell()
+	if _selected_building_name == "Pipe":
+		if not _is_valid_pipe_cell(cell):
+			building_rejected.emit()
+			return
+		_pipe_cells[cell] = true
+		_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+		building_placed.emit("Pipe", cell)
+		pipe_placed.emit(cell)
+		_update_build_cursor()
+		return
 	if not _is_valid_build_cell(cell):
 		building_rejected.emit()
 		return
@@ -220,8 +256,13 @@ func _update_build_cursor() -> void:
 		_clear_build_cursor()
 		return
 
-	var is_valid: bool = _is_valid_build_cell(cell)
-	var preview_cell: Vector2i = _selected_building_atlas_cell if not _selected_building_name.is_empty() else Vector2i(-1, -1)
+	var is_pipe_selected: bool = _selected_building_name == "Pipe"
+	var is_valid: bool = _is_valid_pipe_cell(cell) if is_pipe_selected else _is_valid_build_cell(cell)
+	var preview_cell: Vector2i = (
+		Vector2i(-1, -1)
+		if _selected_building_name.is_empty() or is_pipe_selected
+		else _selected_building_atlas_cell
+	)
 	if (
 		_has_hovered_cell
 		and _hovered_cell == cell
@@ -243,7 +284,7 @@ func _update_build_cursor() -> void:
 		cursor_screen_position - Vector2(TILE_SIZE / 2 + 1, TILE_SIZE / 2 + 1),
 		Vector2(TILE_SIZE + 2, TILE_SIZE + 2)
 	)
-	var has_preview: bool = not _selected_building_name.is_empty()
+	var has_preview: bool = not _selected_building_name.is_empty() and not is_pipe_selected
 	var atlas_tile_id: int = (
 		_selected_building_atlas_cell.y * ATLAS_COLUMNS + _selected_building_atlas_cell.x
 	)
@@ -265,6 +306,8 @@ func _clear_build_cursor() -> void:
 func _is_valid_build_cell(cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.x >= MAP_COLUMNS or cell.y < 0 or cell.y >= MAP_ROWS:
 		return false
+	if not _is_build_zone_cell(cell):
+		return false
 	if not _revealed_cell_lookup.has(cell) or _ground_layer.get_cell_source_id(cell) < 0:
 		return false
 	return (
@@ -275,7 +318,176 @@ func _is_valid_build_cell(cell: Vector2i) -> bool:
 		and _layer_cell_is_empty(_building_layer, cell)
 		and _layer_cell_is_empty(_detail_layer, cell)
 		and _layer_cell_is_empty(_flora_layer, cell)
+		and not _pipe_cells.has(cell)
+		and not _is_resource_deposit_cell(cell)
 	)
+
+
+func _is_valid_pipe_cell(cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.x >= MAP_COLUMNS or cell.y < 0 or cell.y >= MAP_ROWS:
+		return false
+	var is_bridge_dock: bool = _is_castle_bridge_dock(cell)
+	if not is_bridge_dock and not _is_build_zone_cell(cell):
+		return false
+	if not _revealed_cell_lookup.has(cell) or _ground_layer.get_cell_source_id(cell) < 0:
+		return false
+	if _pipe_cells.has(cell) or _is_resource_deposit_cell(cell):
+		return false
+	return (
+		_layer_cell_is_empty(_wall_layer, cell)
+		and _layer_cell_is_empty(_building_layer, cell)
+		and _layer_cell_is_empty(_detail_layer, cell)
+		and _layer_cell_is_empty(_flora_layer, cell)
+		and (is_bridge_dock or _layer_cell_is_empty(_water_layer, cell))
+	)
+
+
+func _is_build_zone_cell(cell: Vector2i) -> bool:
+	# Keep the western kingdom reserved for the tower-defense route. Building
+	# placement is limited to that arena or the eastern resource-side of the map.
+	var inside_tower_defense_area: bool = TOWER_DEFENSE_BOUNDS.has_point(cell)
+	var on_eastern_side: bool = cell.x >= RESOURCE_VALLEY_BOUNDS.position.x
+	return inside_tower_defense_area or on_eastern_side
+
+
+func get_resource_type_for_building(building_name: String, cell: Vector2i) -> String:
+	match building_name:
+		"Lumber Camp":
+			return "wood" if _has_nearby_trees(cell) else ""
+		"Quarry":
+			if _is_near_resource_cells(cell, GOLD_RESOURCE_CELLS):
+				return "gold"
+			if _is_near_resource_cells(cell, IRON_RESOURCE_CELLS):
+				return "iron"
+			return "stone" if _has_nearby_rocks(cell) else ""
+		"Farm":
+			return "food" if RESOURCE_VALLEY_BOUNDS.has_point(cell) else ""
+		"Well":
+			return "water" if _has_nearby_water(cell) else ""
+	return ""
+
+
+func get_resource_requirement(building_name: String) -> String:
+	match building_name:
+		"Lumber Camp":
+			return "trees"
+		"Quarry":
+			return "rock or an iron/gold deposit"
+		"Farm":
+			return "fertile eastern valley ground"
+		"Well":
+			return "water"
+	return "a natural resource"
+
+
+func _has_nearby_trees(cell: Vector2i) -> bool:
+	for offset_y: int in range(-2, 3):
+		for offset_x: int in range(-2, 3):
+			var nearby_cell: Vector2i = cell + Vector2i(offset_x, offset_y)
+			if _flora_layer.get_cell_source_id(nearby_cell) != OUTLINED_SPRITE_SOURCE_ID:
+				continue
+			if FOREST_TREE_TILES.has(_flora_layer.get_cell_atlas_coords(nearby_cell)):
+				return true
+	return false
+
+
+func _has_nearby_rocks(cell: Vector2i) -> bool:
+	for offset_y: int in range(-2, 3):
+		for offset_x: int in range(-2, 3):
+			var nearby_cell: Vector2i = cell + Vector2i(offset_x, offset_y)
+			if _wall_layer.get_cell_source_id(nearby_cell) != OUTLINED_SPRITE_SOURCE_ID:
+				continue
+			var atlas_cell: Vector2i = _wall_layer.get_cell_atlas_coords(nearby_cell)
+			if MOUNTAIN_TILES.has(atlas_cell) or atlas_cell == BOULDER_CLUSTER:
+				return true
+	return false
+
+
+func _has_nearby_water(cell: Vector2i) -> bool:
+	for offset_y: int in range(-2, 3):
+		for offset_x: int in range(-2, 3):
+			if _water_layer.get_cell_source_id(cell + Vector2i(offset_x, offset_y)) >= 0:
+				return true
+	return false
+
+
+func _is_near_resource_cells(cell: Vector2i, resource_cells: Array[Vector2i]) -> bool:
+	for resource_cell: Vector2i in resource_cells:
+		if absi(cell.x - resource_cell.x) <= 2 and absi(cell.y - resource_cell.y) <= 2:
+			return true
+	return false
+
+
+func _is_resource_deposit_cell(cell: Vector2i) -> bool:
+	return IRON_RESOURCE_CELLS.has(cell) or GOLD_RESOURCE_CELLS.has(cell)
+
+
+func get_pipe_route_for_building(building_cell: Vector2i) -> Array[Vector2i]:
+	for direction: Vector2i in PIPE_DIRECTIONS:
+		var adjacent_pipe: Vector2i = building_cell + direction
+		if not _pipe_cells.has(adjacent_pipe):
+			continue
+		var route: Array[Vector2i] = _find_pipe_route_to_bridge(adjacent_pipe)
+		if not route.is_empty():
+			route.push_front(building_cell)
+			return route
+	return []
+
+
+func _find_pipe_route_to_bridge(start: Vector2i) -> Array[Vector2i]:
+	if not _pipe_cells.has(start):
+		return []
+	var queue: Array[Vector2i] = [start]
+	var previous: Dictionary = {start: start}
+	var queue_index: int = 0
+	while queue_index < queue.size():
+		var current: Vector2i = queue[queue_index]
+		queue_index += 1
+		var bridge_dock: Vector2i = _adjacent_bridge_dock(current)
+		if bridge_dock.x >= 0:
+			var route: Array[Vector2i] = []
+			var route_cell: Vector2i = current
+			while route_cell != start:
+				route.push_front(route_cell)
+				route_cell = previous[route_cell] as Vector2i
+			route.push_front(start)
+			if bridge_dock != current:
+				route.append(bridge_dock)
+			return route
+		for direction: Vector2i in PIPE_DIRECTIONS:
+			var neighbor: Vector2i = current + direction
+			if not _pipe_cells.has(neighbor) or previous.has(neighbor):
+				continue
+			previous[neighbor] = current
+			queue.append(neighbor)
+	return []
+
+
+func _is_castle_bridge_dock(cell: Vector2i) -> bool:
+	return PIPE_BRIDGE_DOCKS.has(cell)
+
+
+func _adjacent_bridge_dock(cell: Vector2i) -> Vector2i:
+	if _is_castle_bridge_dock(cell):
+		return cell
+	for direction: Vector2i in PIPE_DIRECTIONS:
+		var neighbor: Vector2i = cell + direction
+		if PIPE_BRIDGE_DOCKS.has(neighbor):
+			return neighbor
+	return Vector2i(-1, -1)
+
+
+func has_pipe_network_to_castle_bridge() -> bool:
+	for cell_variant: Variant in _pipe_cells.keys():
+		if not _find_pipe_route_to_bridge(cell_variant as Vector2i).is_empty():
+			return true
+	return false
+
+
+func set_pipe_packets(packets: Array[Dictionary]) -> void:
+	_pipe_packets = packets.duplicate()
+	if _pipe_overlay != null:
+		_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
 
 
 func _layer_cell_is_empty(layer: TileMapLayer, cell: Vector2i) -> bool:
@@ -505,6 +717,13 @@ func _place_waterways() -> void:
 				shoreline_tile = WATER_SHORE
 				shoreline_transform = ROTATE_270_CW
 			_water_layer.set_cell(Vector2i(cell_x, cell_y), 1, shoreline_tile, shoreline_transform)
+
+	# Make the river mouths flush with the moat. Full-water join tiles avoid a
+	# visible bank seam where each flanking channel meets the castle's water ring.
+	for river_join_cell: Vector2i in [
+		Vector2i(63, 45), Vector2i(65, 45), Vector2i(63, 51), Vector2i(65, 51)
+	]:
+		_water_layer.set_cell(river_join_cell, 1, WATER_FULL)
 
 
 func _place_paths() -> void:
