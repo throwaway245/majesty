@@ -20,15 +20,20 @@ const BLUE: Color = Color("#65b8db")
 const GREEN: Color = Color("#90b984")
 
 const HOTBAR: Array[Dictionary] = [
-	{"name": "Hut", "cost": "15 wood", "icon": 1030, "key": "1"},
-	{"name": "Lumber Camp", "cost": "20 wood", "icon": 49, "key": "2"},
-	{"name": "Quarry", "cost": "25 wood", "icon": 103, "key": "3"},
-	{"name": "Farm", "cost": "30 wood", "icon": 915, "key": "4"},
-	{"name": "Well", "cost": "20 stone", "icon": 690, "key": "5"},
+	{"name": "Hut", "cost": "15 wood", "icon": 1030, "tile": 1030, "key": "1"},
+	{"name": "Lumber Camp", "cost": "20 wood", "icon": 49, "tile": 1029, "key": "2"},
+	{"name": "Quarry", "cost": "25 wood", "icon": 103, "tile": 1032, "key": "3"},
+	{"name": "Farm", "cost": "30 wood", "icon": 915, "tile": 1031, "key": "4"},
+	{"name": "Well", "cost": "20 stone", "icon": 690, "tile": 1033, "key": "5"},
+	{"name": "Pipe", "cost": "Connect segments", "icon": 659, "tile": 659, "key": "6"},
 ]
 
 var _atlas: Texture2D
 var _gold: int = 12800
+var _resource_values: Dictionary = {
+	"wood": 486, "stone": 302, "food": 1200, "iron": 0, "gold": 0, "water": 0
+}
+var _resource_labels: Dictionary = {}
 var _workers: String = "28 / 32"
 var _wave_status: String = "Ready for the next wave"
 var _wave_button: Button
@@ -171,15 +176,24 @@ func _create_top_hud() -> void:
 	left_column.add_child(_resource_row(25, "28 / 32", MUTED))
 	left_panel.add_child(left_column)
 
-	var resource_panel: PanelContainer = _panel(Rect2(302, 20, 300, 52), PANEL, BORDER, 1, 4)
-	var resources: HBoxContainer = HBoxContainer.new()
-	resources.add_theme_constant_override("separation", 12)
-	resources.add_theme_constant_override("margin_left", 9)
-	resources.add_theme_constant_override("margin_right", 9)
-	resource_panel.add_child(resources)
-	resources.add_child(_resource_chip(49, "486", GREEN))
-	resources.add_child(_resource_chip(103, "302", MUTED))
-	resources.add_child(_resource_chip(915, "1.2k", Color("#e69c4c")))
+	var resource_panel: PanelContainer = _panel(Rect2(302, 20, 300, 54), PANEL, BORDER, 1, 4)
+	var stores: VBoxContainer = VBoxContainer.new()
+	stores.add_theme_constant_override("separation", 1)
+	stores.add_theme_constant_override("margin_left", 8)
+	stores.add_theme_constant_override("margin_right", 8)
+	resource_panel.add_child(stores)
+	var first_store_row: HBoxContainer = HBoxContainer.new()
+	first_store_row.add_theme_constant_override("separation", 20)
+	first_store_row.add_child(_store_chip("wood", 49, GREEN))
+	first_store_row.add_child(_store_chip("stone", 103, MUTED))
+	first_store_row.add_child(_store_chip("food", 915, Color("#e69c4c")))
+	stores.add_child(first_store_row)
+	var second_store_row: HBoxContainer = HBoxContainer.new()
+	second_store_row.add_theme_constant_override("separation", 20)
+	second_store_row.add_child(_store_chip("iron", 103, Color("#b8c1ca")))
+	second_store_row.add_child(_store_chip("gold", 218, GOLD))
+	second_store_row.add_child(_store_chip("water", 896, Color("#65b8db")))
+	stores.add_child(second_store_row)
 
 	var coin_panel: PanelContainer = _panel(Rect2(623, 20, 322, 52), PANEL, BORDER, 1, 4)
 	var coin_row: HBoxContainer = HBoxContainer.new()
@@ -307,7 +321,7 @@ func _create_tutorial_panel() -> void:
 	mission.custom_minimum_size.x = 170.0
 	mission.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(mission)
-	var controls: Label = _label("Choose a building on the left and place it on the map. Start a wave when you are ready.", 11, TEXT)
+	var controls: Label = _label("Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to connect them to a castle bridge. Gather during waves; bank only when connected.", 11, TEXT)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.custom_minimum_size.x = 170.0
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -383,7 +397,7 @@ func _create_bottom_bar() -> void:
 		slot.add_theme_stylebox_override("normal", _flat(Color("#27242d"), Color("#51495b"), 1, 32))
 		slot.add_theme_stylebox_override("hover", _flat(Color("#393140"), GOLD, 2, 32))
 		slot.add_theme_stylebox_override("pressed", _flat(Color("#463846"), GOLD, 2, 32))
-		_set_rect(slot, Rect2(548 + i * 99, 757, 91, 74))
+		_set_rect(slot, Rect2(548 + i * 81, 757, 74, 74))
 		var icon: TextureRect = _icon(int(entry["icon"]), Vector2(27, 27))
 		slot.add_child(icon)
 		var key: Label = _label(str(entry["key"]), 10, TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
@@ -394,13 +408,13 @@ func _create_bottom_bar() -> void:
 		key.offset_left = 0
 		key.offset_right = 0
 		slot.add_child(key)
-		slot.pressed.connect(_select_building.bind(str(entry["name"]), int(entry["icon"])))
+		slot.pressed.connect(_select_building.bind(str(entry["name"]), int(entry["tile"])))
 		add_child(slot)
 
-	var speed: Button = _make_bottom_action("Ⅱ", Rect2(908, 757, 49, 58), "Pause / game speed")
+	var speed: Button = _make_bottom_action("Ⅱ", Rect2(1060, 757, 49, 58), "Pause / game speed")
 	_speed_button = speed
 	_speed_button.pressed.connect(_cycle_speed)
-	var tool: Button = _make_bottom_action("⚒", Rect2(958, 757, 49, 58), "Tool")
+	var tool: Button = _make_bottom_action("⚒", Rect2(1112, 757, 49, 58), "Tool")
 	tool.pressed.connect(_show_notice.bind("Tool", "Choose a tool for your island."))
 	_wave_button = Button.new()
 	_wave_button.text = "START WAVE"
@@ -414,7 +428,7 @@ func _create_bottom_bar() -> void:
 	_set_rect(_wave_button, Rect2(1292, 792, 248, 42))
 	_wave_button.pressed.connect(_on_start_wave)
 	add_child(_wave_button)
-	var kingdom_badge: Button = _make_bottom_action("♛", Rect2(1020, 757, 76, 76), "Kingdom upgrades")
+	var kingdom_badge: Button = _make_bottom_action("♛", Rect2(1170, 757, 64, 64), "Kingdom upgrades")
 	kingdom_badge.pressed.connect(func() -> void: kingdom_transition_requested.emit())
 
 	var end_kingdom: Button = Button.new()
@@ -442,6 +456,26 @@ func _resource_chip(icon_id: int, value: String, tint: Color) -> Control:
 	row.add_child(icon)
 	row.add_child(_label(value, 11, TEXT))
 	return row
+
+
+func _store_chip(resource_type: String, icon_id: int, tint: Color) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.tooltip_text = resource_type.capitalize() + " banked at the castle"
+	var icon: TextureRect = _icon(icon_id, Vector2(11, 11))
+	icon.modulate = tint
+	row.add_child(icon)
+	var value: int = int(_resource_values.get(resource_type, 0))
+	var label: Label = _label(_format_resource(value), 10, TEXT)
+	row.add_child(label)
+	_resource_labels[resource_type] = label
+	return row
+
+
+func _format_resource(value: int) -> String:
+	if value >= 10000:
+		return "%.1fk" % (float(value) / 1000.0)
+	return str(value)
 
 
 func _resource_row(icon_id: int, value: String, tint: Color) -> Control:
@@ -613,14 +647,18 @@ func _roman(value: int) -> String:
 
 
 func _select_building(building_name: String, atlas_id: int) -> void:
-	_selected_status.text = "Selected: " + building_name
+	_create_selected_status_if_needed()
+	if building_name == "Pipe":
+		_selected_status.text = "Pipe selected · join segments to a castle bridge"
+	else:
+		_selected_status.text = "Selected: " + building_name
 	_selected_status.add_theme_color_override("font_color", GOLD)
 	building_selected.emit(building_name, atlas_id)
 
 
 func _create_status_label() -> void:
 	_selected_status = _label("Nothing selected", 10, MUTED)
-	_set_rect(_selected_status, Rect2(548, 738, 340, 17))
+	_set_rect(_selected_status, Rect2(548, 738, 500, 17))
 	add_child(_selected_status)
 
 
@@ -634,6 +672,8 @@ func _create_bottom_action_status() -> void:
 
 
 func notify_building_placed(building_name: String, cell: Vector2i) -> void:
+	if ["Lumber Camp", "Quarry", "Farm", "Well", "Pipe"].has(building_name):
+		return
 	_create_selected_status_if_needed()
 	_selected_status.text = "%s placed [%d, %d]" % [building_name, cell.x, cell.y]
 	_selected_status.add_theme_color_override("font_color", GREEN)
@@ -648,6 +688,21 @@ func notify_placement_rejected() -> void:
 func award_gold(amount: int) -> void:
 	_gold += maxi(0, amount)
 	_refresh_resource_labels()
+
+
+func add_resource(resource_type: String, amount: int) -> void:
+	if not _resource_values.has(resource_type):
+		return
+	_resource_values[resource_type] = int(_resource_values[resource_type]) + maxi(0, amount)
+	var label: Label = _resource_labels.get(resource_type) as Label
+	if label != null:
+		label.text = _format_resource(int(_resource_values[resource_type]))
+
+
+func notify_logistics_status(status: String) -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = status
+	_selected_status.add_theme_color_override("font_color", GOLD)
 
 
 func set_wave_status(status: String, button_text: String, can_start: bool) -> void:
@@ -669,11 +724,11 @@ func set_wave_status(status: String, button_text: String, can_start: bool) -> vo
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
-		if key_event.pressed and not key_event.echo and key_event.keycode >= KEY_1 and key_event.keycode <= KEY_5:
+		if key_event.pressed and not key_event.echo and key_event.keycode >= KEY_1 and key_event.keycode <= KEY_6:
 			var index: int = key_event.keycode - KEY_1
 			if index < HOTBAR.size():
 				var entry: Dictionary = HOTBAR[index]
-				_select_building(str(entry["name"]), int(entry["icon"]))
+				_select_building(str(entry["name"]), int(entry["tile"]))
 
 
 func _on_start_wave() -> void:

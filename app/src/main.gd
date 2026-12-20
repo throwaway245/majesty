@@ -4,9 +4,10 @@ const OVERWORLD_MAP_SCRIPT: GDScript = preload("res://src/world/overworld_map.gd
 const HUD_SCRIPT: GDScript = preload("res://src/ui/ingame_hud.gd")
 const WAVE_DIRECTOR_SCRIPT: GDScript = preload("res://src/game/wave_director.gd")
 const KINGDOM_TRANSITION_SCRIPT: GDScript = preload("res://src/ui/kingdom_transition.gd")
+const RESOURCE_LOGISTICS_SCRIPT: GDScript = preload("res://src/game/resource_logistics.gd")
 const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
-const START_ZOOM: float = 0.65
-const MIN_ZOOM: float = 0.55
+const START_ZOOM: float = 2.0
+const MIN_ZOOM: float = 2.0
 const MAX_ZOOM: float = 3.5
 const PAN_SPEED: float = 620.0
 
@@ -14,9 +15,20 @@ var _camera: Camera2D
 
 
 func _ready() -> void:
+	# Keep MSAA enabled for geometric edges and use FXAA for the atlas sprites,
+	# whose alpha-texture contours are not smoothed by MSAA alone.
+	get_viewport().msaa_2d = Viewport.MSAA_4X
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+
 	var overworld: Node2D = OVERWORLD_MAP_SCRIPT.new() as Node2D
 	add_child(overworld)
 
+	var resource_logistics: Node2D = RESOURCE_LOGISTICS_SCRIPT.new() as Node2D
+	resource_logistics.name = "ResourceLogistics"
+	add_child(resource_logistics)
+	resource_logistics.call("configure", overworld)
+	overworld.connect("building_placed", Callable(resource_logistics, "register_building"))
+	overworld.connect("pipe_placed", Callable(resource_logistics, "on_pipe_placed"))
 	var wave_director: Node2D = WAVE_DIRECTOR_SCRIPT.new() as Node2D
 	wave_director.z_index = 9
 	add_child(wave_director)
@@ -31,10 +43,13 @@ func _ready() -> void:
 	overworld.connect("build_cursor_changed", Callable(hud, "set_map_build_cursor"))
 	overworld.connect("building_placed", Callable(hud, "notify_building_placed"))
 	overworld.connect("building_rejected", Callable(hud, "notify_placement_rejected"))
+	resource_logistics.connect("resource_delivered", Callable(hud, "add_resource"))
+	resource_logistics.connect("logistics_status_changed", Callable(hud, "notify_logistics_status"))
 	hud.connect("start_wave_requested", Callable(wave_director, "start_wave"))
 	hud.connect("kingdom_transition_requested", Callable(self, "_open_kingdom_transition"))
 	wave_director.connect("gold_earned", Callable(hud, "award_gold"))
 	wave_director.connect("wave_status_changed", Callable(hud, "set_wave_status"))
+	wave_director.connect("wave_activity_changed", Callable(resource_logistics, "set_wave_active"))
 	wave_director.call("configure", overworld)
 
 	var transition_layer: CanvasLayer = CanvasLayer.new()

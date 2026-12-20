@@ -2,6 +2,7 @@ extends Node2D
 
 signal gold_earned(amount: int)
 signal wave_status_changed(status: String, button_text: String, can_start: bool)
+signal wave_activity_changed(active: bool)
 
 const ENEMY_SCRIPT: GDScript = preload("res://src/game/enemy_unit.gd")
 const PROJECTILE_SCRIPT: GDScript = preload("res://src/game/tower_projectile.gd")
@@ -46,6 +47,7 @@ func start_wave() -> void:
 	_escaped_count = 0
 	_spawn_timer = ENEMY_SPAWN_INTERVAL
 	_wave_active = true
+	wave_activity_changed.emit(true)
 	_spawn_enemy()
 
 
@@ -63,6 +65,7 @@ func _process(delta: float) -> void:
 	_update_towers(delta)
 	if _spawned_count >= _wave_size and _enemies.is_empty():
 		_wave_active = false
+		wave_activity_changed.emit(false)
 		wave_status_changed.emit(
 			"WAVE %d CLEARED  ·  +%d GOLD" % [_wave_number, _defeated_count * GOLD_PER_KILL],
 			"START WAVE %d" % (_wave_number + 1),
