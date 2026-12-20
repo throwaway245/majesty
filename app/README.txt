@@ -10,7 +10,8 @@ Godot_v4.8-stable_win64.exe name. Alternatively, set GODOT_BIN to the full
 executable path. The launcher imports assets on first run and starts the game.
 
 Linux/macOS: from the repository root run ./app/run.sh.
-Project checks on Linux/macOS: bash app/check.sh.
+Project checks on Linux/macOS: bash app/check.sh. The checks use Godot's native
+headless script runner; no third-party test add-on is required.
 
 Controls: WASD or arrow keys pan the camera; mouse wheel or +/- zoom.
 The overworld's visible content is built only from grid-aligned 16x16 tiles

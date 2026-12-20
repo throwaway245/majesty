@@ -17,5 +17,5 @@ printf '%s\n' '== Headless project import =='
 "$GODOT_BIN" --headless --path . --editor --quit
 printf '%s\n' '== GDScript typecheck =='
 "$GODOT_BIN" --headless --path . --check-only --quit
-printf '%s\n' '== gdUnit4 tests =='
-"$GODOT_BIN" --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a tests/
+printf '%s\n' '== Native headless tests =='
+"$GODOT_BIN" --headless --path . --script tests/test_pantry.gd
