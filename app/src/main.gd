@@ -2,9 +2,10 @@ extends Node2D
 
 const OVERWORLD_MAP_SCRIPT: GDScript = preload("res://src/world/overworld_map.gd")
 const HUD_SCRIPT: GDScript = preload("res://src/ui/hud.gd")
+const WAVE_DIRECTOR_SCRIPT: GDScript = preload("res://src/game/wave_director.gd")
 const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
 const START_ZOOM: float = 0.65
-const MIN_ZOOM: float = 0.4
+const MIN_ZOOM: float = 0.55
 const MAX_ZOOM: float = 3.5
 const PAN_SPEED: float = 620.0
 
@@ -14,6 +15,10 @@ var _camera: Camera2D
 func _ready() -> void:
 	var overworld: Node2D = OVERWORLD_MAP_SCRIPT.new() as Node2D
 	add_child(overworld)
+
+	var wave_director: Node2D = WAVE_DIRECTOR_SCRIPT.new() as Node2D
+	wave_director.z_index = 9
+	add_child(wave_director)
 
 	var interface_layer: CanvasLayer = CanvasLayer.new()
 	interface_layer.name = "InterfaceLayer"
@@ -25,6 +30,10 @@ func _ready() -> void:
 	overworld.connect("build_cursor_changed", Callable(hud, "set_map_build_cursor"))
 	overworld.connect("building_placed", Callable(hud, "notify_building_placed"))
 	overworld.connect("building_rejected", Callable(hud, "notify_placement_rejected"))
+	hud.connect("start_wave_requested", Callable(wave_director, "start_wave"))
+	wave_director.connect("gold_earned", Callable(hud, "award_gold"))
+	wave_director.connect("wave_status_changed", Callable(hud, "set_wave_status"))
+	wave_director.call("configure", overworld)
 
 	_camera = Camera2D.new()
 	_camera.position = Vector2(1024.0, 768.0)
