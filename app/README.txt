@@ -1,0 +1,18 @@
+HIS HUNGRY MAJESTY — Godot project
+
+The Godot project root is this app/ directory. It uses Godot 4.8 Standard
+(the regular build, not the .NET build).
+
+Windows: install/extract Godot 4.8 Standard, add the folder containing its
+executable to PATH, then open a new Command Prompt and run app\\run.bat from
+the repository root. The launcher recognizes both godot.exe and the standard
+Godot_v4.8-stable_win64.exe name. Alternatively, set GODOT_BIN to the full
+executable path. The launcher imports assets on first run and starts the game.
+
+Linux/macOS: from the repository root run ./app/run.sh.
+Project checks on Linux/macOS: bash app/check.sh. The checks use Godot's native
+headless script runner; no third-party test add-on is required.
+
+Controls: WASD or arrow keys pan the camera; mouse wheel or +/- zoom.
+The overworld's visible content is built only from grid-aligned 16x16 tiles
+from the Kenney 1-Bit Pack. Nodes and TileMapLayers are created in GDScript.
