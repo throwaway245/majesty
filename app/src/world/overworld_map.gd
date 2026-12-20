@@ -124,6 +124,7 @@ func _ready() -> void:
 	_place_resource_mountains()
 	_place_flora()
 	_place_tower_forest()
+	_place_resource_deposits()
 	_apply_fog_of_war()
 
 
@@ -334,7 +335,7 @@ func _make_layer(layer_name: String, layer_z: int) -> TileMapLayer:
 	var layer: TileMapLayer = TileMapLayer.new()
 	layer.name = layer_name
 	layer.tile_set = _tile_set
-	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	layer.z_index = layer_z
 	add_child(layer)
 	return layer
@@ -672,7 +673,7 @@ func _place_tower_defense_area() -> void:
 		_place_building(tower_cell, WATCHTOWER, DEFENSE_TOWER_REVEAL_RADIUS)
 	var enemy_gate: Vector2i = Vector2i(TOWER_DEFENSE_BOUNDS.position.x - 3, CASTLE_CENTER.y)
 	_reveal_around(enemy_gate, 3)
-	_detail_layer.set_cell(Vector2i(40, 48), OUTLINED_SPRITE_SOURCE_ID, RED_PENNANT)
+	_detail_layer.set_cell(Vector2i(40, 49), OUTLINED_SPRITE_SOURCE_ID, RED_PENNANT)
 
 
 func _place_resource_valley() -> void:
@@ -761,6 +762,49 @@ func _place_resource_mountains() -> void:
 			var mountain_variant: int = int(placement_hash / 100) % MOUNTAIN_TILES.size()
 			_wall_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, MOUNTAIN_TILES[mountain_variant])
 			_reveal_around(cell, 1)
+
+
+func _place_resource_deposits() -> void:
+	# New iron and gold outcrops live in the eastern valley, clear of the lane.
+	_add_resource_cluster(
+		"Iron",
+		[Vector2i(75, 41), Vector2i(82, 45), Vector2i(76, 53)],
+		103,
+		Color("#aeb9c2")
+	)
+	_add_resource_cluster(
+		"Gold",
+		[Vector2i(82, 41), Vector2i(83, 52), Vector2i(73, 55)],
+		237,
+		Color("#ffe17a")
+	)
+
+
+func _add_resource_cluster(resource_label: String, centers: Array[Vector2i], atlas_id: int, tint: Color) -> void:
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = atlas
+	var atlas_column: int = atlas_id % ATLAS_COLUMNS
+	var atlas_row: int = int(atlas_id / ATLAS_COLUMNS)
+	texture.region = Rect2(float(atlas_column * 18), float(atlas_row * 18), 18.0, 18.0)
+	var sprite_index: int = 0
+	for center: Vector2i in centers:
+		for offset: Vector2i in [Vector2i.ZERO, Vector2i(1, 0)]:
+			var cell: Vector2i = center + offset
+			for clear_y: int in range(-1, 2):
+				for clear_x: int in range(-1, 2):
+					_flora_layer.erase_cell(cell + Vector2i(clear_x, clear_y))
+			var deposit: Sprite2D = Sprite2D.new()
+			deposit.name = "%sDeposit_%02d" % [resource_label, sprite_index]
+			deposit.texture = texture
+			deposit.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			deposit.modulate = tint
+			deposit.position = _ground_layer.map_to_local(cell)
+			deposit.scale = Vector2(1.05, 1.05)
+			deposit.z_index = 7
+			add_child(deposit)
+			_reveal_around(cell, 2)
+			sprite_index += 1
 
 
 func _draw_platform_frame(bounds: Rect2i, open_side: String) -> void:

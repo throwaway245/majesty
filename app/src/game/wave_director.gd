@@ -10,7 +10,7 @@ const BASE_WAVE_SIZE: int = 6
 const ENEMY_SPAWN_INTERVAL: float = 0.95
 const ENEMY_MOVE_SPEED: float = 48.0
 const ENEMY_HEALTH: int = 3
-const TOWER_RANGE: float = 150.0
+const TOWER_RANGE: float = 110.0
 const TOWER_FIRE_INTERVAL: float = 0.8
 const TOWER_DAMAGE: int = 1
 

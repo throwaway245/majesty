@@ -1,8 +1,9 @@
 extends Node2D
 
 const OVERWORLD_MAP_SCRIPT: GDScript = preload("res://src/world/overworld_map.gd")
-const HUD_SCRIPT: GDScript = preload("res://src/ui/hud.gd")
+const HUD_SCRIPT: GDScript = preload("res://src/ui/ingame_hud.gd")
 const WAVE_DIRECTOR_SCRIPT: GDScript = preload("res://src/game/wave_director.gd")
+const KINGDOM_TRANSITION_SCRIPT: GDScript = preload("res://src/ui/kingdom_transition.gd")
 const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
 const START_ZOOM: float = 0.65
 const MIN_ZOOM: float = 0.55
@@ -31,9 +32,19 @@ func _ready() -> void:
 	overworld.connect("building_placed", Callable(hud, "notify_building_placed"))
 	overworld.connect("building_rejected", Callable(hud, "notify_placement_rejected"))
 	hud.connect("start_wave_requested", Callable(wave_director, "start_wave"))
+	hud.connect("kingdom_transition_requested", Callable(self, "_open_kingdom_transition"))
 	wave_director.connect("gold_earned", Callable(hud, "award_gold"))
 	wave_director.connect("wave_status_changed", Callable(hud, "set_wave_status"))
 	wave_director.call("configure", overworld)
+
+	var transition_layer: CanvasLayer = CanvasLayer.new()
+	transition_layer.name = "KingdomTransitionLayer"
+	transition_layer.layer = 20
+	add_child(transition_layer)
+	var transition_screen: Control = KINGDOM_TRANSITION_SCRIPT.new() as Control
+	transition_screen.name = "KingdomTransitionScreen"
+	transition_screen.visible = false
+	transition_layer.add_child(transition_screen)
 
 	_camera = Camera2D.new()
 	_camera.position = Vector2(1024.0, 768.0)
@@ -42,6 +53,10 @@ func _ready() -> void:
 	_camera.position_smoothing_speed = 8.0
 	add_child(_camera)
 	_camera.make_current()
+
+
+func _open_kingdom_transition() -> void:
+	$KingdomTransitionLayer/KingdomTransitionScreen.show()
 
 
 func _process(delta: float) -> void:

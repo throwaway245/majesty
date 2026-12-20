@@ -35,7 +35,7 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.name = "RaiderSprite"
 	_sprite.texture = _make_enemy_texture()
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.modulate = Color("#e76f61")
 	_sprite.position = Vector2(0.0, -1.0)
 	add_child(_sprite)
