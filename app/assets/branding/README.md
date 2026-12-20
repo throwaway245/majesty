@@ -1,0 +1,3 @@
+`boot_splash.png` is the Temple Studios logo shown by the engine while the project loads. The startup sequence scene then fades the Temple Studios logo out, fades the Godot Engine logo in and out, and loads the game.
+
+`studio-logo.png` is rasterized from the existing `/studio/logo.svg`. `godot-engine-logo.svg` is the Godot 4.4 logo sourced from `godotengine/godot`; Godot Engine is distributed under the MIT license.

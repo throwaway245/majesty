@@ -3,9 +3,11 @@ extends Control
 signal building_selected(building_name: String, atlas_tile_id: int)
 signal start_wave_requested
 signal kingdom_transition_requested
+signal resource_spend_requested(costs: Dictionary)
 
 const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
+const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
 const ATLAS_STEP: int = 17
 const CELL_SIZE: int = 16
 const ATLAS_COLUMNS: int = 49
@@ -31,8 +33,9 @@ const HOTBAR: Array[Dictionary] = [
 var _atlas: Texture2D
 var _gold: int = 12800
 var _resource_values: Dictionary = {
-	"wood": 486, "stone": 302, "food": 1200, "iron": 0, "gold": 0, "water": 0
+	"wood": 486, "stone": 302, "food": 1200, "iron": 0, "gold": 12800, "water": 0
 }
+var _progression_unlocked: bool = false
 var _resource_labels: Dictionary = {}
 var _workers: String = "28 / 32"
 var _wave_status: String = "Ready for the next wave"
@@ -68,9 +71,11 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var sx: float = size.x / DESIGN_SIZE.x
-	var sy: float = size.y / DESIGN_SIZE.y
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(sx, sy))
+	# Keep custom-drawn UI geometry proportional and crop the 16:9 composition
+	# on non-16:9 screens, matching the world-camera framing policy.
+	var ui_scale: float = maxf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
+	var draw_offset: Vector2 = (size - DESIGN_SIZE * ui_scale) * 0.5
+	draw_set_transform(draw_offset, 0.0, Vector2(ui_scale, ui_scale))
 	_draw_compass_medallion()
 	_draw_mini_map()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -264,7 +269,9 @@ func _create_upgrade_panel() -> void:
 	body.add_theme_constant_override("margin_right", 7)
 	body.add_theme_constant_override("margin_top", 4)
 	card.add_child(body)
-	body.add_child(_label("Upgrades", 17, TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+	var title: Label = _label("Upgrades", 17, TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	title.add_theme_font_override("font", LORA_HEADING_FONT)
+	body.add_child(title)
 	var divider: ColorRect = ColorRect.new()
 	divider.color = Color("#615845")
 	divider.custom_minimum_size = Vector2(92, 1)
@@ -310,7 +317,9 @@ func _create_tutorial_panel() -> void:
 	_add_mini_patch(preview, Rect2(0.55, 0.21, 0.035, 0.06), GREEN)
 	_add_mini_patch(preview, Rect2(0.32, 0.53, 0.03, 0.06), Color("#a782d1"))
 	body.add_child(preview_frame)
-	body.add_child(_label("Hello, Majesty!", 12, TEXT, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var greeting: Label = _label("Hello, Majesty!", 12, TEXT, HORIZONTAL_ALIGNMENT_LEFT, true)
+	greeting.add_theme_font_override("font", LORA_HEADING_FONT)
+	body.add_child(greeting)
 	var intro: Label = _label("Your goal is to build a thriving kingdom on this island.", 11, TEXT)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.custom_minimum_size.x = 170.0
@@ -375,7 +384,9 @@ func _create_bottom_bar() -> void:
 	stage_body.alignment = BoxContainer.ALIGNMENT_CENTER
 	stage_body.add_theme_constant_override("separation", 2)
 	stage_body.add_child(_label("Current Stage", 10, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
-	stage_body.add_child(_label("Camp", 13, TEXT, HORIZONTAL_ALIGNMENT_CENTER, true))
+	var stage_name: Label = _label("Camp", 13, TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
+	stage_name.add_theme_font_override("font", LORA_HEADING_FONT)
+	stage_body.add_child(stage_name)
 	var stage_progress: ProgressBar = ProgressBar.new()
 	stage_progress.custom_minimum_size.y = 11
 	stage_progress.max_value = 5
@@ -635,6 +646,7 @@ func _buy_click_upgrade() -> void:
 		_show_notice("Not enough gold", "This upgrade costs %d gold." % _upgrade_cost)
 		return
 	_gold -= _upgrade_cost
+	resource_spend_requested.emit({"gold": _upgrade_cost})
 	_upgrade_level += 1
 	_upgrade_cost += 25
 	_refresh_resource_labels()
@@ -679,21 +691,83 @@ func notify_building_placed(building_name: String, cell: Vector2i) -> void:
 	_selected_status.add_theme_color_override("font_color", GREEN)
 
 
-func notify_placement_rejected() -> void:
+func notify_placement_rejected(reason: String = "Cannot build here") -> void:
 	_create_selected_status_if_needed()
-	_selected_status.text = "Cannot build here"
+	_selected_status.text = reason
 	_selected_status.add_theme_color_override("font_color", Color("#ee7777"))
 
 
-func award_gold(amount: int) -> void:
-	_gold += maxi(0, amount)
+func notify_progression_locked() -> void:
+	_show_notice("Prestige locked", "Defeat the final boss in wave 5 to prestige and sail onward.")
+
+
+func set_progression_unlocked(unlocked: bool) -> void:
+	_progression_unlocked = unlocked
+	if unlocked:
+		_create_selected_status_if_needed()
+		_selected_status.text = "Final boss defeated · prestige and next kingdom unlocked"
+		_selected_status.add_theme_color_override("font_color", GOLD)
+
+
+func notify_kingdom_started(kingdom_number: int) -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = "Kingdom %d · new defenses, three hearts, 15 waves" % kingdom_number
+	_selected_status.add_theme_color_override("font_color", GOLD)
+
+
+func notify_caravan_busy() -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = "The trade wagon is returning; your goods arrive shortly."
+	_selected_status.add_theme_color_override("font_color", GOLD)
+
+
+func notify_trade_departed(wave_number: int, terms: Dictionary) -> void:
+	_create_selected_status_if_needed()
+	var direction: String = str(terms.get("direction", "trade"))
+	var resource_type: String = str(terms.get("resource", "goods"))
+	var amount: int = int(terms.get("amount", 0))
+	_selected_status.text = "Caravan north · Wave %d · %s %d %s" % [
+		wave_number, direction.to_upper(), amount, resource_type,
+	]
+	_selected_status.add_theme_color_override("font_color", GOLD)
+
+
+func notify_trade_returned(payout: Dictionary, terms: Dictionary) -> void:
+	_create_selected_status_if_needed()
+	if terms.get("direction", "") == "sell":
+		_selected_status.text = "Caravan returned · received %d gold" % int(payout.get("gold", 0))
+	else:
+		var resource_type: String = str(terms.get("resource", "goods"))
+		_selected_status.text = "Caravan returned · received %d %s" % [
+			int(payout.get(resource_type, 0)), resource_type,
+		]
+	_selected_status.add_theme_color_override("font_color", GOLD)
+
+
+func set_resource_snapshot(resources: Dictionary) -> void:
+	for resource_variant: Variant in resources.keys():
+		var resource_type: String = str(resource_variant)
+		if not _resource_values.has(resource_type):
+			continue
+		_resource_values[resource_type] = int(resources[resource_variant])
+	_gold = int(_resource_values.get("gold", _gold))
 	_refresh_resource_labels()
+	for resource_type: String in _resource_labels:
+		var label: Label = _resource_labels[resource_type] as Label
+		if label != null:
+			label.text = _format_resource(int(_resource_values[resource_type]))
+
+
+func award_gold(amount: int) -> void:
+	add_resource("gold", amount)
 
 
 func add_resource(resource_type: String, amount: int) -> void:
 	if not _resource_values.has(resource_type):
 		return
 	_resource_values[resource_type] = int(_resource_values[resource_type]) + maxi(0, amount)
+	if resource_type == "gold":
+		_gold = int(_resource_values[resource_type])
 	var label: Label = _resource_labels.get(resource_type) as Label
 	if label != null:
 		label.text = _format_resource(int(_resource_values[resource_type]))

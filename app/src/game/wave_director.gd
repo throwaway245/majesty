@@ -3,9 +3,14 @@ extends Node2D
 signal gold_earned(amount: int)
 signal wave_status_changed(status: String, button_text: String, can_start: bool)
 signal wave_activity_changed(active: bool)
+signal castle_hearts_changed(hearts: int)
+signal boss_defeated(hearts_lost: int)
+signal wave_started(wave_number: int)
+signal wave_ended(wave_number: int, cleared: bool)
 
 const ENEMY_SCRIPT: GDScript = preload("res://src/game/enemy_unit.gd")
 const PROJECTILE_SCRIPT: GDScript = preload("res://src/game/tower_projectile.gd")
+const TOTAL_WAVES: int = 15
 const GOLD_PER_KILL: int = 25
 const BASE_WAVE_SIZE: int = 6
 const ENEMY_SPAWN_INTERVAL: float = 0.95
@@ -14,6 +19,9 @@ const ENEMY_HEALTH: int = 3
 const TOWER_RANGE: float = 110.0
 const TOWER_FIRE_INTERVAL: float = 0.8
 const TOWER_DAMAGE: int = 1
+const BOSS_HEALTH: int = 48
+const BOSS_SPEED: float = 30.0
+const BOSS_REWARD: int = 250
 
 var _enemy_route: Array[Vector2] = []
 var _tower_positions: Array[Vector2] = []
@@ -26,6 +34,9 @@ var _defeated_count: int = 0
 var _escaped_count: int = 0
 var _spawn_timer: float = 0.0
 var _wave_active: bool = false
+var _retry_wave: bool = false
+var _hearts: int = 3
+var _boss_victory: bool = false
 
 
 func configure(overworld: Variant) -> void:
@@ -34,21 +45,68 @@ func configure(overworld: Variant) -> void:
 	_tower_cooldowns.clear()
 	for tower_index: int in range(_tower_positions.size()):
 		_tower_cooldowns.append(0.12 * float(tower_index))
-	wave_status_changed.emit("DEFENSE READY", "START WAVE", true)
+	castle_hearts_changed.emit(_hearts)
+	wave_status_changed.emit(
+		"DEFENSE READY  ·  %d WAVES" % TOTAL_WAVES,
+		"TRADE · START WAVE 1 / %d" % TOTAL_WAVES,
+		true
+	)
+
+
+func begin_next_kingdom(kingdom_number: int) -> void:
+	_wave_number = 0
+	_wave_size = 0
+	_spawned_count = 0
+	_defeated_count = 0
+	_escaped_count = 0
+	_wave_active = false
+	_retry_wave = false
+	_boss_victory = false
+	_hearts = 3
+	for enemy: Variant in _enemies:
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+			enemy.queue_free()
+	_enemies.clear()
+	castle_hearts_changed.emit(_hearts)
+	wave_activity_changed.emit(false)
+	wave_status_changed.emit(
+		"KINGDOM %d  ·  DEFENSE READY  ·  %d WAVES" % [kingdom_number, TOTAL_WAVES],
+		"TRADE · START WAVE 1 / %d" % TOTAL_WAVES,
+		true
+	)
 
 
 func start_wave() -> void:
-	if _wave_active or _enemy_route.size() < 2:
+	if _wave_active or _boss_victory or _hearts <= 0 or _enemy_route.size() < 2:
 		return
-	_wave_number += 1
-	_wave_size = BASE_WAVE_SIZE + (_wave_number - 1) * 2
+	if not _retry_wave:
+		_wave_number += 1
+	_retry_wave = false
+	_wave_size = (
+		1
+		if _wave_number == TOTAL_WAVES
+		else BASE_WAVE_SIZE + int((_wave_number - 1) / 2)
+	)
 	_spawned_count = 0
 	_defeated_count = 0
 	_escaped_count = 0
 	_spawn_timer = ENEMY_SPAWN_INTERVAL
 	_wave_active = true
 	wave_activity_changed.emit(true)
+	wave_started.emit(_wave_number)
 	_spawn_enemy()
+
+
+func get_total_waves() -> int:
+	return TOTAL_WAVES
+
+
+func get_next_wave_number() -> int:
+	return _wave_number if _retry_wave else mini(_wave_number + 1, TOTAL_WAVES)
+
+
+func is_retry_wave() -> bool:
+	return _retry_wave
 
 
 func _process(delta: float) -> void:
@@ -66,18 +124,32 @@ func _process(delta: float) -> void:
 	if _spawned_count >= _wave_size and _enemies.is_empty():
 		_wave_active = false
 		wave_activity_changed.emit(false)
-		wave_status_changed.emit(
-			"WAVE %d CLEARED  ·  +%d GOLD" % [_wave_number, _defeated_count * GOLD_PER_KILL],
-			"START WAVE %d" % (_wave_number + 1),
-			true
-		)
+		wave_ended.emit(_wave_number, true)
+		if _wave_number == TOTAL_WAVES:
+			_boss_victory = true
+			wave_status_changed.emit("BOSS DEFEATED  ·  PRESTIGE UNLOCKED", "BOSS DEFEATED", false)
+			boss_defeated.emit(3 - _hearts)
+		else:
+			wave_status_changed.emit(
+				"WAVE %d / %d CLEARED  ·  +%d GOLD" % [
+					_wave_number, TOTAL_WAVES, _defeated_count * GOLD_PER_KILL,
+				],
+				"TRADE · START WAVE %d / %d" % [_wave_number + 1, TOTAL_WAVES],
+				true
+			)
 
 
 func _spawn_enemy() -> void:
 	var enemy: Variant = ENEMY_SCRIPT.new()
-	var enemy_health: int = ENEMY_HEALTH + int((_wave_number - 1) / 2)
-	var enemy_speed: float = ENEMY_MOVE_SPEED + float(_wave_number - 1) * 2.0
-	enemy.configure(_enemy_route, enemy_health, enemy_speed, GOLD_PER_KILL)
+	var is_boss: bool = _wave_number == TOTAL_WAVES
+	var enemy_health: int = (
+		BOSS_HEALTH
+		if is_boss
+		else ENEMY_HEALTH + int((_wave_number - 1) / 5)
+	)
+	var enemy_speed: float = BOSS_SPEED if is_boss else ENEMY_MOVE_SPEED + float(_wave_number - 1) * 1.0
+	var reward: int = BOSS_REWARD if is_boss else GOLD_PER_KILL
+	enemy.configure(_enemy_route, enemy_health, enemy_speed, reward, is_boss)
 	enemy.killed.connect(_on_enemy_killed)
 	enemy.escaped.connect(_on_enemy_escaped)
 	add_child(enemy)
@@ -124,22 +196,41 @@ func _remove_expired_enemies() -> void:
 
 
 func _on_enemy_killed(reward: int) -> void:
+	if not _wave_active:
+		return
 	_defeated_count += 1
 	gold_earned.emit(reward)
 	_emit_wave_status()
 
 
 func _on_enemy_escaped() -> void:
+	if not _wave_active:
+		return
 	_escaped_count += 1
-	_emit_wave_status()
+	_wave_active = false
+	_retry_wave = true
+	wave_ended.emit(_wave_number, false)
+	_hearts = maxi(0, _hearts - 1)
+	castle_hearts_changed.emit(_hearts)
+	wave_activity_changed.emit(false)
+	for enemy: Variant in _enemies:
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+			enemy.queue_free()
+	_enemies.clear()
+	if _hearts <= 0:
+		_retry_wave = false
+		wave_status_changed.emit("CASTLE FALLEN  ·  NO HEARTS LEFT", "KINGDOM LOST", false)
+	else:
+		wave_status_changed.emit(
+			"ENEMY ESCAPED  ·  HEART LOST  ·  REPEAT WAVE %d / %d" % [_wave_number, TOTAL_WAVES],
+			"TRADE · RETRY WAVE %d / %d" % [_wave_number, TOTAL_WAVES],
+			true
+		)
 
 
 func _emit_wave_status() -> void:
-	var status: String = "WAVE %d  ·  %d / %d DOWN" % [
-		_wave_number,
-		_defeated_count,
-		_wave_size,
+	var label: String = "BOSS" if _wave_number == TOTAL_WAVES else "WAVE"
+	var status: String = "%s %d / %d  ·  %d / %d DOWN" % [
+		label, _wave_number, TOTAL_WAVES, _defeated_count, _wave_size,
 	]
-	if _escaped_count > 0:
-		status += "  ·  %d ESCAPED" % _escaped_count
-	wave_status_changed.emit(status, "WAVE %d ACTIVE" % _wave_number, false)
+	wave_status_changed.emit(status, "%s %d ACTIVE" % [label, _wave_number], false)

@@ -10,6 +10,7 @@ const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const INITIAL_REPUTATION: int = 22743
 const START_UNITS_COST: int = 350
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
+const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
 const ATLAS_STEP: int = 17
 const ATLAS_CELL: int = 16
 const ATLAS_COLUMNS: int = 49
@@ -90,12 +91,24 @@ var _reputation: int = INITIAL_REPUTATION
 var _purchased: Dictionary = {}
 var _node_buttons: Dictionary = {}
 var _rep_values: Array[Label] = []
+var _rep_titles: Array[Label] = []
 var _detail_panel: PanelContainer
 var _detail_title: Label
 var _detail_body: Label
 var _detail_cost: Label
 var _hovered_node: String = "start_units"
 var _tooltip_is_purchase_result: bool = false
+var _prestige_multiplier: float = 1.0
+
+
+func set_hearts_lost(hearts_lost: int) -> void:
+	var penalty_fraction: float = clampf(float(hearts_lost) * 0.25, 0.0, 0.75)
+	_prestige_multiplier = 1.0 - penalty_fraction
+	_reputation = roundi(float(INITIAL_REPUTATION) * _prestige_multiplier)
+	var penalty_percent: int = roundi(penalty_fraction * 100.0)
+	for title_label: Label in _rep_titles:
+		title_label.text = "REPUTATION" if penalty_percent == 0 else "REPUTATION · -%d%%" % penalty_percent
+	_update_reputation_values()
 
 
 func _ready() -> void:
@@ -283,8 +296,10 @@ func _add_reputation_content(panel: PanelContainer, icon_size: int) -> void:
 	icon.modulate = BLUE
 	row.add_child(icon)
 	var title: Label = _label("REPUTATION", 14, WHITE)
+	title.add_theme_font_override("font", LORA_HEADING_FONT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(title)
+	_rep_titles.append(title)
 	var value: Label = _label(_format_reputation(), 16, WHITE, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	value.custom_minimum_size.x = 55
 	row.add_child(value)
@@ -441,6 +456,7 @@ func _create_detail_tooltip() -> void:
 	stack.add_theme_constant_override("margin_bottom", 5)
 	_detail_panel.add_child(stack)
 	_detail_title = _label("Starting Units II", 16, WHITE)
+	_detail_title.add_theme_font_override("font", LORA_HEADING_FONT)
 	_detail_body = _label("Start with +2 units", 12, WHITE)
 	_detail_cost = _label("✦  350", 12, BLUE)
 	stack.add_child(_detail_title)
