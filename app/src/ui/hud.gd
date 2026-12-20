@@ -1,11 +1,13 @@
 extends Control
 
 signal building_selected(building_name: String, atlas_tile_id: int)
+signal start_wave_requested
 
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const ATLAS_CELL_SIZE: int = 16
 const ATLAS_COLUMNS: int = 49
-const ATLAS_STEP: int = 18
+const TRANSPARENT_ATLAS_STEP: int = 17
+const OUTLINED_ATLAS_STEP: int = 18
 const OUTLINED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-outlined-18.png"
 # Charcoal panels, warm ivory text, and brass accents keep the pixel-art map in focus.
 const PANEL: Color = Color("#191a1e")
@@ -71,6 +73,10 @@ var _atlas: Texture2D
 var _category: String = "Camp"
 var _selected_building: String = "Nothing selected"
 var _selected_label: Label
+var _gold_value_label: Label
+var _gold_amount: int = 12800
+var _wave_status_label: Label
+var _wave_button: Button
 var _stage_progress: ProgressBar
 var _charter_progress: ProgressBar
 var _charter_count: Label
@@ -120,7 +126,7 @@ func _create_map_cursor_overlay() -> void:
 	_cursor_preview = TextureRect.new()
 	_cursor_preview.name = "SelectedBuildingPreview"
 	_cursor_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cursor_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cursor_preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_cursor_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cursor_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_cursor_preview.modulate = Color(1.0, 1.0, 1.0, 0.65)
@@ -166,8 +172,8 @@ func set_map_build_cursor(
 		var atlas_texture: AtlasTexture = AtlasTexture.new()
 		atlas_texture.atlas = load(OUTLINED_ATLAS_PATH) as Texture2D
 		atlas_texture.region = Rect2(
-			float((atlas_tile_id % ATLAS_COLUMNS) * ATLAS_STEP),
-			float(int(atlas_tile_id / ATLAS_COLUMNS) * ATLAS_STEP),
+			float((atlas_tile_id % ATLAS_COLUMNS) * OUTLINED_ATLAS_STEP),
+			float(int(atlas_tile_id / ATLAS_COLUMNS) * OUTLINED_ATLAS_STEP),
 			float(ATLAS_CELL_SIZE + 2),
 			float(ATLAS_CELL_SIZE + 2)
 		)
@@ -228,7 +234,10 @@ func _make_resource_chip(resource: Dictionary) -> Control:
 	labels.alignment = BoxContainer.ALIGNMENT_CENTER
 	labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	labels.add_child(_make_label(str(resource["name"]), 8, TEXT_MUTED))
-	labels.add_child(_make_label(str(resource["value"]), 12, TEXT_PRIMARY))
+	var value_label: Label = _make_label(str(resource["value"]), 12, TEXT_PRIMARY)
+	if str(resource["name"]) == "GOLD":
+		_gold_value_label = value_label
+	labels.add_child(value_label)
 	content.add_child(labels)
 	return chip
 
@@ -443,8 +452,16 @@ func _build_bottom_bar() -> void:
 	status_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(status_spacer)
 	_selected_label = _make_label("BUILD   ·   Nothing selected", 9, TEXT_MUTED)
-	_selected_label.custom_minimum_size.x = 190.0
+	_selected_label.custom_minimum_size.x = 175.0
 	top_row.add_child(_selected_label)
+	_wave_status_label = _make_label("DEFENSE READY", 9, SEA)
+	_wave_status_label.custom_minimum_size.x = 130.0
+	top_row.add_child(_wave_status_label)
+	_wave_button = _make_button("START WAVE", true)
+	_wave_button.custom_minimum_size = Vector2(112.0, 24.0)
+	_wave_button.add_theme_font_size_override("font_size", 9)
+	_wave_button.pressed.connect(_on_start_wave_pressed)
+	top_row.add_child(_wave_button)
 	_speed_button = _make_button("▶  1×", true)
 	_speed_button.custom_minimum_size = Vector2(90.0, 24.0)
 	_speed_button.add_theme_font_size_override("font_size", 9)
@@ -558,11 +575,11 @@ func _flat_style(background: Color, border: Color, border_width: int) -> StyleBo
 func _make_atlas_texture(tile_id: int) -> AtlasTexture:
 	var texture: AtlasTexture = AtlasTexture.new()
 	texture.atlas = _atlas
-	var atlas_column: int = tile_id % 49
-	var atlas_row: int = int(tile_id / 49)
+	var atlas_column: int = tile_id % ATLAS_COLUMNS
+	var atlas_row: int = int(tile_id / ATLAS_COLUMNS)
 	texture.region = Rect2(
-		float(atlas_column * ATLAS_STEP),
-		float(atlas_row * ATLAS_STEP),
+		float(atlas_column * TRANSPARENT_ATLAS_STEP),
+		float(atlas_row * TRANSPARENT_ATLAS_STEP),
 		float(ATLAS_CELL_SIZE),
 		float(ATLAS_CELL_SIZE)
 	)
@@ -575,7 +592,7 @@ func _make_icon(tile_id: int, icon_size: Vector2) -> TextureRect:
 	icon.custom_minimum_size = icon_size
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	return icon
 
 
@@ -589,6 +606,30 @@ func _on_building_pressed(building_name: String, atlas_tile_id: int) -> void:
 	_selected_label.text = "BUILD   ·   " + _selected_building
 	_selected_label.add_theme_color_override("font_color", GOLD)
 	building_selected.emit(building_name, atlas_tile_id)
+
+
+func award_gold(amount: int) -> void:
+	_gold_amount += maxi(0, amount)
+	if _gold_value_label != null:
+		_gold_value_label.text = _format_gold_amount(_gold_amount)
+
+
+func set_wave_status(status: String, button_text: String, can_start: bool) -> void:
+	if _wave_status_label != null:
+		_wave_status_label.text = status
+	if _wave_button != null:
+		_wave_button.text = button_text
+		_wave_button.disabled = not can_start
+
+
+func _format_gold_amount(amount: int) -> String:
+	if amount >= 1000:
+		return str(snappedf(float(amount) / 1000.0, 0.01)) + "k"
+	return str(amount)
+
+
+func _on_start_wave_pressed() -> void:
+	start_wave_requested.emit()
 
 
 func notify_building_placed(building_name: String, cell: Vector2i) -> void:

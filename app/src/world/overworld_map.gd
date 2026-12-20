@@ -135,6 +135,44 @@ func get_map_center() -> Vector2:
 	return MAP_PIXEL_SIZE * 0.5
 
 
+func get_enemy_route() -> Array[Vector2]:
+	var route: Array[Vector2] = []
+	var spawn_cell: Vector2i = Vector2i(TOWER_DEFENSE_BOUNDS.position.x - 3, CASTLE_CENTER.y)
+	route.append(_ground_layer.map_to_local(spawn_cell))
+	var waypoints: Array[Vector2i] = _get_defense_route_waypoints()
+	for waypoint_index: int in range(1, waypoints.size()):
+		route.append(_ground_layer.map_to_local(waypoints[waypoint_index]))
+	return route
+
+
+func get_defense_tower_positions() -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	for tower_cell: Vector2i in TOWER_DEFENSE_SITES:
+		positions.append(_ground_layer.map_to_local(tower_cell))
+	return positions
+
+
+func _get_defense_route_waypoints() -> Array[Vector2i]:
+	var defense_left: int = TOWER_DEFENSE_BOUNDS.position.x
+	var defense_right: int = defense_left + TOWER_DEFENSE_BOUNDS.size.x - 1
+	return [
+		Vector2i(0, CASTLE_CENTER.y),
+		Vector2i(defense_left + 2, CASTLE_CENTER.y),
+		Vector2i(defense_left + 2, 40),
+		Vector2i(defense_left + 6, 40),
+		Vector2i(defense_left + 6, 55),
+		Vector2i(defense_left + 10, 55),
+		Vector2i(defense_left + 10, 42),
+		Vector2i(defense_left + 14, 42),
+		Vector2i(defense_left + 14, 54),
+		Vector2i(defense_left + 18, 54),
+		Vector2i(defense_left + 18, 41),
+		Vector2i(defense_right - 1, 41),
+		Vector2i(defense_right - 1, CASTLE_CENTER.y),
+		Vector2i(defense_right, CASTLE_CENTER.y),
+	]
+
+
 func _process(_delta: float) -> void:
 	_update_build_cursor()
 
@@ -296,7 +334,7 @@ func _make_layer(layer_name: String, layer_z: int) -> TileMapLayer:
 	var layer: TileMapLayer = TileMapLayer.new()
 	layer.name = layer_name
 	layer.tile_set = _tile_set
-	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	layer.z_index = layer_z
 	add_child(layer)
 	return layer
@@ -381,15 +419,32 @@ func _place_plain_defense_ground_tiles() -> void:
 
 
 func _is_defense_lane_cell(cell: Vector2i) -> bool:
-	if cell.y == 48:
+	# Keep the long switchbacks on clean, continuous ground between the tower pads.
+	if cell.y == 48 and cell.x <= TOWER_DEFENSE_BOUNDS.position.x + 2:
 		return true
-	if cell.y == 41 and cell.x >= 43 and cell.x <= 56:
+	if cell.x == 40 and cell.y >= 40 and cell.y <= 48:
 		return true
-	if cell.x == 56 and cell.y >= 41 and cell.y <= 48:
+	if cell.y == 40 and cell.x >= 40 and cell.x <= 44:
 		return true
-	if cell.x == 43 and cell.y >= 41 and cell.y <= 55:
+	if cell.x == 44 and cell.y >= 40 and cell.y <= 55:
 		return true
-	return cell.y == 55 and cell.x >= 43 and cell.x <= 52
+	if cell.y == 55 and cell.x >= 44 and cell.x <= 48:
+		return true
+	if cell.x == 48 and cell.y >= 42 and cell.y <= 55:
+		return true
+	if cell.y == 42 and cell.x >= 48 and cell.x <= 52:
+		return true
+	if cell.x == 52 and cell.y >= 42 and cell.y <= 54:
+		return true
+	if cell.y == 54 and cell.x >= 52 and cell.x <= 56:
+		return true
+	if cell.x == 56 and cell.y >= 41 and cell.y <= 54:
+		return true
+	if cell.y == 41 and cell.x >= 56 and cell.x <= 58:
+		return true
+	if cell.x == 58 and cell.y >= 41 and cell.y <= 48:
+		return true
+	return cell.y == 48 and cell.x >= 58 and cell.x <= 59
 
 
 func _fill_ground_patch(bounds: Rect2i, source_tile: Vector2i) -> void:
@@ -454,54 +509,21 @@ func _place_waterways() -> void:
 func _place_paths() -> void:
 	var road_cells: Array[Vector2i] = []
 	var road_cell_lookup: Dictionary = {}
-	var defense_left: int = TOWER_DEFENSE_BOUNDS.position.x
-	var defense_right: int = defense_left + TOWER_DEFENSE_BOUNDS.size.x - 1
+	var defense_right: int = (
+		TOWER_DEFENSE_BOUNDS.position.x + TOWER_DEFENSE_BOUNDS.size.x - 1
+	)
 	var valley_left: int = RESOURCE_VALLEY_BOUNDS.position.x
-	var valley_right: int = valley_left + RESOURCE_VALLEY_BOUNDS.size.x - 1
-	var valley_mid: int = valley_left + 7
-	var valley_far: int = valley_left + 16
+	var right_path_stub_end: int = valley_left + 5
 	_add_road_route([Vector2i(64, 0), Vector2i(64, 95)], road_cells, road_cell_lookup)
+	# Keep only a short eastern approach past the bridge; the resource valley stays unpaved.
 	_add_road_route(
-		[Vector2i(defense_right, 48), Vector2i(valley_right, 48)], road_cells, road_cell_lookup
-	)
-
-	# Troops enter from the far west on a straight, fog-covered approach to the defense gate.
-	_add_road_route([Vector2i(0, 48), Vector2i(defense_left, 48)], road_cells, road_cell_lookup)
-	_add_road_route(
-		[Vector2i(defense_left, 48), Vector2i(defense_right, 48)], road_cells, road_cell_lookup
-	)
-
-	# The left branch folds through the watchtower arena before ending at its spawn flag.
-	_add_road_route(
-		[
-			Vector2i(defense_right, 48),
-			Vector2i(defense_right - 3, 48),
-			Vector2i(defense_right - 3, 41),
-			Vector2i(defense_left + 5, 41),
-			Vector2i(defense_left + 5, 55),
-			Vector2i(defense_left + 14, 55),
-		],
+		[Vector2i(defense_right, 48), Vector2i(right_path_stub_end, 48)],
 		road_cells,
 		road_cell_lookup
 	)
 
-	# Short spurs connect the near-castle valley to the cave and resource deposits.
-	_add_road_route(
-		[
-			Vector2i(valley_left, 48),
-			Vector2i(valley_mid, 48),
-			Vector2i(valley_mid, 43),
-			Vector2i(valley_far, 43),
-			Vector2i(valley_far, 41),
-		],
-		road_cells,
-		road_cell_lookup
-	)
-	_add_road_route(
-		[Vector2i(valley_mid, 48), Vector2i(valley_far, 48), Vector2i(valley_far, 54)],
-		road_cells,
-		road_cell_lookup
-	)
+	# Troops enter through the western forest gate and switch back to the castle bridge.
+	_add_road_route(_get_defense_route_waypoints(), road_cells, road_cell_lookup)
 	_draw_road_cells(road_cells, road_cell_lookup)
 
 
@@ -645,9 +667,11 @@ func _place_distant_kingdom_gates() -> void:
 func _place_tower_defense_area() -> void:
 	_draw_platform_frame(TOWER_DEFENSE_BOUNDS, "both")
 
-	# Watchtowers guard the S-bend lane and its entry point.
+	# Watchtowers cover the long switchbacks and guard the forest entry.
 	for tower_cell: Vector2i in TOWER_DEFENSE_SITES:
 		_place_building(tower_cell, WATCHTOWER, DEFENSE_TOWER_REVEAL_RADIUS)
+	var enemy_gate: Vector2i = Vector2i(TOWER_DEFENSE_BOUNDS.position.x - 3, CASTLE_CENTER.y)
+	_reveal_around(enemy_gate, 3)
 	_detail_layer.set_cell(Vector2i(40, 48), OUTLINED_SPRITE_SOURCE_ID, RED_PENNANT)
 
 
@@ -692,17 +716,12 @@ func _place_valley_trees() -> void:
 
 
 func _is_resource_valley_lane_cell(cell: Vector2i) -> bool:
-	var valley_mid: int = RESOURCE_VALLEY_BOUNDS.position.x + 7
-	var valley_far: int = RESOURCE_VALLEY_BOUNDS.position.x + 16
-	if cell.y == CASTLE_CENTER.y:
-		return true
-	if cell.x == valley_mid and cell.y >= 43 and cell.y <= CASTLE_CENTER.y:
-		return true
-	if cell.y == 43 and cell.x >= valley_mid and cell.x <= valley_far:
-		return true
-	if cell.x == valley_far and cell.y >= 41 and cell.y <= 54:
-		return true
-	return cell.y == 54 and cell.x >= valley_mid and cell.x <= valley_far
+	# Leave a few clear tiles at the valley mouth for the short bridge-side road stub.
+	return (
+		cell.y == CASTLE_CENTER.y
+		and cell.x >= RESOURCE_VALLEY_BOUNDS.position.x
+		and cell.x <= RESOURCE_VALLEY_BOUNDS.position.x + 5
+	)
 
 
 func _place_resource_mountains() -> void:
