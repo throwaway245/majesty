@@ -1,18 +1,24 @@
 extends Control
 
+signal building_selected(building_name: String, atlas_tile_id: int)
+
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const ATLAS_CELL_SIZE: int = 16
-const ATLAS_STEP: int = 17
-const PANEL: Color = Color("#17191f")
-const PANEL_LIGHT: Color = Color("#22252d")
-const PANEL_RAISED: Color = Color("#2a2d36")
-const PANEL_BORDER: Color = Color("#49454a")
-const TEXT_PRIMARY: Color = Color("#e8e0d0")
-const TEXT_MUTED: Color = Color("#aaa6a0")
-const GOLD: Color = Color("#e9c16f")
-const RED: Color = Color("#82343d")
-const GREEN: Color = Color("#81c79c")
-const SIDE_WIDTH: float = 286.0
+const ATLAS_COLUMNS: int = 49
+const ATLAS_STEP: int = 18
+const OUTLINED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-outlined-18.png"
+# Charcoal panels, warm ivory text, and brass accents keep the pixel-art map in focus.
+const PANEL: Color = Color("#191a1e")
+const PANEL_LIGHT: Color = Color("#24262b")
+const PANEL_RAISED: Color = Color("#303239")
+const PANEL_BORDER: Color = Color("#4a4c53")
+const TEXT_PRIMARY: Color = Color("#eee8dc")
+const TEXT_MUTED: Color = Color("#b0ada7")
+const GOLD: Color = Color("#f0bf68")
+const RED: Color = Color("#914650")
+const GREEN: Color = Color("#8ec98c")
+const SEA: Color = Color("#83aaa9")
+const SIDE_WIDTH: float = 302.0
 
 const RESOURCE_ROWS: Array[Dictionary] = [
 	{"name": "GOLD", "value": "12.8k", "icon": 218, "tint": GOLD},
@@ -66,23 +72,112 @@ var _category: String = "Camp"
 var _selected_building: String = "Nothing selected"
 var _selected_label: Label
 var _stage_progress: ProgressBar
+var _charter_progress: ProgressBar
+var _charter_count: Label
 var _stage_label: Label
+var _stage_objective: Label
+var _stage_button: Button
 var _upgrade_feedback: Label
 var _speed_button: Button
 var _speed_index: int = 1
 var _stage_level: int = 2
 var _build_cards: HBoxContainer
 var _tab_buttons: Dictionary = {}
+var _map_cursor_overlay: Control
+var _cursor_outline_edges: Array[ColorRect] = []
+var _cursor_preview: TextureRect
 
 
 func _ready() -> void:
 	_atlas = load(ATLAS_PATH) as Texture2D
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_create_map_cursor_overlay()
 	_build_top_bar()
+	_build_charter_card()
 	_build_island_sidebar()
 	_build_bottom_bar()
 	_refresh_build_cards()
+
+
+func _create_map_cursor_overlay() -> void:
+	_map_cursor_overlay = Control.new()
+	_map_cursor_overlay.name = "MapPlacementCursorOverlay"
+	_map_cursor_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_map_cursor_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map_cursor_overlay.z_index = 100
+	add_child(_map_cursor_overlay)
+
+	for edge_name: String in ["Top", "Bottom", "Left", "Right"]:
+		var edge: ColorRect = ColorRect.new()
+		edge.name = "TileHoverOutline" + edge_name
+		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		edge.color = GOLD
+		edge.visible = false
+		_map_cursor_overlay.add_child(edge)
+		_cursor_outline_edges.append(edge)
+
+	_cursor_preview = TextureRect.new()
+	_cursor_preview.name = "SelectedBuildingPreview"
+	_cursor_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cursor_preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cursor_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cursor_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_cursor_preview.modulate = Color(1.0, 1.0, 1.0, 0.65)
+	_cursor_preview.visible = false
+	_map_cursor_overlay.add_child(_cursor_preview)
+
+
+func set_map_build_cursor(
+	outline_rect: Rect2,
+	preview_rect: Rect2,
+	is_valid: bool,
+	atlas_tile_id: int,
+	has_preview: bool
+) -> void:
+	if outline_rect.size == Vector2.ZERO:
+		for edge: ColorRect in _cursor_outline_edges:
+			edge.visible = false
+		_cursor_preview.visible = false
+		return
+
+	var border_color: Color = GOLD if is_valid else Color("#ed7979")
+	var thickness: float = 3.0
+	var edge_rects: Array[Rect2] = [
+		Rect2(outline_rect.position, Vector2(outline_rect.size.x, thickness)),
+		Rect2(
+			Vector2(outline_rect.position.x, outline_rect.end.y - thickness),
+			Vector2(outline_rect.size.x, thickness)
+		),
+		Rect2(outline_rect.position, Vector2(thickness, outline_rect.size.y)),
+		Rect2(
+			Vector2(outline_rect.end.x - thickness, outline_rect.position.y),
+			Vector2(thickness, outline_rect.size.y)
+		),
+	]
+	for i: int in range(_cursor_outline_edges.size()):
+		var edge: ColorRect = _cursor_outline_edges[i]
+		edge.position = edge_rects[i].position
+		edge.size = edge_rects[i].size
+		edge.color = border_color
+		edge.visible = true
+
+	if has_preview:
+		var atlas_texture: AtlasTexture = AtlasTexture.new()
+		atlas_texture.atlas = load(OUTLINED_ATLAS_PATH) as Texture2D
+		atlas_texture.region = Rect2(
+			float((atlas_tile_id % ATLAS_COLUMNS) * ATLAS_STEP),
+			float(int(atlas_tile_id / ATLAS_COLUMNS) * ATLAS_STEP),
+			float(ATLAS_CELL_SIZE + 2),
+			float(ATLAS_CELL_SIZE + 2)
+		)
+		_cursor_preview.texture = atlas_texture
+		_cursor_preview.position = preview_rect.position
+		_cursor_preview.size = preview_rect.size
+		_cursor_preview.modulate = Color(1.0, 1.0, 1.0, 0.65) if is_valid else Color(1.0, 0.42, 0.42, 0.75)
+		_cursor_preview.visible = true
+	else:
+		_cursor_preview.visible = false
 
 
 func _build_top_bar() -> void:
@@ -92,7 +187,7 @@ func _build_top_bar() -> void:
 	bar.offset_left = 12.0
 	bar.offset_top = 10.0
 	bar.offset_right = -12.0
-	bar.offset_bottom = 62.0
+	bar.offset_bottom = 66.0
 	add_child(bar)
 
 	var row: HBoxContainer = HBoxContainer.new()
@@ -108,8 +203,9 @@ func _build_top_bar() -> void:
 
 	var island_title: VBoxContainer = VBoxContainer.new()
 	island_title.alignment = BoxContainer.ALIGNMENT_CENTER
-	island_title.add_child(_make_label("NORTHWATCH", 15, TEXT_PRIMARY))
-	island_title.add_child(_make_label("VILLAGE II  ·  DAY 08", 9, GOLD))
+	island_title.custom_minimum_size.x = 190.0
+	island_title.add_child(_make_label("NORTHWATCH", 16, TEXT_PRIMARY))
+	island_title.add_child(_make_label("THE GREEN ISLES   ·   DAY 08", 9, GOLD))
 	row.add_child(island_title)
 
 	var second_spacer: Control = Control.new()
@@ -121,7 +217,7 @@ func _build_top_bar() -> void:
 
 func _make_resource_chip(resource: Dictionary) -> Control:
 	var chip: PanelContainer = _make_panel(PANEL_LIGHT, Color("#393942"))
-	chip.custom_minimum_size = Vector2(112.0, 38.0)
+	chip.custom_minimum_size = Vector2(116.0, 42.0)
 	var content: HBoxContainer = HBoxContainer.new()
 	content.add_theme_constant_override("separation", 6)
 	chip.add_child(content)
@@ -130,10 +226,57 @@ func _make_resource_chip(resource: Dictionary) -> Control:
 	content.add_child(resource_icon)
 	var labels: VBoxContainer = VBoxContainer.new()
 	labels.alignment = BoxContainer.ALIGNMENT_CENTER
+	labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	labels.add_child(_make_label(str(resource["name"]), 8, TEXT_MUTED))
 	labels.add_child(_make_label(str(resource["value"]), 12, TEXT_PRIMARY))
 	content.add_child(labels)
 	return chip
+
+
+func _build_charter_card() -> void:
+	var card: PanelContainer = _make_panel(PANEL, PANEL_BORDER)
+	card.name = "KingsCharter"
+	card.offset_left = 12.0
+	card.offset_top = 76.0
+	card.offset_right = 244.0
+	card.offset_bottom = 217.0
+	add_child(card)
+
+	var content: VBoxContainer = VBoxContainer.new()
+	content.add_theme_constant_override("separation", 5)
+	card.add_child(content)
+	var title_row: HBoxContainer = HBoxContainer.new()
+	var charter_title: Label = _make_label("TODAY'S CHARTER", 10, GOLD)
+	charter_title.custom_minimum_size.x = 126.0
+	title_row.add_child(charter_title)
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(spacer)
+	var charter_badge: Label = _make_label("✦ 03", 9, SEA)
+	charter_badge.custom_minimum_size.x = 34.0
+	title_row.add_child(charter_badge)
+	content.add_child(title_row)
+	content.add_child(_make_label("A village fit for a crown.", 11, TEXT_PRIMARY))
+	content.add_child(_make_label("Raise the island to its next era.", 8, TEXT_MUTED))
+	_charter_progress = ProgressBar.new()
+	_charter_progress.custom_minimum_size.y = 10.0
+	_charter_progress.max_value = 5.0
+	_charter_progress.value = 3.0
+	_charter_progress.show_percentage = false
+	_charter_progress.add_theme_stylebox_override("background", _flat_style(PANEL_LIGHT, PANEL_BORDER, 1))
+	_charter_progress.add_theme_stylebox_override("fill", _flat_style(GREEN, GREEN, 0))
+	content.add_child(_charter_progress)
+	var footer: HBoxContainer = HBoxContainer.new()
+	var settlers_label: Label = _make_label("SETTLERS READY", 8, TEXT_MUTED)
+	settlers_label.custom_minimum_size.x = 100.0
+	footer.add_child(settlers_label)
+	var footer_spacer: Control = Control.new()
+	footer_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(footer_spacer)
+	_charter_count = _make_label("3 / 5", 9, GOLD)
+	_charter_count.custom_minimum_size.x = 34.0
+	footer.add_child(_charter_count)
+	content.add_child(footer)
 
 
 func _build_island_sidebar() -> void:
@@ -141,8 +284,9 @@ func _build_island_sidebar() -> void:
 	sidebar.name = "IslandAndUpgradePanel"
 	sidebar.anchor_left = 1.0
 	sidebar.anchor_right = 1.0
+	sidebar.anchor_bottom = 1.0
 	sidebar.offset_left = -SIDE_WIDTH - 12.0
-	sidebar.offset_top = 70.0
+	sidebar.offset_top = 74.0
 	sidebar.offset_right = -12.0
 	sidebar.offset_bottom = -104.0
 	add_child(sidebar)
@@ -158,7 +302,9 @@ func _build_island_sidebar() -> void:
 	margin.add_child(sections)
 
 	var heading: HBoxContainer = HBoxContainer.new()
-	heading.add_child(_make_label("ISLAND OVERVIEW", 12, TEXT_PRIMARY))
+	var journal_title: Label = _make_label("KINGDOM JOURNAL", 12, TEXT_PRIMARY)
+	journal_title.custom_minimum_size.x = 160.0
+	heading.add_child(journal_title)
 	var heading_spacer: Control = Control.new()
 	heading_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(heading_spacer)
@@ -170,20 +316,23 @@ func _build_island_sidebar() -> void:
 	var overview_rows: VBoxContainer = VBoxContainer.new()
 	overview_rows.add_theme_constant_override("separation", 4)
 	overview.add_child(overview_rows)
-	overview_rows.add_child(_make_label("NORTHWATCH ISLAND", 11, GOLD))
+	overview_rows.add_child(_make_label("✦  NORTHWATCH ISLAND", 11, GOLD))
 	overview_rows.add_child(
-		_make_label("Population      28 / 32     ·     12 working", 9, TEXT_PRIMARY)
+		_make_label("Settlers          28 / 32     ·     12 at work", 9, TEXT_PRIMARY)
 	)
 	overview_rows.add_child(
-		_make_label("Island size       64 tiles     ·     3 regions", 9, TEXT_MUTED)
+		_make_label("Land              64 tiles    ·     3 districts", 9, TEXT_MUTED)
 	)
 
 	var stage_header: HBoxContainer = HBoxContainer.new()
-	stage_header.add_child(_make_label("CURRENT STAGE", 10, TEXT_MUTED))
+	var current_stage_caption: Label = _make_label("CURRENT STAGE", 10, TEXT_MUTED)
+	current_stage_caption.custom_minimum_size.x = 130.0
+	stage_header.add_child(current_stage_caption)
 	var stage_spacer: Control = Control.new()
 	stage_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage_header.add_child(stage_spacer)
 	_stage_label = _make_label("VILLAGE II", 10, GOLD)
+	_stage_label.custom_minimum_size.x = 82.0
 	stage_header.add_child(_stage_label)
 	sections.add_child(stage_header)
 	_stage_progress = ProgressBar.new()
@@ -194,18 +343,18 @@ func _build_island_sidebar() -> void:
 	_stage_progress.add_theme_stylebox_override(
 		"background", _flat_style(PANEL_LIGHT, PANEL_BORDER, 1)
 	)
-	_stage_progress.add_theme_stylebox_override("fill", _flat_style(RED, RED, 0))
+	_stage_progress.add_theme_stylebox_override("fill", _flat_style(GOLD, GOLD, 0))
 	sections.add_child(_stage_progress)
 
-	var objective: Label = _make_label(
+	_stage_objective = _make_label(
 		"GOAL  ·  Build a thriving village  [ 3 / 5 ]", 9, TEXT_MUTED
 	)
-	sections.add_child(objective)
-	var advance_button: Button = _make_stage_button()
-	advance_button.custom_minimum_size.y = 28.0
-	sections.add_child(advance_button)
+	sections.add_child(_stage_objective)
+	_stage_button = _make_stage_button()
+	_stage_button.custom_minimum_size.y = 30.0
+	sections.add_child(_stage_button)
 	sections.add_child(_make_section_divider())
-	sections.add_child(_make_label("ISLAND UPGRADES", 11, TEXT_PRIMARY))
+	sections.add_child(_make_label("ISLAND IMPROVEMENTS", 11, TEXT_PRIMARY))
 
 	sections.add_child(_make_upgrade_card("Efficient Hands", "+15% gathering speed", "240 gold"))
 	sections.add_child(_make_upgrade_card("Bountiful Fields", "+10% food production", "180 gold"))
@@ -213,6 +362,34 @@ func _build_island_sidebar() -> void:
 
 	_upgrade_feedback = _make_label("Select an upgrade to preview its effect.", 8, TEXT_MUTED)
 	sections.add_child(_upgrade_feedback)
+	sections.add_child(_make_section_divider())
+	var traits_heading: HBoxContainer = HBoxContainer.new()
+	var traits_title: Label = _make_label("ISLAND BLESSINGS", 10, TEXT_PRIMARY)
+	traits_title.custom_minimum_size.x = 144.0
+	traits_heading.add_child(traits_title)
+	var traits_spacer: Control = Control.new()
+	traits_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	traits_heading.add_child(traits_spacer)
+	var traits_badge: Label = _make_label("NORTHWARD", 8, SEA)
+	traits_badge.custom_minimum_size.x = 64.0
+	traits_heading.add_child(traits_badge)
+	sections.add_child(traits_heading)
+	sections.add_child(_make_trait_row(49, "Pinewood thicket", "Wood gathering  +12%", GREEN))
+	sections.add_child(_make_trait_row(103, "Granite shelf", "Stone yield  +8%", TEXT_MUTED))
+
+
+func _make_trait_row(icon_id: int, title: String, detail: String, tint: Color) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var icon: TextureRect = _make_icon(icon_id, Vector2(20.0, 20.0))
+	icon.modulate = tint
+	row.add_child(icon)
+	var labels: VBoxContainer = VBoxContainer.new()
+	labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	labels.add_child(_make_label(title, 9, TEXT_PRIMARY))
+	labels.add_child(_make_label(detail, 8, TEXT_MUTED))
+	row.add_child(labels)
+	return row
 
 
 func _make_upgrade_card(title: String, description: String, cost: String) -> Control:
@@ -266,6 +443,7 @@ func _build_bottom_bar() -> void:
 	status_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(status_spacer)
 	_selected_label = _make_label("BUILD   ·   Nothing selected", 9, TEXT_MUTED)
+	_selected_label.custom_minimum_size.x = 190.0
 	top_row.add_child(_selected_label)
 	_speed_button = _make_button("▶  1×", true)
 	_speed_button.custom_minimum_size = Vector2(90.0, 24.0)
@@ -303,7 +481,7 @@ func _refresh_build_cards() -> void:
 		card.add_theme_constant_override("icon_max_width", 21)
 		card.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		card.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		card.pressed.connect(_on_building_pressed.bind(building_name))
+		card.pressed.connect(_on_building_pressed.bind(building_name, icon_id))
 		_build_cards.add_child(card)
 
 
@@ -320,6 +498,7 @@ func _make_label(caption: String, font_size: int, color: Color) -> Label:
 	var label: Label = Label.new()
 	label.text = caption
 	label.add_theme_font_size_override("font_size", font_size)
+	label.custom_minimum_size.y = float(font_size + 5)
 	label.add_theme_color_override("font_color", color)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.clip_text = true
@@ -405,10 +584,21 @@ func _on_tab_pressed(tab_name: String) -> void:
 	_refresh_build_cards()
 
 
-func _on_building_pressed(building_name: String) -> void:
+func _on_building_pressed(building_name: String, atlas_tile_id: int) -> void:
 	_selected_building = building_name
 	_selected_label.text = "BUILD   ·   " + _selected_building
 	_selected_label.add_theme_color_override("font_color", GOLD)
+	building_selected.emit(building_name, atlas_tile_id)
+
+
+func notify_building_placed(building_name: String, cell: Vector2i) -> void:
+	_selected_label.text = "PLACED   ·   %s  [%d, %d]" % [building_name, cell.x, cell.y]
+	_selected_label.add_theme_color_override("font_color", GREEN)
+
+
+func notify_placement_rejected() -> void:
+	_selected_label.text = "CAN'T BUILD HERE"
+	_selected_label.add_theme_color_override("font_color", RED)
 
 
 func _on_utility_pressed(action_name: String) -> void:
@@ -434,6 +624,18 @@ func _make_stage_button() -> Button:
 
 
 func _advance_stage() -> void:
-	_stage_level += 1
+	if _stage_progress.value >= _stage_progress.max_value:
+		return
+	_stage_level = mini(_stage_level + 1, 5)
 	_stage_progress.value = minf(_stage_progress.value + 1.0, _stage_progress.max_value)
-	_stage_label.text = "VILLAGE " + ("II" if _stage_level < 4 else "III")
+	_charter_progress.value = _stage_progress.value
+	_charter_count.text = "%d / %d" % [int(_charter_progress.value), int(_charter_progress.max_value)]
+	_stage_objective.text = "GOAL  ·  Build a thriving village  [ %d / %d ]" % [
+		int(_stage_progress.value), int(_stage_progress.max_value)
+	]
+	_stage_label.text = "VILLAGE " + ("II" if _stage_level < 3 else "III")
+	if _stage_progress.value >= _stage_progress.max_value:
+		_stage_button.text = "KINGDOM THRIVING"
+		_stage_button.disabled = true
+		_upgrade_feedback.text = "The King may soon grant a new charter."
+		_upgrade_feedback.add_theme_color_override("font_color", GOLD)
