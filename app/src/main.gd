@@ -1,6 +1,7 @@
 extends Node2D
 
 const OVERWORLD_MAP_SCRIPT: GDScript = preload("res://src/world/overworld_map.gd")
+const HUD_SCRIPT: GDScript = preload("res://src/ui/hud.gd")
 const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
 const START_ZOOM: float = 0.65
 const MIN_ZOOM: float = 0.4
@@ -13,6 +14,13 @@ var _camera: Camera2D
 func _ready() -> void:
 	var overworld: Node2D = OVERWORLD_MAP_SCRIPT.new() as Node2D
 	add_child(overworld)
+
+	var interface_layer: CanvasLayer = CanvasLayer.new()
+	interface_layer.name = "InterfaceLayer"
+	interface_layer.layer = 10
+	add_child(interface_layer)
+	var hud: Control = HUD_SCRIPT.new() as Control
+	interface_layer.add_child(hud)
 
 	_camera = Camera2D.new()
 	_camera.position = Vector2(1024.0, 768.0)
