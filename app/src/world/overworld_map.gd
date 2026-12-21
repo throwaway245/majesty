@@ -50,6 +50,15 @@ const TRANSPARENT_ATLAS_PATH: String = (
 const TRADE_WAGON_TEXTURE_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const TRADE_HORSE_TILE_ID: int = 371
 const TRADE_CART_TILE_ID: int = 1039
+# Castle dressing: extra outlined sprites placed freely (not grid aligned)
+# around the keep and walls to make the castle read as a built-up stronghold.
+const CASTLE_DRESSING_Z: int = 6
+const CASTLE_DRESSING_TINT: Color = Color(1.0, 1.0, 1.0, 1.0)
+const CASTLE_ROOF_TILE_ID: int = 934
+const CASTLE_BANNER_TILE_ID: int = 409
+const CASTLE_PENNANT_TILE_ID: int = 458
+const CASTLE_BRAZIER_TILE_ID: int = 740
+const CASTLE_TORCH_TILE_ID: int = 739
 # Outlined heart sprites from the same 18px atlas: 529 is the full heart, 530
 # its hollow outline, and 531/532 are the half-filled variants (kept for later
 # partial-damage states).
@@ -57,7 +66,7 @@ const HEART_FULL_TILE_ID: int = 529
 const HEART_EMPTY_TILE_ID: int = 530
 const HEART_SPRITE_SIZE: float = 18.0
 const HEART_SPRITE_SPACING: float = 23.0
-const HEART_SPRITE_OFFSET: Vector2 = Vector2(0.0, -46.0)
+const HEART_SPRITE_OFFSET: Vector2 = Vector2(0.0, -62.0)
 const HEART_LOST_TINT: Color = Color(0.62, 0.56, 0.60, 0.9)
 
 const CASTLE_CENTER: Vector2i = Vector2i(64, 48)
@@ -1376,8 +1385,10 @@ func _place_bridges() -> void:
 			Vector2i(64, cell_y), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK, ROTATE_90_CW
 		)
 
-	# The horizontal castle exits bridge the west and east moat arms.
-	for cell_x: int in [59, 60, 61, 63, 65, 67, 68, 69]:
+	# The horizontal castle exits bridge the west and east moat arms. Cells
+	# 63 and 65 sit inside the castle courtyard, so they stay bare road: no
+	# bridge deck belongs between the walls.
+	for cell_x: int in [59, 60, 61, 67, 68, 69]:
 		_bridge_layer.set_cell(Vector2i(cell_x, 48), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK)
 
 
@@ -1408,6 +1419,55 @@ func _place_castle() -> void:
 	for castle_y: int in range(46, 51):
 		for castle_x: int in range(62, 67):
 			_reveal_around(Vector2i(castle_x, castle_y), CASTLE_REVEAL_RADIUS)
+
+	_place_castle_dressing()
+
+
+## Extra castle sprites, deliberately NOT grid aligned: each entry is an atlas
+## tile id plus a free offset (in world pixels) from the castle centre, a scale
+## and a z-order. The base 5x5 wall, keep and watchtowers stay tilemap cells;
+## this is the ornament layer that sits on the walls and courtyard.
+func _place_castle_dressing() -> void:
+	var origin: Vector2 = _ground_layer.map_to_local(CASTLE_CENTER)
+	var entries: Array[Dictionary] = [
+		# Two crenellated turrets crowning the northern wall corners.
+		{"id": CASTLE_ROOF_TILE_ID, "offset": Vector2(-30.0, -37.0), "scale": 1.1, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_ROOF_TILE_ID, "offset": Vector2(30.0, -37.0), "scale": 1.1, "z": CASTLE_DRESSING_Z},
+		# A banner flying above the northern gate.
+		{"id": CASTLE_BANNER_TILE_ID, "offset": Vector2(0.0, -40.0), "scale": 1.1, "z": CASTLE_DRESSING_Z},
+		# Pennants on the outer wall shoulders.
+		{"id": CASTLE_PENNANT_TILE_ID, "offset": Vector2(-38.0, -8.0), "scale": 1.0, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_PENNANT_TILE_ID, "offset": Vector2(38.0, -8.0), "scale": 1.0, "z": CASTLE_DRESSING_Z},
+		# Braziers flanking the southern gate.
+		{"id": CASTLE_BRAZIER_TILE_ID, "offset": Vector2(-15.0, 22.0), "scale": 0.85, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_BRAZIER_TILE_ID, "offset": Vector2(15.0, 22.0), "scale": 0.85, "z": CASTLE_DRESSING_Z},
+		# Torches on the courtyard wall inner corners.
+		{"id": CASTLE_TORCH_TILE_ID, "offset": Vector2(-31.0, 14.0), "scale": 0.8, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_TORCH_TILE_ID, "offset": Vector2(31.0, 14.0), "scale": 0.8, "z": CASTLE_DRESSING_Z},
+	]
+	var dressing: Node2D = Node2D.new()
+	dressing.name = "CastleDressing"
+	dressing.position = origin
+	add_child(dressing)
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	for entry_index: int in range(entries.size()):
+		var entry: Dictionary = entries[entry_index]
+		var tile_id: int = int(entry["id"])
+		var column: int = tile_id % ATLAS_COLUMNS
+		var row: int = int(tile_id / ATLAS_COLUMNS)
+		var texture: AtlasTexture = AtlasTexture.new()
+		texture.atlas = atlas
+		texture.region = Rect2(float(column * 18), float(row * 18), 18.0, 18.0)
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.name = "CastleDressing_%02d" % entry_index
+		sprite.texture = texture
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.position = entry["offset"] as Vector2
+		var sprite_scale: float = float(entry["scale"])
+		sprite.scale = Vector2(sprite_scale, sprite_scale)
+		sprite.modulate = CASTLE_DRESSING_TINT
+		sprite.z_index = int(entry["z"])
+		dressing.add_child(sprite)
 
 
 func _place_distant_kingdom_gates() -> void:
