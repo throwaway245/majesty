@@ -2,11 +2,12 @@ extends Control
 
 ## The game's front door.
 ##
-## Layout follows the in-game reference screen: a single full-bleed pixel
-## wallpaper behind the whole menu, a left icon rail, a centered serif heading,
-## a column of primary actions, and stacked info cards on the right. Every
-## control is built in code — no scene files — and the wallpaper is the one and
-## only background image the menu draws.
+## Layout follows the in-game reference screen: a single full-bleed wallpaper
+## (the promotional key art, copied into assets/branding/) behind the whole
+## menu, a left icon rail, a centered serif heading, a column of primary
+## actions, and stacked info cards on the right. Every control is built in code
+## — no scene files — and the wallpaper is the one and only background image
+## the menu draws.
 
 signal continue_requested(slot_id: String)
 signal load_requested(slot_id: String)
@@ -201,7 +202,9 @@ func _create_wallpaper() -> void:
 	wallpaper.texture = load(WALLPAPER_PATH) as Texture2D
 	wallpaper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	wallpaper.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	wallpaper.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# The promotional art is a smooth painting (unlike the 1-bit sprites), so it
+	# is filtered linearly even though the project default is nearest.
+	wallpaper.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	wallpaper.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wallpaper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	wallpaper.z_index = -20
@@ -209,28 +212,53 @@ func _create_wallpaper() -> void:
 
 
 func _create_scrim() -> void:
-	# A soft vignette keeps the wallpaper visible while giving the panels and
-	# the serif headings something quiet to sit on.
+	# Two stacked shades keep the painted wallpaper bright in the middle while
+	# giving the heading, the action column, and the right-hand cards a dark
+	# bed to sit on.
 	var shade: TextureRect = TextureRect.new()
 	shade.name = "ReadingVignette"
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.z_index = -19
 	var gradient: Gradient = Gradient.new()
-	gradient.set_color(0, Color(0.02, 0.02, 0.04, 0.0))
-	gradient.set_color(1, Color(0.02, 0.02, 0.04, 0.00))
-	gradient.add_point(0.55, Color(0.02, 0.02, 0.04, 0.12))
-	gradient.add_point(0.80, Color(0.02, 0.02, 0.04, 0.46))
-	gradient.add_point(1.0, Color(0.02, 0.02, 0.04, 0.72))
+	gradient.set_color(0, Color(0.03, 0.03, 0.06, 0.05))
+	gradient.set_color(1, Color(0.03, 0.03, 0.06, 0.55))
+	gradient.add_point(0.45, Color(0.03, 0.03, 0.06, 0.18))
+	gradient.add_point(0.72, Color(0.03, 0.03, 0.06, 0.52))
+	gradient.add_point(0.90, Color(0.03, 0.03, 0.06, 0.70))
 	var texture: GradientTexture2D = GradientTexture2D.new()
 	texture.gradient = gradient
 	texture.width = 256
 	texture.height = 256
 	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.42)
-	texture.fill_to = Vector2(1.08, 1.02)
+	texture.fill_from = Vector2(0.5, 0.30)
+	texture.fill_to = Vector2(1.02, 1.12)
 	shade.texture = texture
 	add_child(shade)
+
+	# Even darkening behind the central column so the serif title stays legible
+	# over the brightest part of the castle.
+	var column_shade: TextureRect = TextureRect.new()
+	column_shade.name = "ColumnShade"
+	column_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column_shade.z_index = -18
+	var column_gradient: Gradient = Gradient.new()
+	column_gradient.set_color(0, Color(0.02, 0.02, 0.05, 0.0))
+	column_gradient.set_color(1, Color(0.02, 0.02, 0.05, 0.0))
+	column_gradient.add_point(0.30, Color(0.02, 0.02, 0.05, 0.0))
+	column_gradient.add_point(0.48, Color(0.02, 0.02, 0.05, 0.42))
+	column_gradient.add_point(0.65, Color(0.02, 0.02, 0.05, 0.46))
+	column_gradient.add_point(0.80, Color(0.02, 0.02, 0.05, 0.0))
+	var column_texture: GradientTexture2D = GradientTexture2D.new()
+	column_texture.gradient = column_gradient
+	column_texture.width = 256
+	column_texture.height = 8
+	column_texture.fill = GradientTexture2D.FILL_LINEAR
+	column_texture.fill_from = Vector2(0.0, 0.5)
+	column_texture.fill_to = Vector2(1.0, 0.5)
+	column_shade.texture = column_texture
+	add_child(column_shade)
 
 
 # --------------------------------------------------------------------------
@@ -314,9 +342,10 @@ func _create_header() -> void:
 	_title_label = _label("HIS HUNGRY MAJESTY", 40, TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	_title_label.name = "MenuTitle"
 	_title_label.add_theme_font_override("font", LORA_HEADING_FONT)
-	_title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
+	_title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
 	_title_label.add_theme_constant_override("shadow_offset_x", 0)
 	_title_label.add_theme_constant_override("shadow_offset_y", 3)
+	_title_label.add_theme_constant_override("shadow_outline_size", 6)
 	_set_rect(_title_label, Rect2(400, 302, 768, 50))
 	add_child(_title_label)
 
@@ -324,8 +353,9 @@ func _create_header() -> void:
 		"Feed the Heart  ·  hold the Wall  ·  reign again", 13, MUTED, HORIZONTAL_ALIGNMENT_CENTER
 	)
 	subtitle.name = "MenuSubtitle"
-	subtitle.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.75))
+	subtitle.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
 	subtitle.add_theme_constant_override("shadow_offset_y", 2)
+	subtitle.add_theme_constant_override("shadow_outline_size", 4)
 	_set_rect(subtitle, Rect2(400, 356, 768, 20))
 	add_child(subtitle)
 
@@ -424,7 +454,7 @@ func _create_right_cards() -> void:
 	var column: Panel = Panel.new()
 	column.name = "RightColumn"
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_stylebox_override("panel", _flat(Color(0.04, 0.04, 0.06, 0.55), Color(0, 0, 0, 0), 0, 8))
+	column.add_theme_stylebox_override("panel", _flat(Color(0.04, 0.04, 0.06, 0.82), Color(0, 0, 0, 0), 0, 8))
 	_set_rect(column, Rect2(1282, 336, 262, 464))
 	add_child(column)
 
@@ -539,24 +569,29 @@ func _build_slot_button(slot_id: String) -> Button:
 func _create_status_line() -> void:
 	_status_label = _label("", 11, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	_status_label.name = "MenuStatus"
-	_status_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
+	_status_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
 	_status_label.add_theme_constant_override("shadow_offset_y", 2)
+	_status_label.add_theme_constant_override("shadow_outline_size", 4)
 	_set_rect(_status_label, Rect2(360, 692, 760, 22))
 	add_child(_status_label)
 
 	var hint: Label = _label(
 		"Enter · continue     N · new game     L · load game     Esc · quit",
-		10, DIM, HORIZONTAL_ALIGNMENT_CENTER
+		10, Color("#d6cfd9"), HORIZONTAL_ALIGNMENT_CENTER
 	)
 	hint.name = "MenuKeyHints"
-	hint.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
+	hint.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.92))
+	hint.add_theme_constant_override("shadow_outline_size", 4)
 	_set_rect(hint, Rect2(360, 780, 760, 18))
 	add_child(hint)
 
 	var footer: Label = _label(
-		"HIS HUNGRY MAJESTY  ·  pre-production build", 9, Color("#5f5a66"), HORIZONTAL_ALIGNMENT_CENTER
+		"HIS HUNGRY MAJESTY  ·  pre-production build", 9, Color("#c9c2cf"), HORIZONTAL_ALIGNMENT_CENTER
 	)
 	footer.name = "MenuFooter"
+	footer.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
+	footer.add_theme_constant_override("shadow_offset_y", 1)
+	footer.add_theme_constant_override("shadow_outline_size", 4)
 	_set_rect(footer, Rect2(360, 842, 760, 16))
 	add_child(footer)
 
