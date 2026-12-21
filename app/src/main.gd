@@ -71,6 +71,8 @@ func _ready() -> void:
 	_wave_director = WAVE_DIRECTOR_SCRIPT.new() as Node2D
 	_wave_director.z_index = 9
 	_canvas.add_child(_wave_director)
+	# Player-built Watchtowers join the defense the moment they are placed.
+	_overworld.connect("defense_tower_placed", Callable(_wave_director, "add_defense_tower"))
 
 	_enemy_targeting = ENEMY_TARGETING_SCRIPT.new() as Node2D
 	_enemy_targeting.name = "ClickTargeting"

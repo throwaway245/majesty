@@ -49,6 +49,7 @@ Every cycle ends in **Moving Day**: the king renders his verdict — *"The morni
 - **Raiders read small** — tower-defense raiders use the outlined atlas sprite at 0.78 scale (bosses at 1.25) with health bars scaled to match, so the horde looks like a horde next to your towers.
 - **Click verbs** — click a raider to strike it, click a terrain resource on the eastern side of the valley to gather it straight into the stores. One "Click Power" upgrade strengthens both.
 - **Tile hover marker** — the tile under the cursor is bracketed by the four outlined corner arms of the 1-bit pack's reticle sprite (`colored-outlined-18.png`, cell col 25 / row 14, centre dot cropped out), drawn white and inset to sit right on the tile's corners; an illegal placement tints them red. `docs/tile-hover-marker.png`
+- **Fog of war** — only castle and castle-bridge tiles and buildings placed on the tower-defense side (left) or the right side clear fog, each in a small radius. Roads never clear fog — not the north–south trade route, the defense road or the east–west stub — and neither do forest, ridges, deposits, terrain resources or the western enemy gate: they stay shrouded until a building is placed nearby, so the kingdom lights new ground up by building on it.
 - **Hearts are sprites** — the castle's three hearts and the main-menu save card use the pack's outlined heart sprites (solid for a remaining heart, hollow for a spent one) instead of typographic ♥ glyphs.
 - **Heart shadows** — each heart casts a soft black drop shadow: an exact copy of the heart sprite nudged 7.5px down, drawn beneath its heart at 42% alpha and kept in sync when a heart is lost. `docs/raiders-and-heart-shadows.png`
 - **Pipe shadows & auto-connect** — every pipe segment casts the same black 42% drop shadow the hearts do (a second layer drawn 7.5px lower). Pipes plug themselves into any building they run beside and into the red intake at the castle bridge: the arm turns toward the target with no extra action, and the intake tile itself stays free of segments. `docs/pipe-shadows-autoconnect.png`
@@ -128,11 +129,12 @@ top-right of the HUD; saved resource stores, hearts and wave progress are restor
 # 1. Install Godot 4.8 (standard build — no .NET SDK needed)
 #    https://godotengine.org/download
 
-# 2. Clone and run
+# 2. Clone and run (the Godot project root is app/)
 git clone <repo-url>
-cd his-hungry-majesty
-godot --path .            # run the game
-godot --path . --check-only   # lint all scripts (CI)
+cd majesty
+app\run.bat               # Windows: imports assets, then runs the game
+./app/run.sh              # Linux/macOS: imports assets, then runs the game
+godot --headless --path app --check-only   # lint all scripts (CI)
 ```
 
 Tests (once set up):

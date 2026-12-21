@@ -23,3 +23,4 @@ printf '%s\n' '== Native headless tests =='
 "$GODOT_BIN" --headless --path . --script tests/test_progression_economy.gd
 "$GODOT_BIN" --headless --path . --script tests/test_click_gather.gd
 "$GODOT_BIN" --headless --path . --script tests/test_main_menu.gd
+"$GODOT_BIN" --headless --path . --script tests/test_fog_of_war.gd

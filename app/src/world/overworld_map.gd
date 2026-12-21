@@ -4,6 +4,9 @@ extends Node2D
 signal building_placed(building_name: String, cell: Vector2i)
 signal building_rejected(reason: String)
 signal pipe_placed(cell: Vector2i)
+## Emitted when the player places a Watchtower, with its world position, so
+## the wave director can start shooting from it.
+signal defense_tower_placed(world_position: Vector2)
 signal trade_wagon_home
 signal build_cursor_changed(
 	outline_rect: Rect2,
@@ -38,11 +41,15 @@ const PIPE_TILES_SOURCE_ID: int = 4
 const OUTLINED_ATLAS_PATH: String = (
 	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-outlined-18.png"
 )
+# Fog-of-war reveal sources are deliberately narrow. Only these tiles clear
+# fog (each in its own radius): castle tiles, castle-bridge deck tiles, and
+# buildings placed on the western tower-defense side or the eastern (right)
+# side of the map. Roads never reveal fog — not the north-south trade route,
+# not the defense road, not the east-west stub — and neither do scenery,
+# terrain resources or deposits: you light up new ground by building on it.
 const BUILDING_REVEAL_RADIUS: int = 5
 const CASTLE_REVEAL_RADIUS: int = 6
-const ROAD_REVEAL_RADIUS: int = 3
-const DEFENSE_TOWER_REVEAL_RADIUS: int = 9
-const RESOURCE_NODE_REVEAL_RADIUS: int = 7
+const BRIDGE_REVEAL_RADIUS: int = 3
 const FOG_COLOR: Color = Color("#080a0e")
 const COLORED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored.png"
 const PIPE_TILES_PATH: String = "res://assets/pipes/pipe_tiles.png"
@@ -101,6 +108,8 @@ const FOREST_TREE_TILES: Array[Vector2i] = [
 ]
 
 const TOWER_DEFENSE_BOUNDS: Rect2i = Rect2i(38, 36, 22, 24)
+# Suggested tower pads in the arena. They start EMPTY — no watchtowers are
+# pre-placed; the player buys and builds them (Watchtower tool, key 7).
 const TOWER_DEFENSE_SITES: Array[Vector2i] = [
 	Vector2i(41, 39),
 	Vector2i(56, 39),
@@ -172,6 +181,8 @@ var _hovered_preview_cell: Vector2i = Vector2i(-1, -1)
 var _has_hovered_cell: bool = false
 var _revealed_cells: Array[Vector2i] = []
 var _revealed_cell_lookup: Dictionary = {}
+## Cells of player-placed Watchtowers (the only defense towers that exist).
+var _defense_tower_cells: Array[Vector2i] = []
 var _pipe_cells: Dictionary = {}
 var _pipe_packets: Array[Dictionary] = []
 var _pipe_overlay: Node2D
@@ -271,6 +282,10 @@ func _adopt_deposit_sprite(resource_type: String, cell: Vector2i, sprite: Sprite
 	var node: Node2D = _register_resource_node(resource_type, cell, sprite)
 	sprite.get_parent().remove_child(sprite)
 	sprite.position = Vector2.ZERO
+	# The node carries z_index 7; the deposit sprite's own z_index 7 was meant
+	# for when it hung directly under the map. Keeping both would stack to 14
+	# and draw the deposit on top of the fog layer (z_index 8).
+	sprite.z_index = 0
 	node.add_child(sprite)
 	return node
 
@@ -310,7 +325,7 @@ func _place_node_over_scenery(
 	sprite.scale = Vector2(scale_factor, scale_factor)
 	var node: Node2D = _register_resource_node(resource_type, cell, sprite)
 	node.add_child(sprite)
-	_reveal_around(cell, 2)
+	# Terrain resources are scenery: they never clear fog on their own.
 	return node
 
 
@@ -631,6 +646,12 @@ func set_castle_hearts(hearts: int) -> void:
 			_castle_heart_shadows[heart_index].texture = texture
 
 
+## True when fog of war has been cleared from a cell (by the castle, a
+## castle bridge, or a placed building).
+func is_cell_revealed(cell: Vector2i) -> bool:
+	return _revealed_cell_lookup.has(cell)
+
+
 func get_map_size() -> Vector2:
 	return MAP_PIXEL_SIZE
 
@@ -649,9 +670,20 @@ func get_enemy_route() -> Array[Vector2]:
 	return route
 
 
+## Registers a player-placed Watchtower as a live defense tower and tells
+## the wave director where it stands. Only build-zone cells count, so castle
+## courtyard turrets and the distant gate watchtowers (scenery fixtures)
+## never become shooting towers.
+func register_defense_tower(cell: Vector2i) -> void:
+	if _defense_tower_cells.has(cell) or not _is_build_zone_cell(cell):
+		return
+	_defense_tower_cells.append(cell)
+	defense_tower_placed.emit(_ground_layer.map_to_local(cell))
+
+
 func get_defense_tower_positions() -> Array[Vector2]:
 	var positions: Array[Vector2] = []
-	for tower_cell: Vector2i in TOWER_DEFENSE_SITES:
+	for tower_cell: Vector2i in _defense_tower_cells:
 		positions.append(_ground_layer.map_to_local(tower_cell))
 	return positions
 
@@ -738,7 +770,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 		return
 
-	_place_building(cell, _selected_building_atlas_cell)
+	# Player buildings only ever land in a build zone (the tower-defense
+	# arena on the left or the eastern side), and placing one clears fog
+	# around it so the kingdom can expand building by building.
+	_place_building(cell, _selected_building_atlas_cell, BUILDING_REVEAL_RADIUS)
+	if _selected_building_name == "Watchtower":
+		register_defense_tower(cell)
 	building_placed.emit(_selected_building_name, cell)
 	_update_build_cursor()
 	get_viewport().set_input_as_handled()
@@ -746,6 +783,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _building_costs(building_name: String) -> Dictionary:
 	match building_name:
+		"Watchtower":
+			return {"wood": 100}
 		"Hut":
 			return {"wood": 15}
 		"Lumber Camp":
@@ -1162,11 +1201,15 @@ func _make_layer(layer_name: String, layer_z: int) -> TileMapLayer:
 	return layer
 
 
+## Places a building sprite. It clears fog only when the caller passes a
+## positive reveal radius — the default (0) keeps scenery-adjacent fixtures
+## such as the distant kingdom gates from lighting up the map.
 func _place_building(
-	cell: Vector2i, atlas_cell: Vector2i, reveal_radius: int = BUILDING_REVEAL_RADIUS
+	cell: Vector2i, atlas_cell: Vector2i, reveal_radius: int = 0
 ) -> void:
 	_building_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, atlas_cell)
-	_reveal_around(cell, reveal_radius)
+	if reveal_radius > 0:
+		_reveal_around(cell, reveal_radius)
 	# Any pipe already running beside this spot plugs into the new building.
 	_refresh_pipe_network()
 
@@ -1183,6 +1226,12 @@ func _reveal_around(center: Vector2i, radius: int) -> void:
 				continue
 			_revealed_cell_lookup[cell] = true
 			_revealed_cells.append(cell)
+			# Erase the fog tile straight away so buildings placed after
+			# startup visibly clear the fog, not just the build lookup.
+			# (During _ready the fog layer is still empty here; _apply_fog_of_war
+			# fills it afterwards and re-erases every revealed cell.)
+			if _fog_layer != null:
+				_fog_layer.erase_cell(cell)
 
 
 func _apply_fog_of_war() -> void:
@@ -1438,26 +1487,30 @@ func _draw_road_cells(road_cells: Array[Vector2i], road_cell_lookup: Dictionary)
 			elif connection_mask == DIR_EAST:
 				transform = ROTATE_270_CW
 		_path_layer.set_cell(road_cell, 1, road_tile, transform)
-		var on_western_troop_approach: bool = (
-			road_cell.y == CASTLE_CENTER.y
-			and road_cell.x <= TOWER_DEFENSE_BOUNDS.position.x + ROAD_REVEAL_RADIUS
-		)
-		if not on_western_troop_approach:
-			_reveal_around(road_cell, ROAD_REVEAL_RADIUS)
+		# Roads never clear fog — including the north-south trade route.
+		# Every road is drawn, but each stretch stays shrouded until a
+		# castle, bridge or building reveal reaches it.
 
 
 func _place_bridges() -> void:
-	# Bridge decks cover the north/south moat crossings.
+	# Bridge decks cover the north/south moat crossings. Every castle-bridge
+	# deck tile is a fog reveal source in its own right.
 	for cell_y: int in [43, 44, 45, 51, 52, 53]:
+		var north_south_deck: Vector2i = Vector2i(64, cell_y)
 		_bridge_layer.set_cell(
-			Vector2i(64, cell_y), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK, ROTATE_90_CW
+			north_south_deck, OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK, ROTATE_90_CW
 		)
+		_reveal_around(north_south_deck, BRIDGE_REVEAL_RADIUS)
 
 	# The horizontal castle exits bridge the west and east moat arms. Cells
 	# 63 and 65 sit inside the castle courtyard, so they stay bare road: no
 	# bridge deck belongs between the walls.
 	for cell_x: int in [59, 60, 61, 67, 68, 69]:
-		_bridge_layer.set_cell(Vector2i(cell_x, 48), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK)
+		var east_west_deck: Vector2i = Vector2i(cell_x, 48)
+		_bridge_layer.set_cell(
+			east_west_deck, OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK
+		)
+		_reveal_around(east_west_deck, BRIDGE_REVEAL_RADIUS)
 
 
 func _place_castle() -> void:
@@ -1480,8 +1533,8 @@ func _place_castle() -> void:
 	for court_cell: Vector2i in [
 		Vector2i(63, 47), Vector2i(65, 47), Vector2i(63, 49), Vector2i(65, 49)
 	]:
-		_place_building(court_cell, WATCHTOWER)
-	_place_building(Vector2i(65, 49), CASTLE_KEEP)
+		_place_building(court_cell, WATCHTOWER, CASTLE_REVEAL_RADIUS)
+	_place_building(Vector2i(65, 49), CASTLE_KEEP, CASTLE_REVEAL_RADIUS)
 
 	# Every cell in the castle footprint acts as a stronger discovery beacon.
 	for castle_y: int in range(46, 51):
@@ -1561,11 +1614,16 @@ func _place_pipe_intake() -> void:
 	pipe.scale = Vector2(1.15, 1.15)
 	pipe.z_index = 7
 	add_child(pipe)
-	_reveal_around(PIPE_INTAKE_CELL, 3)
+	# The intake sits on the eastern castle-bridge deck, so it reveals fog
+	# with the bridge tiles (the deck cell itself is covered in _place_bridges).
+	_reveal_around(PIPE_INTAKE_CELL, BRIDGE_REVEAL_RADIUS)
 
 
 func _place_distant_kingdom_gates() -> void:
-	# Paired watchtowers mark both long north/south routes without blocking the road.
+	# Paired watchtowers mark both long north/south routes without blocking
+	# the road. They are not player-placed buildings, so they pass no reveal
+	# radius — and the trade route beside them reveals nothing either, so
+	# the gates themselves sit in fog until something else lights them.
 	for tower_cell: Vector2i in [
 		Vector2i(62, 5), Vector2i(66, 5), Vector2i(62, 90), Vector2i(66, 90)
 	]:
@@ -1575,11 +1633,10 @@ func _place_distant_kingdom_gates() -> void:
 func _place_tower_defense_area() -> void:
 	_draw_platform_frame(TOWER_DEFENSE_BOUNDS, "both")
 
-	# Watchtowers cover the long switchbacks and guard the forest entry.
-	for tower_cell: Vector2i in TOWER_DEFENSE_SITES:
-		_place_building(tower_cell, WATCHTOWER, DEFENSE_TOWER_REVEAL_RADIUS)
-	var enemy_gate: Vector2i = Vector2i(TOWER_DEFENSE_BOUNDS.position.x - 3, CASTLE_CENTER.y)
-	_reveal_around(enemy_gate, 3)
+	# No watchtowers are pre-placed: the suggested pads (TOWER_DEFENSE_SITES)
+	# start empty and the player must buy and build towers themselves. Until
+	# then the arena is dark beyond the castle's fringe, the western enemy
+	# gate stays in fog, and raiders walk out of the dark.
 	_detail_layer.set_cell(Vector2i(40, 49), OUTLINED_SPRITE_SOURCE_ID, RED_PENNANT)
 
 
@@ -1602,8 +1659,8 @@ func _place_resource_valley() -> void:
 	]:
 		_wall_layer.set_cell(rock_cell, OUTLINED_SPRITE_SOURCE_ID, BOULDER_CLUSTER)
 
-	# Reveal the clearing without restoring the mine props, deposits, or supply clutter.
-	_reveal_around(Vector2i(RESOURCE_VALLEY_BOUNDS.position.x + 10, 48), 17)
+	# The valley stays under fog: no scenery, grove or deposit here reveals
+	# anything. The kingdom lights the valley up by placing buildings in it.
 	_place_valley_trees()
 
 
@@ -1668,7 +1725,7 @@ func _place_resource_mountains() -> void:
 				continue
 			var mountain_variant: int = int(placement_hash / 100) % MOUNTAIN_TILES.size()
 			_wall_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, MOUNTAIN_TILES[mountain_variant])
-			_reveal_around(cell, 1)
+			# Ridge rock is scenery only: it does not clear fog.
 
 
 func _place_resource_deposits() -> void:
@@ -1710,7 +1767,8 @@ func _add_resource_cluster(resource_label: String, centers: Array[Vector2i], atl
 			deposit.scale = Vector2(1.05, 1.05)
 			deposit.z_index = 7
 			add_child(deposit)
-			_reveal_around(cell, 2)
+			# Iron/gold outcrops do not clear fog either; they emerge from it
+			# when a nearby building is placed.
 			sprite_index += 1
 
 
@@ -1800,7 +1858,7 @@ func _place_tower_forest() -> void:
 				continue
 			var tree_variant: int = int(placement_hash / 100) % FOREST_TREE_TILES.size()
 			_flora_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, FOREST_TREE_TILES[tree_variant])
-			_reveal_around(cell, 0)
+			# Forest trees never punch individual holes in the fog.
 
 
 func _cell_hash(cell: Vector2i, salt: int) -> int:

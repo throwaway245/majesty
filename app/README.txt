@@ -9,8 +9,13 @@ the repository root. The launcher recognizes both godot.exe and the standard
 Godot_v4.8-stable_win64.exe name. Alternatively, set GODOT_BIN to the full
 executable path. For development on the current machine, it defaults to GPU
 index 1 (Intel Iris Xe); override with GODOT_GPU_INDEX on other hardware. This
-flag only affects the source launcher, not exported builds. First run imports
-assets, then starts the game.
+flag only affects the source launcher, not exported builds. The Windows and
+Linux/macOS launchers refresh the import cache incrementally before every
+launch, then start the game. If you launch the Godot binary directly
+(godot --path app), import first -- e.g. godot --headless --path app --editor
+--quit, once after cloning and again after any pull that adds or changes
+assets -- because the .godot/ import cache is git-ignored and running the
+game alone does not create it; without it, imported textures fail to load.
 
 Linux/macOS: from the repository root run ./app/run.sh.
 Project checks on Linux/macOS: bash app/check.sh. The checks use Godot's native

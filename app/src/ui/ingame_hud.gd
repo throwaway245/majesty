@@ -63,6 +63,7 @@ const HOTBAR: Array[Dictionary] = [
 	{"name": "Farm", "cost": "30 wood", "icon": 915, "tile": 1031, "key": "4"},
 	{"name": "Well", "cost": "20 stone", "icon": 690, "tile": 1033, "key": "5"},
 	{"name": "Pipe", "cost": "Connect segments", "icon": 659, "tile": 659, "key": "6"},
+	{"name": "Watchtower", "cost": "100 wood", "icon": 933, "tile": 933, "key": "7"},
 ]
 
 var _atlas: Texture2D
@@ -655,7 +656,7 @@ func _create_bottom_bar() -> void:
 		slot.add_theme_stylebox_override("normal", _flat(Color("#27242d"), Color("#51495b"), 1, 32))
 		slot.add_theme_stylebox_override("hover", _flat(Color("#393140"), GOLD, 2, 32))
 		slot.add_theme_stylebox_override("pressed", _flat(Color("#463846"), GOLD, 2, 32))
-		_set_rect(slot, Rect2(548 + i * 81, 757, 74, 74))
+		_set_rect(slot, Rect2(548 + i * 72, 757, 66, 74))
 		var icon: TextureRect = (
 			_pipe_icon(Vector2(27, 27))
 			if str(entry["name"]) == "Pipe"
@@ -1086,7 +1087,7 @@ func set_wave_status(status: String, button_text: String, can_start: bool) -> vo
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
-		if key_event.pressed and not key_event.echo and key_event.keycode >= KEY_1 and key_event.keycode <= KEY_6:
+		if key_event.pressed and not key_event.echo and key_event.keycode >= KEY_1 and key_event.keycode <= KEY_7:
 			var index: int = key_event.keycode - KEY_1
 			if index < HOTBAR.size():
 				var entry: Dictionary = HOTBAR[index]
