@@ -10,6 +10,10 @@ boot_splash/show_image=true
 boot_splash/use_filter=true
 boot_splash/minimum_display_time=500
 
+[autoload]
+
+Session="*res://src/core/session.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

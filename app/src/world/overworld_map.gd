@@ -12,6 +12,17 @@ signal build_cursor_changed(
 	atlas_tile_id: int,
 	has_preview: bool
 )
+## Emitted when a click gathers from a terrain resource node.
+signal resource_gathered(resource_type: String, amount: int, at: Vector2)
+## Emitted when the cursor hovers (or leaves) a clickable terrain resource.
+signal resource_hover_changed(
+	has_target: bool,
+	screen_center: Vector2,
+	screen_radius: float,
+	resource_type: String,
+	caption: String,
+	tint: Color
+)
 
 const TILE_SIZE: int = 16
 const MAP_COLUMNS: int = 128
@@ -23,6 +34,7 @@ const ATLAS_SEPARATION: int = 1
 const BORDERLESS_SPRITE_SOURCE_ID: int = 1
 const OUTLINED_SPRITE_SOURCE_ID: int = 2
 const FOG_SOURCE_ID: int = 3
+const PIPE_TILES_SOURCE_ID: int = 4
 const OUTLINED_ATLAS_PATH: String = (
 	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-outlined-18.png"
 )
@@ -33,12 +45,37 @@ const DEFENSE_TOWER_REVEAL_RADIUS: int = 9
 const RESOURCE_NODE_REVEAL_RADIUS: int = 7
 const FOG_COLOR: Color = Color("#080a0e")
 const COLORED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored.png"
+const PIPE_TILES_PATH: String = "res://assets/pipes/pipe_tiles.png"
+const PIPE_TILE_COUNT: int = 5
 const TRANSPARENT_ATLAS_PATH: String = (
 	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-transparent.png"
 )
 const TRADE_WAGON_TEXTURE_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const TRADE_HORSE_TILE_ID: int = 371
 const TRADE_CART_TILE_ID: int = 1039
+# Castle dressing: extra outlined sprites placed freely (not grid aligned)
+# around the keep and walls to make the castle read as a built-up stronghold.
+const CASTLE_DRESSING_Z: int = 6
+const CASTLE_DRESSING_TINT: Color = Color(1.0, 1.0, 1.0, 1.0)
+const CASTLE_ROOF_TILE_ID: int = 934
+const CASTLE_BANNER_TILE_ID: int = 409
+const CASTLE_PENNANT_TILE_ID: int = 458
+const CASTLE_BRAZIER_TILE_ID: int = 740
+const CASTLE_TORCH_TILE_ID: int = 739
+# Outlined heart sprites from the same 18px atlas: 529 is the full heart, 530
+# its hollow outline, and 531/532 are the half-filled variants (kept for later
+# partial-damage states).
+const HEART_FULL_TILE_ID: int = 529
+const HEART_EMPTY_TILE_ID: int = 530
+const HEART_SPRITE_SIZE: float = 18.0
+const HEART_SPRITE_SPACING: float = 23.0
+const HEART_SPRITE_OFFSET: Vector2 = Vector2(0.0, -62.0)
+const HEART_LOST_TINT: Color = Color(0.62, 0.56, 0.60, 0.9)
+# A black, semi-transparent copy of each heart is drawn just below it as a
+# cast shadow on the castle wall.
+const HEART_SHADOW_OFFSET: Vector2 = Vector2(0.0, 7.5)
+const HEART_SHADOW_COLOR: Color = Color(0.0, 0.0, 0.0, 0.42)
+const HEART_SHADOW_Z: int = 11
 
 const CASTLE_CENTER: Vector2i = Vector2i(64, 48)
 const ROAD_STRAIGHT: Vector2i = Vector2i(8, 0)  # Atlas #0008: outlined dirt track.
@@ -81,14 +118,29 @@ const GOLD_RESOURCE_CELLS: Array[Vector2i] = [
 	Vector2i(82, 41), Vector2i(83, 41), Vector2i(83, 52),
 	Vector2i(84, 52), Vector2i(73, 55), Vector2i(74, 55)
 ]
-const PIPE_BRIDGE_DOCKS: Array[Vector2i] = [
-	Vector2i(59, 48), Vector2i(60, 48), Vector2i(61, 48),
-	Vector2i(67, 48), Vector2i(68, 48), Vector2i(69, 48)
-]
+# The intake dock sits at the eastern (right-hand) end of the castle bridge,
+# marked by the red industrial pipe sprite; pipes must reach this tile.
+const PIPE_INTAKE_CELL: Vector2i = Vector2i(69, 48)
+const PIPE_INTAKE_ATLAS_ID: int = 596  # "Red industrial pipe" from the pack.
+const PIPE_BRIDGE_DOCKS: Array[Vector2i] = [PIPE_INTAKE_CELL]
 const PIPE_DIRECTIONS: Array[Vector2i] = [
 	Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
 ]
 const PIPE_OVERLAY_SCRIPT: GDScript = preload("res://src/game/pipe_overlay.gd")
+const RESOURCE_NODE_SCRIPT: GDScript = preload("res://src/game/resource_node.gd")
+# Clickable terrain resources sit on the eastern (industry) side of the level.
+const RESOURCE_NODE_TINTS: Dictionary = {
+	"wood": Color("#ffffff"),
+	"stone": Color("#d3dae0"),
+	"food": Color("#ffd98f"),
+	"iron": Color("#aeb9c2"),
+	"gold": Color("#ffe17a"),
+	"water": Color("#8fd6ef"),
+}
+const RESOURCE_NODE_FOREST_TILES: Array[int] = [0, 1, 2, 3, 4, 5]
+# Keep a clear rim around the valley mouth and the trade road so clicks near
+# the bridge always belong to the bridge.
+const RESOURCE_NODE_EXCLUSION_ROWS: int = 1
 
 const DIR_NORTH: int = 1
 const DIR_EAST: int = 2
@@ -125,9 +177,17 @@ var _pipe_packets: Array[Dictionary] = []
 var _pipe_overlay: Node2D
 var _last_pipe_drag_cell: Vector2i = Vector2i(-1, -1)
 var _resource_economy: Node
-var _castle_hearts_label: Label
+var _castle_hearts: Node2D
+var _castle_heart_sprites: Array[Sprite2D] = []
+var _castle_heart_shadows: Array[Sprite2D] = []
 var _trade_wagon: Node2D
 var _trade_wagon_tween: Tween
+var _click_command: RefCounted
+var _enemy_targeting: Node2D
+var _resource_nodes: Array[Node2D] = []
+var _resource_node_lookup: Dictionary = {}
+var _hovered_resource_node: Node2D
+var _resource_nodes_built: bool = false
 
 
 func _ready() -> void:
@@ -160,28 +220,337 @@ func _ready() -> void:
 	_pipe_overlay.z_index = 6
 	add_child(_pipe_overlay)
 	_pipe_overlay.call("configure", _ground_layer, _tile_set)
-	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	_refresh_pipe_network()
 	_create_castle_hearts_display()
 	_create_trade_wagon()
+	_place_resource_nodes()
 
 
 func configure_economy(economy: Node) -> void:
 	_resource_economy = economy
 
 
+func configure_click_command(click_command: RefCounted) -> void:
+	_click_command = click_command
+
+
+## Lets build placement yield to the click verbs when the cursor is over a
+## raider, so a click on an enemy always strikes instead of laying a building.
+func configure_enemy_targeting(targeting: Node2D) -> void:
+	_enemy_targeting = targeting
+
+
+func get_click_command() -> RefCounted:
+	return _click_command
+
+
+func get_resource_nodes() -> Array[Node2D]:
+	return _resource_nodes
+
+
+## Registers one clickable terrain resource. Each node is a plain Node2D with a
+## child sprite; its pick radius is measured from the node's center.
+func _register_resource_node(resource_type: String, cell: Vector2i, sprite: Sprite2D) -> Node2D:
+	var node: Node2D = RESOURCE_NODE_SCRIPT.new() as Node2D
+	var tint: Color = RESOURCE_NODE_TINTS.get(resource_type, Color.WHITE) as Color
+	node.name = "%sNode_%d_%d" % [resource_type.capitalize(), cell.x, cell.y]
+	node.set("resource_type", resource_type)
+	node.call("configure_node", resource_type, TILE_SIZE, tint)
+	node.position = _ground_layer.to_global(_ground_layer.map_to_local(cell))
+	node.z_index = 7
+	add_child(node)
+	node.call("register_visual", sprite)
+	_resource_node_lookup[cell] = node
+	_resource_nodes.append(node)
+	return node
+
+
+## Re-homes an existing deposit sprite onto a clickable node so the art on the
+## map and the clickable resource are the same object.
+func _adopt_deposit_sprite(resource_type: String, cell: Vector2i, sprite: Sprite2D) -> Node2D:
+	var node: Node2D = _register_resource_node(resource_type, cell, sprite)
+	sprite.get_parent().remove_child(sprite)
+	sprite.position = Vector2.ZERO
+	node.add_child(sprite)
+	return node
+
+
+func _place_resource_nodes() -> void:
+	if _resource_nodes_built:
+		return
+	_resource_nodes_built = true
+	_adopt_existing_deposits()
+	_place_valley_common_nodes()
+	_place_meadow_and_water_nodes()
+	_place_valley_reserve_nodes()
+
+
+## Iron and gold outcrops are already sprites on the map; make them clickable.
+func _adopt_existing_deposits() -> void:
+	for resource_type: String in ["iron", "gold"]:
+		var prefix: String = "%sDeposit_" % resource_type.capitalize()
+		for child: Node in get_children():
+			if not (child is Sprite2D) or not child.name.begins_with(prefix):
+				continue
+			var sprite: Sprite2D = child as Sprite2D
+			var cell: Vector2i = _ground_layer.local_to_map(_ground_layer.to_local(sprite.position))
+			_adopt_deposit_sprite(resource_type, cell, sprite)
+
+
+## Places a clickable node over existing map art (trees, boulders, water).
+func _place_node_over_scenery(
+	resource_type: String, cell: Vector2i, atlas_texture: AtlasTexture, scale_factor: float
+) -> Node2D:
+	if _resource_nodes_built and _resource_node_lookup.has(cell):
+		return _resource_node_lookup[cell] as Node2D
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.name = "%sScenery" % resource_type.capitalize()
+	sprite.texture = atlas_texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2(scale_factor, scale_factor)
+	var node: Node2D = _register_resource_node(resource_type, cell, sprite)
+	node.add_child(sprite)
+	_reveal_around(cell, 2)
+	return node
+
+
+func _place_valley_common_nodes() -> void:
+	# A handful of hand-placed anchors keep the important valleys clickable; the
+	# rest of the nodes are picked from the actual tree/rock/water art below.
+	_place_configured_tree_nodes()
+	_place_configured_rock_nodes()
+
+
+func _place_configured_tree_nodes() -> void:
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var placed: int = 0
+	for cell_y: int in range(RESOURCE_VALLEY_BOUNDS.position.y + 2, RESOURCE_VALLEY_BOUNDS.position.y + RESOURCE_VALLEY_BOUNDS.size.y - 2):
+		for cell_x: int in range(RESOURCE_VALLEY_BOUNDS.position.x + 2, RESOURCE_VALLEY_BOUNDS.position.x + RESOURCE_VALLEY_BOUNDS.size.x - 2):
+			if placed >= 8:
+				return
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if not _is_clickable_tree_cell(cell):
+				continue
+			var texture: AtlasTexture = _outlined_atlas_texture(atlas, _flora_layer.get_cell_atlas_coords(cell))
+			_place_node_over_scenery("wood", cell, texture, 1.0)
+			placed += 1
+
+
+func _place_configured_rock_nodes() -> void:
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var placed: int = 0
+	for cell_y: int in range(RESOURCE_VALLEY_BOUNDS.position.y + 1, RESOURCE_VALLEY_BOUNDS.position.y + RESOURCE_VALLEY_BOUNDS.size.y - 1):
+		for cell_x: int in range(RESOURCE_VALLEY_BOUNDS.position.x + 1, RESOURCE_VALLEY_BOUNDS.position.x + RESOURCE_VALLEY_BOUNDS.size.x - 1):
+			if placed >= 8:
+				return
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if not _is_clickable_rock_cell(cell):
+				continue
+			var texture: AtlasTexture = _outlined_atlas_texture(atlas, _wall_layer.get_cell_atlas_coords(cell))
+			_place_node_over_scenery("stone", cell, texture, 1.0)
+			placed += 1
+
+
+func _place_meadow_and_water_nodes() -> void:
+	# Food groves and water wells are denser near the terrace edge so the
+	# player always has a clickable node in view while building.
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var meadow_cells: Array[Vector2i] = _collect_meadow_tree_cells()
+	for meadow_index: int in range(mini(6, meadow_cells.size())):
+		var cell: Vector2i = meadow_cells[meadow_index]
+		var texture: AtlasTexture = _outlined_atlas_texture(atlas, _flora_layer.get_cell_atlas_coords(cell))
+		_place_node_over_scenery("food", cell, texture, 1.0)
+	var water_cells: Array[Vector2i] = _collect_water_cells()
+	for water_index: int in range(mini(4, water_cells.size())):
+		var cell: Vector2i = water_cells[water_index]
+		var texture: AtlasTexture = _outlined_atlas_texture(atlas, _water_layer.get_cell_atlas_coords(cell))
+		_place_node_over_scenery("water", cell, texture, 1.0)
+
+
+func _place_valley_reserve_nodes() -> void:
+	# Fallback anchors in case the valley is sparse: a few guaranteed nodes so
+	# the feature is always demonstrable on the test map.
+	if _resource_node_lookup.is_empty():
+		var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+		var fallback_cells: Array[Vector2i] = [
+			Vector2i(72, 44), Vector2i(79, 47), Vector2i(86, 51)
+		]
+		for cell: Vector2i in fallback_cells:
+			var texture: AtlasTexture = _outlined_atlas_texture(atlas, FOREST_TREE_TILES[0])
+			_place_node_over_scenery("wood", cell, texture, 1.0)
+
+
+func _is_clickable_tree_cell(cell: Vector2i) -> bool:
+	if _resource_node_lookup.has(cell) or _is_resource_deposit_cell(cell):
+		return false
+	if cell.y == CASTLE_CENTER.y and cell.x <= RESOURCE_VALLEY_BOUNDS.position.x + 6:
+		return false
+	if _flora_layer.get_cell_source_id(cell) != OUTLINED_SPRITE_SOURCE_ID:
+		return false
+	return FOREST_TREE_TILES.has(_flora_layer.get_cell_atlas_coords(cell))
+
+
+func _is_clickable_rock_cell(cell: Vector2i) -> bool:
+	if _resource_node_lookup.has(cell) or _is_resource_deposit_cell(cell):
+		return false
+	if cell.y == CASTLE_CENTER.y and cell.x <= RESOURCE_VALLEY_BOUNDS.position.x + 6:
+		return false
+	if _wall_layer.get_cell_source_id(cell) != OUTLINED_SPRITE_SOURCE_ID:
+		return false
+	var atlas_cell: Vector2i = _wall_layer.get_cell_atlas_coords(cell)
+	return MOUNTAIN_TILES.has(atlas_cell) or atlas_cell == BOULDER_CLUSTER
+
+
+func _collect_meadow_tree_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var valley_left: int = RESOURCE_VALLEY_BOUNDS.position.x
+	for cell_y: int in range(CASTLE_CENTER.y - 9, CASTLE_CENTER.y - 3):
+		for cell_x: int in range(valley_left - 1, valley_left + 6):
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if _resource_node_lookup.has(cell):
+				continue
+			if _flora_layer.get_cell_source_id(cell) != OUTLINED_SPRITE_SOURCE_ID:
+				continue
+			if not FOREST_TREE_TILES.has(_flora_layer.get_cell_atlas_coords(cell)):
+				continue
+			cells.append(cell)
+	return cells
+
+
+func _collect_water_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var valley_left: int = RESOURCE_VALLEY_BOUNDS.position.x
+	for cell_y: int in range(CASTLE_CENTER.y + 4, CASTLE_CENTER.y + 11):
+		for cell_x: int in range(valley_left - 1, valley_left + 8):
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if _resource_node_lookup.has(cell):
+				continue
+			if _water_layer.get_cell_source_id(cell) < 0:
+				continue
+			cells.append(cell)
+	return cells
+
+
+func _outlined_atlas_texture(atlas: Texture2D, atlas_cell: Vector2i) -> AtlasTexture:
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = atlas
+	texture.region = Rect2(float(atlas_cell.x * 18), float(atlas_cell.y * 18), 18.0, 18.0)
+	return texture
+
+
+func get_resource_node_at(world_position: Vector2) -> Node2D:
+	if _resource_nodes.is_empty():
+		return null
+	var best_node: Node2D = null
+	var best_ratio: float = INF
+	for node_variant: Variant in _resource_nodes:
+		var node: Node2D = node_variant as Node2D
+		if not is_instance_valid(node):
+			continue
+		if not bool(node.call("contains_point", world_position)):
+			continue
+		var radius: float = float(node.get("hit_radius"))
+		var ratio: float = node.global_position.distance_to(world_position) / maxf(1.0, radius)
+		if ratio < best_ratio:
+			best_ratio = ratio
+			best_node = node
+	return best_node
+
+
+## Applies a click on the terrain. Returns the amount gathered (0 if nothing).
+func gather_resource_at(world_position: Vector2) -> int:
+	var node: Node2D = get_resource_node_at(world_position)
+	if node == null:
+		return 0
+	var resource_type: String = str(node.get("resource_type"))
+	var yield_amount: int = 1
+	if _click_command != null:
+		yield_amount = int(_click_command.call("get_gather_yield", resource_type))
+	var gathered: int = int(node.call("harvest", yield_amount))
+	if gathered <= 0:
+		return 0
+	if _resource_economy != null:
+		_resource_economy.call("add_resource", resource_type, gathered)
+	resource_gathered.emit(resource_type, gathered, node.global_position)
+	return gathered
+
+
+## Keeps the resource hover reticle in sync with the cursor.
+func _update_resource_hover() -> void:
+	var target: Node2D = null
+	var viewport_position: Vector2 = get_viewport().get_mouse_position()
+	if Rect2(Vector2.ZERO, get_viewport_rect().size).has_point(viewport_position):
+		target = get_resource_node_at(get_global_mouse_position())
+	if target == _hovered_resource_node:
+		if target != null:
+			_reemit_resource_hover(target)
+		return
+	_hovered_resource_node = target
+	if target == null:
+		resource_hover_changed.emit(false, Vector2.ZERO, 0.0, "", "", Color.WHITE)
+		return
+	_reemit_resource_hover(target)
+
+
+func _reemit_resource_hover(node: Node2D) -> void:
+	var resource_type: String = str(node.get("resource_type"))
+	var radius_px: float = float(node.get("hit_radius"))
+	var camera_scale: float = _get_viewport_camera_scale()
+	var screen_center: Vector2 = get_viewport().get_canvas_transform() * node.global_position
+	var tint: Color = RESOURCE_NODE_TINTS.get(resource_type, Color.WHITE) as Color
+	var caption: String = str(node.call("describe_hover"))
+	resource_hover_changed.emit(
+		true, screen_center, radius_px * camera_scale, resource_type, caption, tint
+	)
+
+
+func _get_viewport_camera_scale() -> float:
+	var canvas_transform: Transform2D = get_viewport().get_canvas_transform()
+	return maxf(0.001, canvas_transform.get_scale().x)
+
+
+## The castle's three hearts are drawn as the pack's own outlined heart
+## sprites (full heart for a remaining heart, hollow outline for a spent one)
+## instead of a text label of heart glyphs.
 func _create_castle_hearts_display() -> void:
-	_castle_hearts_label = Label.new()
-	_castle_hearts_label.name = "CastleHearts"
-	_castle_hearts_label.text = "♥  ♥  ♥"
-	_castle_hearts_label.add_theme_font_size_override("font_size", 16)
-	_castle_hearts_label.add_theme_color_override("font_color", Color("#e46c72"))
-	_castle_hearts_label.add_theme_color_override("font_shadow_color", Color("#21151a"))
-	_castle_hearts_label.add_theme_constant_override("shadow_offset_x", 1)
-	_castle_hearts_label.add_theme_constant_override("shadow_offset_y", 2)
-	_castle_hearts_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_castle_hearts_label.position = _ground_layer.map_to_local(CASTLE_CENTER) + Vector2(-27, -43)
-	_castle_hearts_label.z_index = 12
-	add_child(_castle_hearts_label)
+	_castle_hearts = Node2D.new()
+	_castle_hearts.name = "CastleHearts"
+	_castle_hearts.position = _ground_layer.map_to_local(CASTLE_CENTER) + HEART_SPRITE_OFFSET
+	_castle_hearts.z_index = 12
+	add_child(_castle_hearts)
+	for heart_index: int in range(3):
+		# The shadow is created first so it draws underneath its heart.
+		var shadow: Sprite2D = Sprite2D.new()
+		shadow.name = "CastleHeartShadow%d" % heart_index
+		shadow.texture = _heart_atlas_texture(HEART_FULL_TILE_ID)
+		shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		shadow.position = Vector2(
+			(float(heart_index) - 1.0) * HEART_SPRITE_SPACING, 0.0
+		) + HEART_SHADOW_OFFSET
+		shadow.modulate = HEART_SHADOW_COLOR
+		shadow.z_index = HEART_SHADOW_Z - 12
+		_castle_hearts.add_child(shadow)
+		_castle_heart_shadows.append(shadow)
+		var heart: Sprite2D = Sprite2D.new()
+		heart.name = "CastleHeart%d" % heart_index
+		heart.texture = _heart_atlas_texture(HEART_FULL_TILE_ID)
+		heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		heart.position = Vector2(
+			(float(heart_index) - 1.0) * HEART_SPRITE_SPACING, 0.0
+		)
+		_castle_hearts.add_child(heart)
+		_castle_heart_sprites.append(heart)
+
+
+func _heart_atlas_texture(tile_id: int) -> AtlasTexture:
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var column: int = tile_id % ATLAS_COLUMNS
+	var row: int = int(tile_id / ATLAS_COLUMNS)
+	texture.region = Rect2(
+		float(column * 18), float(row * 18), HEART_SPRITE_SIZE, HEART_SPRITE_SIZE
+	)
+	return texture
 
 
 func _create_trade_wagon() -> void:
@@ -247,17 +616,19 @@ func _on_trade_wagon_returned() -> void:
 
 
 func set_castle_hearts(hearts: int) -> void:
-	if _castle_hearts_label == null:
+	if _castle_hearts == null:
 		return
-	var heart_text: String = ""
-	for heart_index: int in range(3):
-		heart_text += "♥" if heart_index < hearts else "♡"
-		if heart_index < 2:
-			heart_text += "  "
-	_castle_hearts_label.text = heart_text
-	_castle_hearts_label.add_theme_color_override(
-		"font_color", Color("#e46c72") if hearts > 0 else Color("#817a7d")
-	)
+	for heart_index: int in range(_castle_heart_sprites.size()):
+		var heart: Sprite2D = _castle_heart_sprites[heart_index]
+		var is_alive: bool = heart_index < hearts
+		var texture: AtlasTexture = _heart_atlas_texture(
+			HEART_FULL_TILE_ID if is_alive else HEART_EMPTY_TILE_ID
+		)
+		heart.texture = texture
+		heart.modulate = Color.WHITE if is_alive else HEART_LOST_TINT
+		# Keep the shadow the same shape as the heart that casts it.
+		if heart_index < _castle_heart_shadows.size():
+			_castle_heart_shadows[heart_index].texture = texture
 
 
 func get_map_size() -> Vector2:
@@ -308,6 +679,17 @@ func _get_defense_route_waypoints() -> Array[Vector2i]:
 
 func _process(_delta: float) -> void:
 	_update_build_cursor()
+	_update_resource_hover()
+
+
+## Build placement must yield when the click is meant for a click verb.
+func _is_click_verb_target() -> bool:
+	var world_position: Vector2 = get_global_mouse_position()
+	if get_resource_node_at(world_position) != null:
+		return true
+	if _enemy_targeting != null:
+		return not (_enemy_targeting.call("find_enemy_at", world_position) as Dictionary).is_empty()
+	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -326,6 +708,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if _selected_building_name.is_empty():
+		return
+	if event is InputEventMouseButton and _is_click_verb_target():
+		# A click on a raider or a terrain resource is a strike/gather click;
+		# the build tool stays armed but does not consume the click.
 		return
 	var cell: Vector2i = _get_mouse_map_cell()
 	if _selected_building_name == "Pipe":
@@ -355,6 +741,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	_place_building(cell, _selected_building_atlas_cell)
 	building_placed.emit(_selected_building_name, cell)
 	_update_build_cursor()
+	get_viewport().set_input_as_handled()
 
 
 func _building_costs(building_name: String) -> Dictionary:
@@ -390,17 +777,21 @@ func _place_pipe_drag_to(cell: Vector2i) -> void:
 
 
 func _place_pipe_at(cell: Vector2i, is_drag: bool = false) -> void:
-	if _pipe_cells.has(cell):
+	if _pipe_cells.has(cell) or _is_castle_bridge_dock(cell):
+		# Pipes never occupy the red intake tile; they plug into it from the
+		# neighbouring cell, so clicking it is a silent no-op rather than an error.
 		return
 	if not _is_valid_pipe_cell(cell):
 		if not is_drag:
 			building_rejected.emit("Cannot place a pipe here")
 		return
 	_pipe_cells[cell] = true
-	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	_refresh_pipe_network()
 	building_placed.emit("Pipe", cell)
 	pipe_placed.emit(cell)
 	_update_build_cursor()
+	if not is_drag:
+		get_viewport().set_input_as_handled()
 
 
 func set_selected_building(building_name: String, atlas_tile_id: int) -> void:
@@ -426,9 +817,20 @@ func _update_build_cursor() -> void:
 	if not _revealed_cell_lookup.has(cell):
 		_clear_build_cursor()
 		return
+	if _selected_building_name.is_empty() and _is_click_verb_target():
+		# The click reticle owns the cursor while it is over a raider or a
+		# terrain resource; the tile outline would only double-draw it.
+		_clear_build_cursor()
+		return
 
 	var is_pipe_selected: bool = _selected_building_name == "Pipe"
-	var is_valid: bool = _is_valid_pipe_cell(cell) if is_pipe_selected else _is_valid_build_cell(cell)
+	# The red intake tile is where pipes plug in, so it reads as a valid pipe
+	# target under the cursor even though no segment is ever laid on it.
+	var is_valid: bool = (
+		(_is_valid_pipe_cell(cell) or _is_castle_bridge_dock(cell))
+		if is_pipe_selected
+		else _is_valid_build_cell(cell)
+	)
 	var preview_cell: Vector2i = (
 		Vector2i(-1, -1)
 		if _selected_building_name.is_empty() or is_pipe_selected
@@ -447,13 +849,17 @@ func _update_build_cursor() -> void:
 	var cursor_screen_position: Vector2 = (
 		get_viewport().get_canvas_transform() * _ground_layer.to_global(cell_position)
 	)
+	# The camera zooms the map, so a 16px world tile covers `TILE_SIZE * scale`
+	# viewport pixels; the cursor rects must match that or they sit smaller
+	# than the tile they claim to mark.
+	var tile_span: float = float(TILE_SIZE) * _get_viewport_camera_scale()
 	var outline_rect: Rect2 = Rect2(
-		cursor_screen_position - Vector2(TILE_SIZE / 2, TILE_SIZE / 2),
-		Vector2(TILE_SIZE, TILE_SIZE)
+		cursor_screen_position - Vector2(tile_span, tile_span) * 0.5,
+		Vector2(tile_span, tile_span)
 	)
 	var preview_rect: Rect2 = Rect2(
-		cursor_screen_position - Vector2(TILE_SIZE / 2 + 1, TILE_SIZE / 2 + 1),
-		Vector2(TILE_SIZE + 2, TILE_SIZE + 2)
+		outline_rect.position - Vector2.ONE,
+		outline_rect.size + Vector2(2, 2)
 	)
 	var has_preview: bool = not _selected_building_name.is_empty() and not is_pipe_selected
 	var atlas_tile_id: int = (
@@ -502,7 +908,7 @@ func _is_valid_pipe_cell(cell: Vector2i) -> bool:
 		return false
 	if not _revealed_cell_lookup.has(cell) or _ground_layer.get_cell_source_id(cell) < 0:
 		return false
-	if _pipe_cells.has(cell) or _is_resource_deposit_cell(cell):
+	if _is_castle_bridge_dock(cell) or _pipe_cells.has(cell) or _is_resource_deposit_cell(cell):
 		return false
 	return (
 		_layer_cell_is_empty(_wall_layer, cell)
@@ -657,8 +1063,26 @@ func has_pipe_network_to_castle_bridge() -> bool:
 
 func set_pipe_packets(packets: Array[Dictionary]) -> void:
 	_pipe_packets = packets.duplicate()
-	if _pipe_overlay != null:
-		_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	_refresh_pipe_network()
+
+
+## Everything the resource pipe plugs into: the buildings on the map and the
+## red intake at the castle bridge. Pipes adjacent to any of these connect to
+## them automatically, with no extra clicking required.
+func get_pipe_port_cells() -> Dictionary:
+	var ports: Dictionary = {}
+	ports[PIPE_INTAKE_CELL] = true
+	if _building_layer != null:
+		for cell: Vector2i in _building_layer.get_used_cells():
+			ports[cell] = true
+	return ports
+
+
+func _refresh_pipe_network() -> void:
+	if _pipe_overlay == null:
+		return
+	_pipe_overlay.call("set_connection_ports", get_pipe_port_cells())
+	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
 
 
 func _layer_cell_is_empty(layer: TileMapLayer, cell: Vector2i) -> bool:
@@ -672,6 +1096,7 @@ func _build_tile_set() -> TileSet:
 	result.add_source(_build_atlas_source(TRANSPARENT_ATLAS_PATH), BORDERLESS_SPRITE_SOURCE_ID)
 	result.add_source(_build_outlined_atlas_source(), OUTLINED_SPRITE_SOURCE_ID)
 	result.add_source(_build_fog_atlas_source(), FOG_SOURCE_ID)
+	result.add_source(_build_pipe_tiles_atlas_source(), PIPE_TILES_SOURCE_ID)
 	return result
 
 
@@ -703,6 +1128,19 @@ func _build_outlined_atlas_source() -> TileSetAtlasSource:
 	return atlas
 
 
+func _build_pipe_tiles_atlas_source() -> TileSetAtlasSource:
+	# The pipe strip is our own 16x16 art (cap, straight, elbow, cross, tee),
+	# packed left to right in a single row.
+	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
+	atlas.texture = load(PIPE_TILES_PATH) as Texture2D
+	atlas.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
+	atlas.margins = Vector2i.ZERO
+	atlas.separation = Vector2i.ZERO
+	for tile_index: int in range(PIPE_TILE_COUNT):
+		atlas.create_tile(Vector2i(tile_index, 0))
+	return atlas
+
+
 func _build_fog_atlas_source() -> TileSetAtlasSource:
 	var fog_image: Image = Image.create(TILE_SIZE, TILE_SIZE, false, Image.FORMAT_RGBA8)
 	fog_image.fill(FOG_COLOR)
@@ -729,6 +1167,8 @@ func _place_building(
 ) -> void:
 	_building_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, atlas_cell)
 	_reveal_around(cell, reveal_radius)
+	# Any pipe already running beside this spot plugs into the new building.
+	_refresh_pipe_network()
 
 
 func _reveal_around(center: Vector2i, radius: int) -> void:
@@ -1013,8 +1453,10 @@ func _place_bridges() -> void:
 			Vector2i(64, cell_y), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK, ROTATE_90_CW
 		)
 
-	# The horizontal castle exits bridge the west and east moat arms.
-	for cell_x: int in [59, 60, 61, 63, 65, 67, 68, 69]:
+	# The horizontal castle exits bridge the west and east moat arms. Cells
+	# 63 and 65 sit inside the castle courtyard, so they stay bare road: no
+	# bridge deck belongs between the walls.
+	for cell_x: int in [59, 60, 61, 67, 68, 69]:
 		_bridge_layer.set_cell(Vector2i(cell_x, 48), OUTLINED_SPRITE_SOURCE_ID, BRIDGE_DECK)
 
 
@@ -1045,6 +1487,81 @@ func _place_castle() -> void:
 	for castle_y: int in range(46, 51):
 		for castle_x: int in range(62, 67):
 			_reveal_around(Vector2i(castle_x, castle_y), CASTLE_REVEAL_RADIUS)
+
+	_place_castle_dressing()
+	_place_pipe_intake()
+
+
+
+## Extra castle sprites, deliberately NOT grid aligned: each entry is an atlas
+## tile id plus a free offset (in world pixels) from the castle centre, a scale
+## and a z-order. The base 5x5 wall, keep and watchtowers stay tilemap cells;
+## this is the ornament layer that sits on the walls and courtyard.
+func _place_castle_dressing() -> void:
+	var origin: Vector2 = _ground_layer.map_to_local(CASTLE_CENTER)
+	var entries: Array[Dictionary] = [
+		# Two crenellated turrets crowning the northern wall corners.
+		{"id": CASTLE_ROOF_TILE_ID, "offset": Vector2(-30.0, -37.0), "scale": 1.1, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_ROOF_TILE_ID, "offset": Vector2(30.0, -37.0), "scale": 1.1, "z": CASTLE_DRESSING_Z},
+		# A banner flying above the northern gate.
+		{"id": CASTLE_BANNER_TILE_ID, "offset": Vector2(0.0, -40.0), "scale": 1.1, "z": CASTLE_DRESSING_Z},
+		# Pennants on the outer wall shoulders.
+		{"id": CASTLE_PENNANT_TILE_ID, "offset": Vector2(-38.0, -8.0), "scale": 1.0, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_PENNANT_TILE_ID, "offset": Vector2(38.0, -8.0), "scale": 1.0, "z": CASTLE_DRESSING_Z},
+		# Braziers flanking the southern gate.
+		{"id": CASTLE_BRAZIER_TILE_ID, "offset": Vector2(-15.0, 22.0), "scale": 0.85, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_BRAZIER_TILE_ID, "offset": Vector2(15.0, 22.0), "scale": 0.85, "z": CASTLE_DRESSING_Z},
+		# Torches on the courtyard wall inner corners.
+		{"id": CASTLE_TORCH_TILE_ID, "offset": Vector2(-31.0, 14.0), "scale": 0.8, "z": CASTLE_DRESSING_Z},
+		{"id": CASTLE_TORCH_TILE_ID, "offset": Vector2(31.0, 14.0), "scale": 0.8, "z": CASTLE_DRESSING_Z},
+	]
+	var dressing: Node2D = Node2D.new()
+	dressing.name = "CastleDressing"
+	dressing.position = origin
+	add_child(dressing)
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	for entry_index: int in range(entries.size()):
+		var entry: Dictionary = entries[entry_index]
+		var tile_id: int = int(entry["id"])
+		var column: int = tile_id % ATLAS_COLUMNS
+		var row: int = int(tile_id / ATLAS_COLUMNS)
+		var texture: AtlasTexture = AtlasTexture.new()
+		texture.atlas = atlas
+		texture.region = Rect2(float(column * 18), float(row * 18), 18.0, 18.0)
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.name = "CastleDressing_%02d" % entry_index
+		sprite.texture = texture
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.position = entry["offset"] as Vector2
+		var sprite_scale: float = float(entry["scale"])
+		sprite.scale = Vector2(sprite_scale, sprite_scale)
+		sprite.modulate = CASTLE_DRESSING_TINT
+		sprite.z_index = int(entry["z"])
+		dressing.add_child(sprite)
+
+
+## The resource pipe's intake: a red industrial pipe sprite set into the
+## ground at the eastern end of the castle bridge. Pipes must reach this tile;
+## it is the only dock the delivery gate accepts.
+func _place_pipe_intake() -> void:
+	var origin: Vector2 = _ground_layer.map_to_local(PIPE_INTAKE_CELL)
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var column: int = PIPE_INTAKE_ATLAS_ID % ATLAS_COLUMNS
+	var row: int = int(PIPE_INTAKE_ATLAS_ID / ATLAS_COLUMNS)
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = atlas
+	texture.region = Rect2(float(column * 18), float(row * 18), 18.0, 18.0)
+	var pipe: Sprite2D = Sprite2D.new()
+	pipe.name = "PipeIntake"
+	pipe.texture = texture
+	pipe.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Centred on the dock tile so the sprite itself marks the tile the pipe
+	# network must reach; the stub base sits on the deck's east end.
+	pipe.position = origin + Vector2(0.0, 1.0)
+	pipe.scale = Vector2(1.15, 1.15)
+	pipe.z_index = 7
+	add_child(pipe)
+	_reveal_around(PIPE_INTAKE_CELL, 3)
 
 
 func _place_distant_kingdom_gates() -> void:

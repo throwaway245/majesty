@@ -46,6 +46,15 @@ Every cycle ends in **Moving Day**: the king renders his verdict — *"The morni
 
 - **Two views, one world** — build in The Wilds, watch your wall fight in The Field; no downtime, no timers, no waiting.
 - **The Intake Rule** — one simple rule generates all the strategy: process *before* the pantry, or don't.
+- **Raiders read small** — tower-defense raiders use the outlined atlas sprite at 0.78 scale (bosses at 1.25) with health bars scaled to match, so the horde looks like a horde next to your towers.
+- **Click verbs** — click a raider to strike it, click a terrain resource on the eastern side of the valley to gather it straight into the stores. One "Click Power" upgrade strengthens both.
+- **Tile hover marker** — the tile under the cursor is bracketed by the four outlined corner arms of the 1-bit pack's reticle sprite (`colored-outlined-18.png`, cell col 25 / row 14, centre dot cropped out), drawn white and inset to sit right on the tile's corners; an illegal placement tints them red. `docs/tile-hover-marker.png`
+- **Hearts are sprites** — the castle's three hearts and the main-menu save card use the pack's outlined heart sprites (solid for a remaining heart, hollow for a spent one) instead of typographic ♥ glyphs.
+- **Heart shadows** — each heart casts a soft black drop shadow: an exact copy of the heart sprite nudged 7.5px down, drawn beneath its heart at 42% alpha and kept in sync when a heart is lost. `docs/raiders-and-heart-shadows.png`
+- **Pipe shadows & auto-connect** — every pipe segment casts the same black 42% drop shadow the hearts do (a second layer drawn 7.5px lower). Pipes plug themselves into any building they run beside and into the red intake at the castle bridge: the arm turns toward the target with no extra action, and the intake tile itself stays free of segments. `docs/pipe-shadows-autoconnect.png`
+- **Pipe tiles** — the resource-pipe overlay is drawn with the project's own 16x16 pipe sheet (`app/assets/pipes/pipe_tiles.png`): cap, straight, elbow, cross and tee, registered as a dedicated atlas source in the overworld tile set and used for both the map segments and the Pipe hotbar icon. `docs/pipe-tiles.png`
+- **Pipe intake** — the resource pipe's target is marked by the pack's red industrial pipe sprite (col 8 / row 12 of the outlined atlas), set into the ground at the eastern end of the castle bridge (cell 69,48). Every resource pipe must reach that tile to bank gathered resources. `docs/pipe-intake.png`
+- **Castle dressing** — the stronghold is more than its 5x5 wall: outlined turrets, a gate banner, corner pennants, courtyard braziers and wall torches are placed as free-positioned sprites (not grid cells) around the keep. No bridge-deck tiles sit inside the castle courtyard.
 - **Moving Day prestige** — lose everything, keep everything that matters: **Embers** (royal essence) pour into the **Ember Tree** (~28 nodes, 4 branches), and the next valley is visibly grander.
 - **Heart Levels 1→10** — the run-local core progression, from *Kindled Ember* to **The Perfect Palace**. Reach level 10 for the first time and the game ends the only way it can: the Final Feast, and the verdict *"…fine. This is home."*
 - **Relics** — 45 collectible artifacts, given randomly (*you know you get one, but not which one*) from ruin caches, boss kills, and the Royal Grocer. Permanent, codex-tracked, duplicate-proof.
@@ -81,8 +90,8 @@ his-hungry-majesty/
 ├── gameplay-mock.png       # gameplay mock (three-zone UI)
 ├── project.godot           # Godot 4.8 project (planned)
 ├── src/                    # all game code — code-only node construction
-│   ├── main.gd             # entrypoint: builds the whole game tree
-│   ├── core/               # game loop, save, events, config
+│   ├── main.gd             # gameplay scene: builds the whole game tree
+│   ├── core/               # save slots, session service, events, config
 │   ├── domain/             # economy, heart/intake, combat sim, relics
 │   ├── world/              # procedural valley generation, tiles, carts
 │   └── ui/                 # HUD, panels, the king's grumble-feed
@@ -90,6 +99,28 @@ his-hungry-majesty/
 ├── assets/                 # sprites, audio, fonts (planned)
 └── docs/                   # future: ADRs, balance sheets
 ```
+
+## 🖥 Main menu
+
+The boot logo hands off to the **main menu**: the promotional key art
+(`promotional_material/wallpaper.png`, copied to `app/assets/branding/main_menu_wallpaper.png`)
+as the one full-bleed background, with the promotional wordmark lockup
+(`promotional_material/logo.png`, copied to `app/assets/branding/main_menu_logo.png`) as the menu title.
+The rest of the UI is code-built in the same visual language as the in-game screens
+(dark panels, gold trim, red primaries, left icon rail, right-hand save cards).
+
+- **Continue game** — resumes the newest save on disk (auto save or manual slot); disabled with a hint until a kingdom exists.
+- **New game** — starts Kingdom 1 in the next free manual slot, after a confirmation when a save would be replaced.
+- **Load game** — lists every saved kingdom (auto save + slots 1–3) with kingdom, wave, hearts, play time and stamp; load or delete any of them.
+- **Quit game** — leaves the game.
+
+Saves are JSON documents under `user://saves/` (`autosave` + three rotating manual slots). The game
+autosaves at the end of every wave, on boss defeat, and whenever you press **⌂ (Main menu)** in the
+top-right of the HUD; saved resource stores, hearts and wave progress are restored on the way back in.
+
+![Main menu](docs/main-menu.png)
+
+*Empty profile (Continue/Load disabled) · a saved kingdom · the Load list · the New Game confirmation:* `docs/main-menu.png`, `docs/main-menu-save.png`, `docs/main-menu-load.png`, `docs/main-menu-confirm.png`
 
 ## 🚀 Getting started
 

@@ -4,10 +4,45 @@ signal building_selected(building_name: String, atlas_tile_id: int)
 signal start_wave_requested
 signal kingdom_transition_requested
 signal resource_spend_requested(costs: Dictionary)
+## Fired whenever the "Click Power" upgrade changes the Keeper's click damage.
+signal click_power_changed(level: int)
+## Asked for when the player wants to leave the kingdom for the main menu.
+signal menu_requested
 
 const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
+# Our own 16x16 pipe sheet (cap, straight, elbow, cross, tee) used for the
+# resource-pipe overlay on the map and for the Pipe tool button's icon.
+const PIPE_TILES_PATH: String = "res://assets/pipes/pipe_tiles.png"
+const PIPE_ICON_REGION: Rect2 = Rect2(32.0, 0.0, 16.0, 16.0)
 const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
+const CLICK_RETICLE_SCRIPT: GDScript = preload("res://src/ui/click_reticle.gd")
+# Tile-hover marker: the four corner brackets live in the outlined 1-bit atlas
+# (18px cells), cell col 25, row 14. The sprite also carries a centre dot which
+# the hover marker does not want, so only its four 6x6 corner brackets are cut
+# out; each one is drawn as its own TextureRect arm, pushed outward from the
+# tile edge so the corners frame the tile instead of hugging it.
+const HOVER_MARKER_ATLAS_PATH: String = (
+	"res://assets/kenney-1bit-pack/Tilesheet/colored-outlined-18.png"
+)
+const HOVER_MARKER_STEP: int = 18
+const HOVER_MARKER_COLUMN: int = 25
+const HOVER_MARKER_ROW: int = 14
+# Sub-rects of the 18x18 cell, cut tightly around each bracket arm: the centre
+# dot at (7..10, 7..10) and its outline fall outside every one of these.
+const HOVER_MARKER_CORNER_REGIONS: Array[Rect2] = [
+	Rect2(2, 2, 5, 5),    # top-left bracket
+	Rect2(11, 2, 5, 5),   # top-right bracket
+	Rect2(2, 11, 5, 5),   # bottom-left bracket
+	Rect2(11, 11, 5, 5),  # bottom-right bracket
+]
+# How far the bracket arms sit outside the tile edge, as a fraction of the
+# tile's side. Kept tiny so the brackets sit right on the tile's corners.
+const HOVER_MARKER_SPREAD: float = 0.10
+const COLOR_RETICLE_STRIKE: Color = Color("#e8726c")
+const COLOR_RETICLE_GATHER: Color = Color("#c2a66d")
+const FLOATING_TEXT_LIFETIME: float = 0.85
+const FLOATING_TEXT_RISE: float = 38.0
 const ATLAS_STEP: int = 17
 const CELL_SIZE: int = 16
 const ATLAS_COLUMNS: int = 49
@@ -49,11 +84,17 @@ var _upgrade_level_label: Label
 var _speed_button: Button
 var _speed_index: int = 1
 var _cursor_layer: Control
-var _cursor_edges: Array[ColorRect] = []
+var _cursor_markers: Array[TextureRect] = []
 var _cursor_preview: TextureRect
 var _upgrade_level: int = 0
 var _upgrade_cost: int = 50
 var _tutorial_collapsed: bool = false
+var _click_reticle: Control
+var _floating_layer: Control
+var _floating_labels: Array[Dictionary] = []
+var _last_gather_caption: String = ""
+var _resource_hover: Dictionary = {}
+var _enemy_hover: Dictionary = {}
 
 
 func _ready() -> void:
@@ -61,6 +102,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_create_cursor_overlay()
+	_create_click_reticle()
 	_create_top_hud()
 	_create_left_navigation()
 	_create_upgrade_panel()
@@ -123,14 +165,33 @@ func _create_cursor_overlay() -> void:
 	_cursor_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cursor_layer.z_index = 100
 	add_child(_cursor_layer)
-	for side: String in ["Top", "Bottom", "Left", "Right"]:
-		var edge: ColorRect = ColorRect.new()
-		edge.name = "Hover" + side
-		edge.color = GOLD
-		edge.visible = false
-		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_cursor_layer.add_child(edge)
-		_cursor_edges.append(edge)
+	# The hovered tile is bracketed with the pack's own outlined corner
+	# brackets: four separate arms cut out of one atlas cell, so the tile reads
+	# as framed by pixel art from the same sheet as the map beneath it.
+	var marker_atlas: Texture2D = load(HOVER_MARKER_ATLAS_PATH) as Texture2D
+	for corner_index: int in range(HOVER_MARKER_CORNER_REGIONS.size()):
+		var region: Rect2 = HOVER_MARKER_CORNER_REGIONS[corner_index]
+		var arm_texture: AtlasTexture = AtlasTexture.new()
+		arm_texture.atlas = marker_atlas
+		arm_texture.region = Rect2(
+			float(HOVER_MARKER_COLUMN * HOVER_MARKER_STEP) + region.position.x,
+			float(HOVER_MARKER_ROW * HOVER_MARKER_STEP) + region.position.y,
+			region.size.x,
+			region.size.y
+		)
+		var arm: TextureRect = TextureRect.new()
+		arm.name = "TileHoverCorner%d" % corner_index
+		arm.texture = arm_texture
+		arm.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		arm.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		arm.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		arm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		arm.visible = false
+		# The building ghost is added after the corners, so lift them above it;
+		# they are the tile marker and must stay readable through the ghost.
+		arm.z_index = 1
+		_cursor_layer.add_child(arm)
+		_cursor_markers.append(arm)
 	_cursor_preview = TextureRect.new()
 	_cursor_preview.name = "BuildingGhost"
 	_cursor_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -144,23 +205,13 @@ func _create_cursor_overlay() -> void:
 
 func set_map_build_cursor(outline_rect: Rect2, preview_rect: Rect2, is_valid: bool, atlas_tile_id: int, has_preview: bool) -> void:
 	if outline_rect.size == Vector2.ZERO:
-		for edge: ColorRect in _cursor_edges:
-			edge.visible = false
+		for arm: TextureRect in _cursor_markers:
+			arm.visible = false
 		_cursor_preview.visible = false
 		return
-	var thickness: float = 3.0
-	var color: Color = GOLD if is_valid else Color("#f07d78")
-	var rects: Array[Rect2] = [
-		Rect2(outline_rect.position, Vector2(outline_rect.size.x, thickness)),
-		Rect2(Vector2(outline_rect.position.x, outline_rect.end.y - thickness), Vector2(outline_rect.size.x, thickness)),
-		Rect2(outline_rect.position, Vector2(thickness, outline_rect.size.y)),
-		Rect2(Vector2(outline_rect.end.x - thickness, outline_rect.position.y), Vector2(thickness, outline_rect.size.y)),
-	]
-	for i: int in range(_cursor_edges.size()):
-		_cursor_edges[i].position = rects[i].position
-		_cursor_edges[i].size = rects[i].size
-		_cursor_edges[i].color = color
-		_cursor_edges[i].visible = true
+	# White brackets read as a neutral frame on every terrain; an illegal tile
+	# tints them red instead.
+	_place_hover_corners(outline_rect, Color(1.0, 1.0, 1.0, 1.0) if is_valid else Color("#ff8f88"))
 	if has_preview:
 		_cursor_preview.texture = _outlined_atlas_texture(atlas_tile_id)
 		_cursor_preview.position = preview_rect.position
@@ -169,6 +220,197 @@ func set_map_build_cursor(outline_rect: Rect2, preview_rect: Rect2, is_valid: bo
 		_cursor_preview.visible = true
 	else:
 		_cursor_preview.visible = false
+
+
+## Frames the hovered tile with its four outlined corner brackets, inset by
+## HOVER_MARKER_SPREAD so the arms sit right on the tile's corners.
+func _place_hover_corners(outline_rect: Rect2, color: Color) -> void:
+	var side: float = maxf(outline_rect.size.x, outline_rect.size.y)
+	# The bracket cell is 6 of the atlas cell's 18 pixels; draw each arm a
+	# little over a third of the tile so the outline stays crisp.
+	var arm_size: float = maxf(6.0, roundf(side * 0.36))
+	var spread: float = roundf(side * HOVER_MARKER_SPREAD)
+	var left: float = outline_rect.position.x - spread
+	var top: float = outline_rect.position.y - spread
+	var right: float = outline_rect.end.x + spread - arm_size
+	var bottom: float = outline_rect.end.y + spread - arm_size
+	var arm_positions: Array[Vector2] = [
+		Vector2(left, top),
+		Vector2(right, top),
+		Vector2(left, bottom),
+		Vector2(right, bottom),
+	]
+	for i: int in range(_cursor_markers.size()):
+		var arm: TextureRect = _cursor_markers[i]
+		arm.position = arm_positions[i]
+		arm.size = Vector2(arm_size, arm_size)
+		arm.modulate = color
+		arm.visible = true
+
+
+func _create_click_reticle() -> void:
+	_click_reticle = CLICK_RETICLE_SCRIPT.new() as Control
+	_click_reticle.name = "ClickReticleOverlay"
+	add_child(_click_reticle)
+	_floating_layer = Control.new()
+	_floating_layer.name = "FloatingGatherText"
+	_floating_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_floating_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_floating_layer.z_index = 121
+	add_child(_floating_layer)
+	set_process(true)
+
+
+## The overworld reports a terrain resource under the cursor (or clears it).
+func set_resource_hover(
+	has_target: bool,
+	screen_center: Vector2,
+	screen_radius: float,
+	resource_type: String,
+	caption: String,
+	tint: Color
+) -> void:
+	_resource_hover = {} if not has_target else {
+		"screen_center": screen_center,
+		"screen_radius": screen_radius,
+		"resource_type": resource_type,
+		"caption": caption,
+		"tint": tint,
+	}
+	_refresh_click_reticle()
+
+
+## Called every frame from main.gd with the enemy under the cursor (or {}).
+func set_enemy_hover(payload: Dictionary) -> void:
+	_enemy_hover = payload.duplicate()
+	_refresh_click_reticle()
+
+
+## Enemy strikes win the reticle when both are somehow under the cursor.
+func _refresh_click_reticle() -> void:
+	if _click_reticle == null:
+		return
+	if not _enemy_hover.is_empty():
+		_click_reticle.call(
+			"present",
+			_enemy_hover.get("screen_center", Vector2.ZERO) as Vector2,
+			maxf(10.0, float(_enemy_hover.get("screen_radius", 10.0)) + 4.0),
+			COLOR_RETICLE_STRIKE,
+			str(_enemy_hover.get("caption", ""))
+		)
+		return
+	if not _resource_hover.is_empty():
+		var tint: Color = _resource_hover.get("tint", COLOR_RETICLE_GATHER) as Color
+		_click_reticle.call(
+			"present",
+			_resource_hover.get("screen_center", Vector2.ZERO) as Vector2,
+			maxf(9.0, float(_resource_hover.get("screen_radius", 10.0)) + 3.0),
+			tint.lerp(COLOR_RETICLE_GATHER, 0.25),
+			str(_resource_hover.get("caption", ""))
+		)
+		return
+	_click_reticle.call("clear")
+
+
+func notify_enemy_struck(result: Dictionary) -> void:
+	_create_selected_status_if_needed()
+	var damage: int = int(result.get("damage", 0))
+	if bool(result.get("killed", false)):
+		var reward: int = int(result.get("reward", 25))
+		_selected_status.text = "Raider down!  -%d HP  ·  +%d gold" % [damage, reward]
+		_selected_status.add_theme_color_override("font_color", GREEN)
+	else:
+		_selected_status.text = str(
+			"Strike!  -%d HP  ·  enemy %d / %d" % [
+				damage, int(result.get("health", 0)), int(result.get("max_health", 1)),
+			]
+		)
+		_selected_status.add_theme_color_override("font_color", COLOR_RETICLE_STRIKE)
+	var at: Vector2 = result.get("position", Vector2.ZERO) as Vector2
+	_spawn_floating_text(
+		_get_viewport_point(at), "-%d" % damage, COLOR_RETICLE_STRIKE
+	)
+
+
+func notify_resource_gathered(resource_type: String, amount: int, at: Vector2) -> void:
+	_create_selected_status_if_needed()
+	_last_gather_caption = "+%d %s gathered  ·  Click Power %d" % [
+		amount, resource_type, _click_damage()
+	]
+	_selected_status.text = _last_gather_caption
+	_selected_status.add_theme_color_override("font_color", GOLD)
+	_spawn_floating_text(
+		_get_viewport_point(at), "+%d %s" % [amount, resource_type], COLOR_RETICLE_GATHER
+	)
+	_flash_store_chip(resource_type)
+
+
+func notify_wave_started_for_clicks() -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = "Enemies incoming · click a raider to strike it for %d damage" % _click_damage()
+	_selected_status.add_theme_color_override("font_color", COLOR_RETICLE_STRIKE)
+
+
+func _click_damage() -> int:
+	return clampi(1 + _upgrade_level, 1, 8)
+
+
+## Screen point for a world position, using the live camera transform.
+func _get_viewport_point(world_position: Vector2) -> Vector2:
+	var viewport: Viewport = get_viewport()
+	if viewport == null:
+		return world_position
+	return viewport.get_canvas_transform() * world_position
+
+
+func _spawn_floating_text(at: Vector2, caption: String, color: Color) -> void:
+	if _floating_layer == null:
+		return
+	var label: Label = Label.new()
+	label.text = caption
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", color.lightened(0.3))
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.z_index = 2
+	_floating_layer.add_child(label)
+	label.reset_size()
+	label.position = at - Vector2(label.size.x * 0.5, 8.0)
+	_floating_labels.append({
+		"label": label,
+		"elapsed": 0.0,
+		"origin": label.position,
+	})
+
+
+func _process(delta: float) -> void:
+	if _floating_labels.is_empty():
+		return
+	for index: int in range(_floating_labels.size() - 1, -1, -1):
+		var entry: Dictionary = _floating_labels[index]
+		var label: Label = entry["label"] as Label
+		if not is_instance_valid(label):
+			_floating_labels.remove_at(index)
+			continue
+		var elapsed: float = float(entry["elapsed"]) + delta
+		entry["elapsed"] = elapsed
+		var ratio: float = clampf(elapsed / FLOATING_TEXT_LIFETIME, 0.0, 1.0)
+		var origin: Vector2 = entry["origin"] as Vector2
+		label.position = origin - Vector2(0.0, FLOATING_TEXT_RISE * ratio)
+		label.modulate = Color(1, 1, 1, 1.0 - ratio * ratio)
+		_floating_labels[index] = entry
+		if ratio >= 1.0:
+			label.queue_free()
+			_floating_labels.remove_at(index)
+
+
+func _flash_store_chip(resource_type: String) -> void:
+	var label: Label = _resource_labels.get(resource_type) as Label
+	if label == null:
+		return
+	label.add_theme_color_override("font_color", GOLD.lightened(0.45))
 
 
 func _create_top_hud() -> void:
@@ -224,6 +466,11 @@ func _create_top_hud() -> void:
 	settings.pressed.connect(_show_notice.bind("Settings", "Open the game options here."))
 	var kingdom: Button = _round_button("♛", Rect2(1502, 68, 39, 39))
 	kingdom.pressed.connect(func() -> void: kingdom_transition_requested.emit())
+
+	var main_menu: Button = _round_button("⌂", Rect2(1502, 116, 39, 39))
+	main_menu.name = "ReturnToMainMenu"
+	main_menu.tooltip_text = "Save this kingdom and return to the main menu"
+	main_menu.pressed.connect(func() -> void: menu_requested.emit())
 
 	var emblem: Button = Button.new()
 	emblem.text = "⚓"
@@ -330,7 +577,7 @@ func _create_tutorial_panel() -> void:
 	mission.custom_minimum_size.x = 170.0
 	mission.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(mission)
-	var controls: Label = _label("Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to connect them to a castle bridge. Gather during waves; bank only when connected.", 11, TEXT)
+	var controls: Label = _label("Click a raider to strike it for damage. Click trees, boulders, ore or water on the right-hand side to gather them into your stores. Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to join them to the red pipe intake at the castle bridge — pipes connect to buildings and the intake on their own.", 11, TEXT)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.custom_minimum_size.x = 170.0
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -409,7 +656,11 @@ func _create_bottom_bar() -> void:
 		slot.add_theme_stylebox_override("hover", _flat(Color("#393140"), GOLD, 2, 32))
 		slot.add_theme_stylebox_override("pressed", _flat(Color("#463846"), GOLD, 2, 32))
 		_set_rect(slot, Rect2(548 + i * 81, 757, 74, 74))
-		var icon: TextureRect = _icon(int(entry["icon"]), Vector2(27, 27))
+		var icon: TextureRect = (
+			_pipe_icon(Vector2(27, 27))
+			if str(entry["name"]) == "Pipe"
+			else _icon(int(entry["icon"]), Vector2(27, 27))
+		)
 		slot.add_child(icon)
 		var key: Label = _label(str(entry["key"]), 10, TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
 		key.anchor_left = 0.0
@@ -456,6 +707,7 @@ func _create_bottom_bar() -> void:
 	end_kingdom.pressed.connect(func() -> void: kingdom_transition_requested.emit())
 	_set_rect(end_kingdom, Rect2(1292, 842, 248, 34))
 	add_child(end_kingdom)
+
 	_create_status_label()
 
 
@@ -591,6 +843,25 @@ func _icon(tile_id: int, icon_size: Vector2) -> TextureRect:
 	return icon
 
 
+## The Pipe tool button shows the elbow from our own pipe sheet instead of a
+## Kenney tile, so the button matches the pipe segments it lays down.
+func _pipe_icon(icon_size: Vector2) -> TextureRect:
+	var icon: TextureRect = TextureRect.new()
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = load(PIPE_TILES_PATH) as Texture2D
+	texture.region = PIPE_ICON_REGION
+	icon.texture = texture
+	icon.custom_minimum_size = icon_size
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	icon.position = -icon_size * 0.5
+	icon.size = icon_size
+	return icon
+
+
 func _atlas_texture(tile_id: int) -> AtlasTexture:
 	var texture: AtlasTexture = AtlasTexture.new()
 	texture.atlas = _atlas
@@ -638,7 +909,12 @@ func _format_gold() -> String:
 func _refresh_upgrade_button() -> void:
 	if _upgrade_button == null:
 		return
-	_upgrade_button.text = "✦  Click Power %s\n+1 attack damage                %d" % [_roman(_upgrade_level + 1), _upgrade_cost]
+	_upgrade_button.text = "✦  Click Power %s\n+1 strike & gather              %d" % [
+		_roman(_upgrade_level + 1), _upgrade_cost,
+	]
+	_upgrade_button.tooltip_text = (
+		"Each level adds +1 to every click: more damage per strike, more units per gather."
+	)
 
 
 func _buy_click_upgrade() -> void:
@@ -651,7 +927,11 @@ func _buy_click_upgrade() -> void:
 	_upgrade_cost += 25
 	_refresh_resource_labels()
 	_refresh_upgrade_button()
-	_show_notice("Upgrade purchased", "Click Power increased · Attack +1")
+	click_power_changed.emit(_upgrade_level)
+	_show_notice(
+		"Upgrade purchased",
+		"Click Power increased · strike and gather now %d per click" % _click_damage()
+	)
 
 
 func _roman(value: int) -> String:
@@ -661,7 +941,7 @@ func _roman(value: int) -> String:
 func _select_building(building_name: String, atlas_id: int) -> void:
 	_create_selected_status_if_needed()
 	if building_name == "Pipe":
-		_selected_status.text = "Pipe selected · join segments to a castle bridge"
+		_selected_status.text = "Pipe selected · segments join buildings and the red intake automatically"
 	else:
 		_selected_status.text = "Selected: " + building_name
 	_selected_status.add_theme_color_override("font_color", GOLD)
@@ -707,6 +987,14 @@ func set_progression_unlocked(unlocked: bool) -> void:
 		_create_selected_status_if_needed()
 		_selected_status.text = "Final boss defeated · prestige and next kingdom unlocked"
 		_selected_status.add_theme_color_override("font_color", GOLD)
+
+
+func notify_kingdom_restored(kingdom_number: int, wave_number: int) -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = "Kingdom %d restored · wave %d / 15 · click a raider to strike" % [
+		kingdom_number, wave_number,
+	]
+	_selected_status.add_theme_color_override("font_color", GOLD)
 
 
 func notify_kingdom_started(kingdom_number: int) -> void:

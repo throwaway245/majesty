@@ -2,7 +2,7 @@ extends Control
 
 const STUDIO_LOGO: Texture2D = preload("res://assets/branding/studio-logo.png")
 const GODOT_LOGO: Texture2D = preload("res://assets/branding/godot-engine-logo.png")
-const MAIN_SCENE_PATH: String = "res://main.tscn"
+const MAIN_SCENE_PATH: String = "res://src/ui/main_menu.tscn"
 const STUDIO_HOLD_SECONDS: float = 0.65
 const GODOT_HOLD_SECONDS: float = 0.75
 const FADE_SECONDS: float = 0.5

@@ -7,6 +7,8 @@ const KINGDOM_TRANSITION_SCRIPT: GDScript = preload("res://src/ui/kingdom_transi
 const TRADE_PANEL_SCRIPT: GDScript = preload("res://src/ui/trade_panel.gd")
 const RESOURCE_LOGISTICS_SCRIPT: GDScript = preload("res://src/game/resource_logistics.gd")
 const RESOURCE_ECONOMY_SCRIPT: GDScript = preload("res://src/game/resource_economy.gd")
+const CLICK_COMMAND_SCRIPT: GDScript = preload("res://src/game/click_command.gd")
+const ENEMY_TARGETING_SCRIPT: GDScript = preload("res://src/game/enemy_targeting.gd")
 const EDGE_AA_SHADER: Shader = preload("res://src/render/edge_aa_2d.gdshader")
 const GAME_UI_THEME: Theme = preload("res://assets/fonts/ui_theme.tres")
 const MAP_PIXEL_SIZE: Vector2 = Vector2(2048.0, 1536.0)
@@ -30,6 +32,9 @@ var _caravan_in_transit: bool = false
 var _kingdom_number: int = 1
 var _prestige_unlocked: bool = false
 var _hearts_lost: int = 0
+var _click_command: RefCounted
+var _enemy_targeting: Node2D
+var _canvas: Node2D
 
 
 func _ready() -> void:
@@ -42,10 +47,19 @@ func _ready() -> void:
 	_resource_economy.name = "ResourceEconomy"
 	add_child(_resource_economy)
 
+	# Workspace for world content so the camera transform affects children.
+	_canvas = Node2D.new()
+	_canvas.name = "WorldCanvas"
+	add_child(_canvas)
+
+	_click_command = CLICK_COMMAND_SCRIPT.new()
+	_click_command.call("set_power", 0)
+
 	_overworld = OVERWORLD_MAP_SCRIPT.new() as Node2D
 	_overworld.name = "OverworldMap"
-	add_child(_overworld)
+	_canvas.add_child(_overworld)
 	_overworld.call("configure_economy", _resource_economy)
+	_overworld.call("configure_click_command", _click_command)
 
 	var resource_logistics: Node2D = RESOURCE_LOGISTICS_SCRIPT.new() as Node2D
 	resource_logistics.name = "ResourceLogistics"
@@ -56,7 +70,15 @@ func _ready() -> void:
 	_overworld.connect("trade_wagon_home", Callable(self, "_on_trade_wagon_home"))
 	_wave_director = WAVE_DIRECTOR_SCRIPT.new() as Node2D
 	_wave_director.z_index = 9
-	add_child(_wave_director)
+	_canvas.add_child(_wave_director)
+
+	_enemy_targeting = ENEMY_TARGETING_SCRIPT.new() as Node2D
+	_enemy_targeting.name = "ClickTargeting"
+	_enemy_targeting.z_index = 10
+	_canvas.add_child(_enemy_targeting)
+	_enemy_targeting.call("configure", _wave_director, _click_command)
+	_overworld.call("configure_enemy_targeting", _enemy_targeting)
+	_wave_director.connect("wave_started", Callable(self, "_on_wave_started_for_targeting"))
 
 	var interface_layer: CanvasLayer = CanvasLayer.new()
 	interface_layer.name = "InterfaceLayer"
@@ -69,6 +91,8 @@ func _ready() -> void:
 	_overworld.connect("build_cursor_changed", Callable(_hud, "set_map_build_cursor"))
 	_overworld.connect("building_placed", Callable(_hud, "notify_building_placed"))
 	_overworld.connect("building_rejected", Callable(_hud, "notify_placement_rejected"))
+	_overworld.connect("resource_gathered", Callable(self, "_on_resource_gathered"))
+	_overworld.connect("resource_hover_changed", Callable(_hud, "set_resource_hover"))
 	resource_logistics.connect("resource_delivered", Callable(_resource_economy, "add_resource"))
 	resource_logistics.connect("logistics_status_changed", Callable(_hud, "notify_logistics_status"))
 	_resource_economy.connect("resources_changed", Callable(_hud, "set_resource_snapshot"))
@@ -76,6 +100,8 @@ func _ready() -> void:
 	_hud.connect("start_wave_requested", Callable(self, "_on_start_wave_requested"))
 	_hud.connect("kingdom_transition_requested", Callable(self, "_open_kingdom_transition"))
 	_hud.connect("resource_spend_requested", Callable(_resource_economy, "spend"))
+	_hud.connect("click_power_changed", Callable(self, "_on_click_power_changed"))
+	_hud.connect("menu_requested", Callable(self, "_on_menu_requested"))
 	_wave_director.connect("gold_earned", Callable(self, "_on_gold_earned"))
 	_wave_director.connect("wave_status_changed", Callable(_hud, "set_wave_status"))
 	_wave_director.connect("wave_activity_changed", Callable(resource_logistics, "set_wave_active"))
@@ -84,6 +110,7 @@ func _ready() -> void:
 	_wave_director.connect("wave_started", Callable(self, "_on_wave_started"))
 	_wave_director.connect("wave_ended", Callable(self, "_on_wave_ended"))
 	_wave_director.call("configure", _overworld)
+	_restore_pending_save()
 	_add_2d_edge_aa_layer()
 
 	var transition_layer: CanvasLayer = CanvasLayer.new()
@@ -153,6 +180,90 @@ func _on_boss_defeated(hearts_lost: int) -> void:
 	_prestige_unlocked = true
 	_hearts_lost = hearts_lost
 	_hud.call("set_progression_unlocked", true)
+	_persist_run()
+
+
+func build_save_snapshot() -> Dictionary:
+	var wave_number: int = int(_wave_director.call("get_next_wave_number"))
+	return {
+		"kingdom": _kingdom_number,
+		"wave": wave_number,
+		"wave_total": int(_wave_director.call("get_total_waves")),
+		"hearts": _wave_director.call("get_hearts"),
+		"resources": _resource_economy.call("get_snapshot"),
+		"state": "in_progress",
+	}
+
+
+func _persist_run() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var snapshot: Dictionary = build_save_snapshot()
+	session.call("record_run", snapshot)
+	session.call("autosave", snapshot)
+	if _kingdom_number <= 1 and int(snapshot.get("wave", 0)) <= 1:
+		return
+	session.call("save_to_slot", snapshot)
+
+
+func _autosave() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var snapshot: Dictionary = build_save_snapshot()
+	session.call("record_run", snapshot)
+	session.call("autosave", snapshot)
+
+
+func _get_session() -> Node:
+	var tree: SceneTree = get_tree()
+	if tree == null or tree.root == null:
+		return null
+	return tree.root.get_node_or_null("Session")
+
+
+## Restores the kingdom handed over by the main menu, if any.
+func _restore_pending_save() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var document: Dictionary = session.call("take_pending_document") as Dictionary
+	if document.is_empty():
+		return
+	_kingdom_number = maxi(1, int(document.get("kingdom", 1)))
+	var saved_wave: int = maxi(0, int(document.get("wave", 0)))
+	if _kingdom_number > 1:
+		_wave_director.call("begin_next_kingdom", _kingdom_number)
+	elif saved_wave > 1:
+		# Resume mid-kingdom: the director keeps counting from the saved wave.
+		_wave_director.call("restore_progress", _kingdom_number, saved_wave, int(document.get("hearts", 3)))
+	var resources: Dictionary = document.get("resources", {}) as Dictionary
+	for resource_variant: Variant in resources.keys():
+		var resource_type: String = str(resource_variant)
+		var saved_amount: int = maxi(0, int(resources[resource_variant]))
+		var current_amount: int = int(_resource_economy.call("get_balance", resource_type))
+		var delta: int = saved_amount - current_amount
+		if delta > 0:
+			_resource_economy.call("add_resource", resource_type, delta)
+		elif delta < 0:
+			_resource_economy.call("spend", {resource_type: -delta})
+	var session_ref: Node = session
+	session_ref.set("active_slot_id", str(document.get("slot", session_ref.get("active_slot_id"))))
+	if _hud != null:
+		_hud.call("notify_kingdom_restored", _kingdom_number, saved_wave)
+
+
+func _on_menu_requested() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var snapshot: Dictionary = build_save_snapshot()
+	session.call("record_run", snapshot)
+	session.call("autosave", snapshot)
+	if _kingdom_number > 1 or int(snapshot.get("wave", 0)) > 1:
+		session.call("save_to_slot", snapshot)
+	session.call("open_main_menu")
 
 
 func _on_gold_earned(amount: int) -> void:
@@ -189,7 +300,59 @@ func _on_wave_started(wave_number: int) -> void:
 		_hud.call("notify_trade_departed", wave_number, _pending_trade_terms)
 
 
+func _on_wave_started_for_targeting(_wave_number: int) -> void:
+	_hud.call("notify_wave_started_for_clicks")
+
+
+func _on_click_power_changed(level: int) -> void:
+	if _click_command == null:
+		return
+	_click_command.call("set_power", level)
+
+
+func _on_resource_gathered(resource_type: String, amount: int, at: Vector2) -> void:
+	_hud.call("notify_resource_gathered", resource_type, amount, at)
+
+
+## A left click in the world is either a strike (on an enemy) or a gather (on a
+## terrain resource). Build placement is handled by the overworld itself and
+## runs on its own `_unhandled_input`, so this only ever sees "free" clicks.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
+			if _handle_world_click(get_global_mouse_position()):
+				get_viewport().set_input_as_handled()
+				return
+		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_set_zoom(_user_zoom * 1.15)
+		elif mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_set_zoom(_user_zoom / 1.15)
+	elif event is InputEventKey:
+		var key_event: InputEventKey = event as InputEventKey
+		if key_event.pressed and not key_event.echo:
+			if key_event.keycode == KEY_EQUAL or key_event.keycode == KEY_KP_ADD:
+				_set_zoom(_user_zoom * 1.15)
+			elif key_event.keycode == KEY_MINUS or key_event.keycode == KEY_KP_SUBTRACT:
+				_set_zoom(_user_zoom / 1.15)
+
+
+## Returns true when the click was consumed by a strike or a gather.
+func _handle_world_click(world_position: Vector2) -> bool:
+	if _enemy_targeting != null:
+		var strike: Dictionary = _enemy_targeting.call("try_strike", world_position) as Dictionary
+		if not strike.is_empty():
+			_hud.call("notify_enemy_struck", strike)
+			return true
+	if _overworld != null:
+		var gathered: int = int(_overworld.call("gather_resource_at", world_position))
+		if gathered > 0:
+			return true
+	return false
+
+
 func _on_wave_ended(_wave_number: int, _cleared: bool) -> void:
+	_autosave()
 	if _caravan_in_transit:
 		_overworld.call("return_trade_wagon")
 
@@ -212,6 +375,7 @@ func _on_voyage_requested() -> void:
 		_hud.call("notify_caravan_busy")
 		return
 	_kingdom_number += 1
+	_autosave()
 	_prestige_unlocked = false
 	_hearts_lost = 0
 	_wave_director.call("begin_next_kingdom", _kingdom_number)
@@ -220,6 +384,7 @@ func _on_voyage_requested() -> void:
 
 
 func _process(delta: float) -> void:
+	_refresh_enemy_hover()
 	var movement: Vector2 = Vector2.ZERO
 	if Input.is_key_pressed(KEY_A):
 		movement.x -= 1.0
@@ -243,22 +408,6 @@ func _process(delta: float) -> void:
 		var world_speed: float = PAN_SPEED / _user_zoom
 		_camera.position += movement * world_speed * delta
 		_clamp_camera_to_map()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_set_zoom(_user_zoom * 1.15)
-		elif mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_set_zoom(_user_zoom / 1.15)
-	elif event is InputEventKey:
-		var key_event: InputEventKey = event as InputEventKey
-		if key_event.pressed and not key_event.echo:
-			if key_event.keycode == KEY_EQUAL or key_event.keycode == KEY_KP_ADD:
-				_set_zoom(_user_zoom * 1.15)
-			elif key_event.keycode == KEY_MINUS or key_event.keycode == KEY_KP_SUBTRACT:
-				_set_zoom(_user_zoom / 1.15)
 
 
 func _on_viewport_size_changed() -> void:
@@ -300,3 +449,24 @@ func _clamp_camera_to_map() -> void:
 		_camera.position.y = MAP_PIXEL_SIZE.y * 0.5
 	else:
 		_camera.position.y = clampf(_camera.position.y, minimum_y, maximum_y)
+
+
+## Feeds the HUD's enemy reticle with whatever is under the cursor.
+func _refresh_enemy_hover() -> void:
+	if _enemy_targeting == null or _hud == null:
+		return
+	var viewport_position: Vector2 = get_viewport().get_mouse_position()
+	var payload: Dictionary = {}
+	if Rect2(Vector2.ZERO, get_viewport_rect().size).has_point(viewport_position):
+		payload = _enemy_targeting.call("describe_hover", get_global_mouse_position()) as Dictionary
+		if not payload.is_empty():
+			var canvas_transform: Transform2D = get_viewport().get_canvas_transform()
+			payload["screen_center"] = canvas_transform * (payload["position"] as Vector2)
+			payload["screen_radius"] = float(payload["radius"]) * maxf(0.001, canvas_transform.get_scale().x)
+			var damage: int = 1
+			if _click_command != null:
+				damage = int(_click_command.call("get_strike_damage", bool(payload.get("is_boss", false))))
+			payload["caption"] = "Click to strike  ·  -%d HP  ·  %d / %d" % [
+				damage, int(payload.get("health", 0)), int(payload.get("max_health", 1)),
+			]
+	_hud.call("set_enemy_hover", payload)

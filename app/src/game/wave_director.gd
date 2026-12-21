@@ -101,6 +101,50 @@ func get_total_waves() -> int:
 	return TOTAL_WAVES
 
 
+## Current castle hearts (0..3); read by the save system.
+func get_hearts() -> int:
+	return _hearts
+
+
+## Resumes a mid-kingdom save: keeps the wave counter where it was and restores
+## the remaining hearts.
+func restore_progress(kingdom_number: int, wave_number: int, hearts: int) -> void:
+	_wave_number = clampi(wave_number, 0, TOTAL_WAVES - 1)
+	_wave_size = 0
+	_spawned_count = 0
+	_defeated_count = 0
+	_escaped_count = 0
+	_wave_active = false
+	_retry_wave = false
+	_boss_victory = false
+	_hearts = clampi(hearts, 0, 3)
+	castle_hearts_changed.emit(_hearts)
+	wave_activity_changed.emit(false)
+	wave_status_changed.emit(
+		"KINGDOM %d  ·  RESUMED  ·  WAVE %d / %d" % [kingdom_number, _wave_number, TOTAL_WAVES],
+		"TRADE · START WAVE %d / %d" % [mini(_wave_number + 1, TOTAL_WAVES), TOTAL_WAVES],
+		true
+	)
+
+
+## Living, spawned enemies — the set the Keeper can click to strike.
+func get_live_enemies() -> Array:
+	var live: Array = []
+	for enemy: Variant in _enemies:
+		if not is_instance_valid(enemy):
+			continue
+		if not bool(enemy.get("is_alive")):
+			continue
+		if (enemy as Node).is_queued_for_deletion():
+			continue
+		live.append(enemy)
+	return live
+
+
+func get_active_enemy_count() -> int:
+	return get_live_enemies().size()
+
+
 func get_next_wave_number() -> int:
 	return _wave_number if _retry_wave else mini(_wave_number + 1, TOTAL_WAVES)
 

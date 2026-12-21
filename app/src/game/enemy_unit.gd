@@ -7,6 +7,8 @@ const OUTLINED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/col
 const ATLAS_COLUMNS: int = 49
 const ATLAS_STEP: int = 18
 const ENEMY_TILE_ID: int = 124
+const RAIDER_SPRITE_SCALE: float = 0.78
+const BOSS_SPRITE_SCALE: float = 1.25
 
 var route: Array[Vector2] = []
 var move_speed: float = 48.0
@@ -39,7 +41,9 @@ func _ready() -> void:
 	_sprite.texture = _make_enemy_texture()
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sprite.modulate = Color("#c65356") if is_boss else Color("#e76f61")
-	_sprite.scale = Vector2(1.65, 1.65) if is_boss else Vector2.ONE
+	# Raiders were drawn at native 18px which read as large as a tower; both
+	# regular and boss variants are scaled down so the horde looks like a horde.
+	_sprite.scale = Vector2(BOSS_SPRITE_SCALE, BOSS_SPRITE_SCALE) if is_boss else Vector2(RAIDER_SPRITE_SCALE, RAIDER_SPRITE_SCALE)
 	_sprite.position = Vector2(0.0, -1.0)
 	add_child(_sprite)
 	queue_redraw()
@@ -94,12 +98,20 @@ func get_route_progress() -> float:
 
 
 func _draw() -> void:
-	var bar_rect: Rect2 = Rect2(-8.0, -14.0, 16.0, 3.0)
+	# The health bar follows the sprite scale so it stays snug above the
+	# raider's head instead of floating over a full-size sprite's width.
+	var sprite_scale: float = BOSS_SPRITE_SCALE if is_boss else RAIDER_SPRITE_SCALE
+	var bar_width: float = roundf(16.0 * sprite_scale)
+	var bar_top: float = roundf(-5.0 - 9.0 * sprite_scale)
+	var bar_rect: Rect2 = Rect2(-bar_width * 0.5, bar_top, bar_width, 3.0)
 	draw_rect(bar_rect, Color("#191a1e"))
-	draw_rect(Rect2(-7.0, -13.0, 14.0, 1.0), Color("#713540"))
+	draw_rect(Rect2(bar_rect.position.x + 1.0, bar_top + 1.0, bar_width - 2.0, 1.0), Color("#713540"))
 	var health_ratio: float = clampf(float(health) / float(maxi(1, max_health)), 0.0, 1.0)
 	if health_ratio > 0.0:
-		draw_rect(Rect2(-7.0, -13.0, 14.0 * health_ratio, 1.0), Color("#ed7979"))
+		draw_rect(
+			Rect2(bar_rect.position.x + 1.0, bar_top + 1.0, (bar_width - 2.0) * health_ratio, 1.0),
+			Color("#ed7979")
+		)
 
 
 func _make_enemy_texture() -> AtlasTexture:

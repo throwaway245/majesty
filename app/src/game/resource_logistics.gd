@@ -38,7 +38,7 @@ func register_building(building_name: String, cell: Vector2i) -> void:
 		}
 	)
 	logistics_status_changed.emit(
-		"%s ready · gathers %s in waves; pipe to a castle bridge"
+		"%s ready · gathers %s in waves; pipe to the castle's red intake"
 		% [building_name, _resource_label(resource_type)]
 	)
 
@@ -60,7 +60,7 @@ func set_wave_active(active: bool) -> void:
 		)
 	else:
 		logistics_status_changed.emit(
-			"Wave gathering active · pipe a resource site to a castle bridge"
+			"Wave gathering active · pipe a resource site to the castle's red intake"
 		)
 
 
@@ -76,15 +76,15 @@ func on_pipe_placed(_cell: Vector2i) -> void:
 			connected_producers += 1
 	if connected_producers > 0:
 		logistics_status_changed.emit(
-			"Pipe reaches castle bridge · %d gathering site(s) connected" % connected_producers
+			"Pipe reaches the castle intake · %d gathering site(s) connected" % connected_producers
 		)
 	elif bool(_overworld.call("has_pipe_network_to_castle_bridge")):
 		logistics_status_changed.emit(
-			"Pipe reaches bridge · connect a gathering building to bank resources"
+			"Pipe reaches the castle intake · connect a gathering building to bank resources"
 		)
 	else:
 		logistics_status_changed.emit(
-			"Pipe laid · extend the line to a castle bridge to bank resources"
+			"Pipe laid · extend the line to the red pipe at the castle bridge"
 		)
 
 

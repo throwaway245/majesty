@@ -1,14 +1,18 @@
 extends Node2D
 
-const PIPE_SPRITE_SOURCE_ID: int = 1
-# Use the atlas row directly below the pipe-track set. These route-piece sprites
-# have no added 1px outline and share a clean, consistent stroke weight.
-# Kenney tiles 0160–0164: cap, straight, elbow, cross, and tee.
-const PIPE_END_CAP: Vector2i = Vector2i(13, 3)
-const PIPE_STRAIGHT: Vector2i = Vector2i(14, 3)
-const PIPE_ELBOW: Vector2i = Vector2i(15, 3)
-const PIPE_CROSS: Vector2i = Vector2i(16, 3)
-const PIPE_TEE: Vector2i = Vector2i(17, 3)
+# Pipe network tiles come from our own 16x16 pipe strip (assets/pipes/pipe_tiles.png),
+# registered as a dedicated TileSet atlas source by the overworld map.
+const PIPE_SPRITE_SOURCE_ID: int = 4
+# Tile coordinates in that strip, left to right: cap, straight, elbow, cross, tee.
+const PIPE_END_CAP: Vector2i = Vector2i(0, 0)
+const PIPE_STRAIGHT: Vector2i = Vector2i(1, 0)
+const PIPE_ELBOW: Vector2i = Vector2i(2, 0)
+const PIPE_CROSS: Vector2i = Vector2i(3, 0)
+const PIPE_TEE: Vector2i = Vector2i(4, 0)
+# Every pipe segment also casts a shadow: the same tile drawn again on a layer
+# underneath, nudged down and painted black at partial alpha (like the hearts).
+const PIPE_SHADOW_OFFSET: Vector2 = Vector2(0.0, 7.5)
+const PIPE_SHADOW_COLOR: Color = Color(0.0, 0.0, 0.0, 0.42)
 const RESOURCE_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-outlined-18.png"
 const RESOURCE_ATLAS_COLUMNS: int = 49
 const RESOURCE_ATLAS_STEP: int = 18
@@ -31,7 +35,11 @@ const PACKET_ICON_BY_RESOURCE: Dictionary = {
 var _ground_layer: TileMapLayer
 var _tile_set: TileSet
 var _pipe_layer: TileMapLayer
+var _pipe_shadow_layer: TileMapLayer
 var _pipe_cells: Dictionary = {}
+# Cells that pipes plug into (buildings and the red intake at the bridge).
+# A pipe segment next to one of these shows a connection stub toward it.
+var _port_cells: Dictionary = {}
 var _packets: Array[Dictionary] = []
 var _packet_sprites: Array[Sprite2D] = []
 var _packet_textures: Dictionary = {}
@@ -42,6 +50,15 @@ func configure(ground_layer: TileMapLayer, tile_set: TileSet) -> void:
 	_ground_layer = ground_layer
 	_tile_set = tile_set
 	_resource_atlas = load(RESOURCE_ATLAS_PATH) as Texture2D
+	# The shadow layer is added first so it draws underneath the pipes.
+	_pipe_shadow_layer = TileMapLayer.new()
+	_pipe_shadow_layer.name = "Sprite Pipe Shadows"
+	_pipe_shadow_layer.tile_set = _tile_set
+	_pipe_shadow_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pipe_shadow_layer.z_index = 0
+	_pipe_shadow_layer.position = PIPE_SHADOW_OFFSET
+	_pipe_shadow_layer.modulate = PIPE_SHADOW_COLOR
+	add_child(_pipe_shadow_layer)
 	_pipe_layer = TileMapLayer.new()
 	_pipe_layer.name = "Sprite Pipes"
 	_pipe_layer.tile_set = _tile_set
@@ -60,18 +77,36 @@ func set_network(pipe_cells: Dictionary, packets: Array[Dictionary]) -> void:
 	_sync_packet_sprites()
 
 
+## Buildings and the red intake at the bridge are connection targets: a pipe
+## placed beside one of them turns its arm toward it automatically.
+func set_connection_ports(port_cells: Dictionary) -> void:
+	if port_cells == _port_cells:
+		return
+	_port_cells = port_cells.duplicate()
+	_refresh_pipe_sprites()
+
+
 func _refresh_pipe_sprites() -> void:
 	if _pipe_layer == null:
 		return
 	_pipe_layer.clear()
+	if _pipe_shadow_layer != null:
+		_pipe_shadow_layer.clear()
 	for cell_variant: Variant in _pipe_cells.keys():
 		var cell: Vector2i = cell_variant as Vector2i
 		var connection_mask: int = _connection_mask(cell)
 		var sprite: Vector2i = _sprite_for_mask(connection_mask)
 		var transform: int = _transform_for_mask(connection_mask)
 		_pipe_layer.set_cell(cell, PIPE_SPRITE_SOURCE_ID, sprite, transform)
+		if _pipe_shadow_layer != null:
+			_pipe_shadow_layer.set_cell(cell, PIPE_SPRITE_SOURCE_ID, sprite, transform)
 
 
+## Pipe tiles are picked by connection mask, best first:
+## cap -> straight (N/S) -> elbow -> tee -> straight (E/W) -> tee (inverse) ->
+## cross. The new sheet's straight and tee art mix horizontal and vertical
+## runs, so a mask that can be served by several pieces uses whichever comes
+## first in that order.
 func _sprite_for_mask(mask: int) -> Vector2i:
 	var degree: int = _bit_count(mask)
 	if degree <= 1:
@@ -82,13 +117,22 @@ func _sprite_for_mask(mask: int) -> Vector2i:
 		return PIPE_ELBOW
 	if degree == 3:
 		return PIPE_TEE
-	return PIPE_CROSS
+	if degree == 4:
+		return PIPE_CROSS
+	# Degree 0: an isolated segment. The cap art reads as a stub, so keep it.
+	return PIPE_END_CAP
 
 
 func _transform_for_mask(mask: int) -> int:
 	var degree: int = _bit_count(mask)
 	if degree <= 1:
-		if mask == DIR_EAST or mask == DIR_WEST:
+		# The pipe cap art is drawn opening to the south (rim on top, stem
+		# running off the bottom edge), so point the stem at its neighbour.
+		if mask == DIR_NORTH:
+			return ROTATE_180
+		if mask == DIR_EAST:
+			return ROTATE_270_CW
+		if mask == DIR_WEST:
 			return ROTATE_90_CW
 		return 0
 	if degree == 2:
@@ -96,7 +140,7 @@ func _transform_for_mask(mask: int) -> int:
 			return 0
 		if mask == (DIR_EAST | DIR_WEST):
 			return ROTATE_90_CW
-		# Atlas elbow 0113 exits right and down by default.
+		# The pipe elbow art exits east and south by default.
 		if mask == (DIR_EAST | DIR_SOUTH):
 			return 0
 		if mask == (DIR_SOUTH | DIR_WEST):
@@ -105,7 +149,7 @@ func _transform_for_mask(mask: int) -> int:
 			return ROTATE_180
 		return ROTATE_270_CW
 	if degree == 3:
-		# Atlas tee 0115 branches north, east and south by default.
+		# The pipe tee branches north, east and south by default.
 		if mask == (DIR_NORTH | DIR_EAST | DIR_SOUTH):
 			return 0
 		if mask == (DIR_EAST | DIR_SOUTH | DIR_WEST):
@@ -118,15 +162,20 @@ func _transform_for_mask(mask: int) -> int:
 
 func _connection_mask(cell: Vector2i) -> int:
 	var mask: int = 0
-	if _pipe_cells.has(cell + Vector2i.UP):
+	if _connects(cell + Vector2i.UP):
 		mask |= DIR_NORTH
-	if _pipe_cells.has(cell + Vector2i.RIGHT):
+	if _connects(cell + Vector2i.RIGHT):
 		mask |= DIR_EAST
-	if _pipe_cells.has(cell + Vector2i.DOWN):
+	if _connects(cell + Vector2i.DOWN):
 		mask |= DIR_SOUTH
-	if _pipe_cells.has(cell + Vector2i.LEFT):
+	if _connects(cell + Vector2i.LEFT):
 		mask |= DIR_WEST
 	return mask
+
+
+## A pipe plugs into another pipe segment, a building, or the red intake.
+func _connects(cell: Vector2i) -> bool:
+	return _pipe_cells.has(cell) or _port_cells.has(cell)
 
 
 func _bit_count(mask: int) -> int:
