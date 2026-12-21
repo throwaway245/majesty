@@ -68,6 +68,11 @@ const HEART_SPRITE_SIZE: float = 18.0
 const HEART_SPRITE_SPACING: float = 23.0
 const HEART_SPRITE_OFFSET: Vector2 = Vector2(0.0, -62.0)
 const HEART_LOST_TINT: Color = Color(0.62, 0.56, 0.60, 0.9)
+# A black, semi-transparent copy of each heart is drawn just below it as a
+# cast shadow on the castle wall.
+const HEART_SHADOW_OFFSET: Vector2 = Vector2(0.0, 7.5)
+const HEART_SHADOW_COLOR: Color = Color(0.0, 0.0, 0.0, 0.42)
+const HEART_SHADOW_Z: int = 11
 
 const CASTLE_CENTER: Vector2i = Vector2i(64, 48)
 const ROAD_STRAIGHT: Vector2i = Vector2i(8, 0)  # Atlas #0008: outlined dirt track.
@@ -171,6 +176,7 @@ var _last_pipe_drag_cell: Vector2i = Vector2i(-1, -1)
 var _resource_economy: Node
 var _castle_hearts: Node2D
 var _castle_heart_sprites: Array[Sprite2D] = []
+var _castle_heart_shadows: Array[Sprite2D] = []
 var _trade_wagon: Node2D
 var _trade_wagon_tween: Tween
 var _click_command: RefCounted
@@ -510,6 +516,18 @@ func _create_castle_hearts_display() -> void:
 	_castle_hearts.z_index = 12
 	add_child(_castle_hearts)
 	for heart_index: int in range(3):
+		# The shadow is created first so it draws underneath its heart.
+		var shadow: Sprite2D = Sprite2D.new()
+		shadow.name = "CastleHeartShadow%d" % heart_index
+		shadow.texture = _heart_atlas_texture(HEART_FULL_TILE_ID)
+		shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		shadow.position = Vector2(
+			(float(heart_index) - 1.0) * HEART_SPRITE_SPACING, 0.0
+		) + HEART_SHADOW_OFFSET
+		shadow.modulate = HEART_SHADOW_COLOR
+		shadow.z_index = HEART_SHADOW_Z - 12
+		_castle_hearts.add_child(shadow)
+		_castle_heart_shadows.append(shadow)
 		var heart: Sprite2D = Sprite2D.new()
 		heart.name = "CastleHeart%d" % heart_index
 		heart.texture = _heart_atlas_texture(HEART_FULL_TILE_ID)
@@ -600,10 +618,14 @@ func set_castle_hearts(hearts: int) -> void:
 	for heart_index: int in range(_castle_heart_sprites.size()):
 		var heart: Sprite2D = _castle_heart_sprites[heart_index]
 		var is_alive: bool = heart_index < hearts
-		heart.texture = _heart_atlas_texture(
+		var texture: AtlasTexture = _heart_atlas_texture(
 			HEART_FULL_TILE_ID if is_alive else HEART_EMPTY_TILE_ID
 		)
+		heart.texture = texture
 		heart.modulate = Color.WHITE if is_alive else HEART_LOST_TINT
+		# Keep the shadow the same shape as the heart that casts it.
+		if heart_index < _castle_heart_shadows.size():
+			_castle_heart_shadows[heart_index].texture = texture
 
 
 func get_map_size() -> Vector2:

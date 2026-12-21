@@ -46,9 +46,11 @@ Every cycle ends in **Moving Day**: the king renders his verdict — *"The morni
 
 - **Two views, one world** — build in The Wilds, watch your wall fight in The Field; no downtime, no timers, no waiting.
 - **The Intake Rule** — one simple rule generates all the strategy: process *before* the pantry, or don't.
+- **Raiders read small** — tower-defense raiders use the outlined atlas sprite at 0.78 scale (bosses at 1.25) with health bars scaled to match, so the horde looks like a horde next to your towers.
 - **Click verbs** — click a raider to strike it, click a terrain resource on the eastern side of the valley to gather it straight into the stores. One "Click Power" upgrade strengthens both.
 - **Tile hover marker** — the tile under the cursor is bracketed by the four outlined corner arms of the 1-bit pack's reticle sprite (`colored-outlined-18.png`, cell col 25 / row 14, centre dot cropped out), drawn white and inset to sit right on the tile's corners; an illegal placement tints them red. `docs/tile-hover-marker.png`
 - **Hearts are sprites** — the castle's three hearts and the main-menu save card use the pack's outlined heart sprites (solid for a remaining heart, hollow for a spent one) instead of typographic ♥ glyphs.
+- **Heart shadows** — each heart casts a soft black drop shadow: an exact copy of the heart sprite nudged 7.5px down, drawn beneath its heart at 42% alpha and kept in sync when a heart is lost. `docs/raiders-and-heart-shadows.png`
 - **Pipe intake** — the resource pipe's target is marked by the pack's red industrial pipe sprite (col 8 / row 12 of the outlined atlas), set into the ground at the eastern end of the castle bridge (cell 69,48). Every resource pipe must reach that tile to bank gathered resources. `docs/pipe-intake.png`
 - **Castle dressing** — the stronghold is more than its 5x5 wall: outlined turrets, a gate banner, corner pennants, courtyard braziers and wall torches are placed as free-positioned sprites (not grid cells) around the keep. No bridge-deck tiles sit inside the castle courtyard.
 - **Moving Day prestige** — lose everything, keep everything that matters: **Embers** (royal essence) pour into the **Ember Tree** (~28 nodes, 4 branches), and the next valley is visibly grander.
