@@ -220,7 +220,7 @@ func _ready() -> void:
 	_pipe_overlay.z_index = 6
 	add_child(_pipe_overlay)
 	_pipe_overlay.call("configure", _ground_layer, _tile_set)
-	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	_refresh_pipe_network()
 	_create_castle_hearts_display()
 	_create_trade_wagon()
 	_place_resource_nodes()
@@ -777,14 +777,16 @@ func _place_pipe_drag_to(cell: Vector2i) -> void:
 
 
 func _place_pipe_at(cell: Vector2i, is_drag: bool = false) -> void:
-	if _pipe_cells.has(cell):
+	if _pipe_cells.has(cell) or _is_castle_bridge_dock(cell):
+		# Pipes never occupy the red intake tile; they plug into it from the
+		# neighbouring cell, so clicking it is a silent no-op rather than an error.
 		return
 	if not _is_valid_pipe_cell(cell):
 		if not is_drag:
 			building_rejected.emit("Cannot place a pipe here")
 		return
 	_pipe_cells[cell] = true
-	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	_refresh_pipe_network()
 	building_placed.emit("Pipe", cell)
 	pipe_placed.emit(cell)
 	_update_build_cursor()
@@ -822,7 +824,13 @@ func _update_build_cursor() -> void:
 		return
 
 	var is_pipe_selected: bool = _selected_building_name == "Pipe"
-	var is_valid: bool = _is_valid_pipe_cell(cell) if is_pipe_selected else _is_valid_build_cell(cell)
+	# The red intake tile is where pipes plug in, so it reads as a valid pipe
+	# target under the cursor even though no segment is ever laid on it.
+	var is_valid: bool = (
+		(_is_valid_pipe_cell(cell) or _is_castle_bridge_dock(cell))
+		if is_pipe_selected
+		else _is_valid_build_cell(cell)
+	)
 	var preview_cell: Vector2i = (
 		Vector2i(-1, -1)
 		if _selected_building_name.is_empty() or is_pipe_selected
@@ -900,7 +908,7 @@ func _is_valid_pipe_cell(cell: Vector2i) -> bool:
 		return false
 	if not _revealed_cell_lookup.has(cell) or _ground_layer.get_cell_source_id(cell) < 0:
 		return false
-	if _pipe_cells.has(cell) or _is_resource_deposit_cell(cell):
+	if _is_castle_bridge_dock(cell) or _pipe_cells.has(cell) or _is_resource_deposit_cell(cell):
 		return false
 	return (
 		_layer_cell_is_empty(_wall_layer, cell)
@@ -1055,8 +1063,26 @@ func has_pipe_network_to_castle_bridge() -> bool:
 
 func set_pipe_packets(packets: Array[Dictionary]) -> void:
 	_pipe_packets = packets.duplicate()
-	if _pipe_overlay != null:
-		_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
+	_refresh_pipe_network()
+
+
+## Everything the resource pipe plugs into: the buildings on the map and the
+## red intake at the castle bridge. Pipes adjacent to any of these connect to
+## them automatically, with no extra clicking required.
+func get_pipe_port_cells() -> Dictionary:
+	var ports: Dictionary = {}
+	ports[PIPE_INTAKE_CELL] = true
+	if _building_layer != null:
+		for cell: Vector2i in _building_layer.get_used_cells():
+			ports[cell] = true
+	return ports
+
+
+func _refresh_pipe_network() -> void:
+	if _pipe_overlay == null:
+		return
+	_pipe_overlay.call("set_connection_ports", get_pipe_port_cells())
+	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
 
 
 func _layer_cell_is_empty(layer: TileMapLayer, cell: Vector2i) -> bool:
@@ -1141,6 +1167,8 @@ func _place_building(
 ) -> void:
 	_building_layer.set_cell(cell, OUTLINED_SPRITE_SOURCE_ID, atlas_cell)
 	_reveal_around(cell, reveal_radius)
+	# Any pipe already running beside this spot plugs into the new building.
+	_refresh_pipe_network()
 
 
 func _reveal_around(center: Vector2i, radius: int) -> void:
