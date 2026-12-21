@@ -61,6 +61,16 @@ func add_defense_tower(world_position: Vector2) -> void:
 	_tower_cooldowns.append(0.0)
 
 
+## Takes a demolished Watchtower off the firing line (position and its
+## cooldown are removed together so the arrays stay in sync).
+func remove_defense_tower(world_position: Vector2) -> void:
+	for tower_index: int in range(_tower_positions.size()):
+		if _tower_positions[tower_index].distance_squared_to(world_position) < 0.01:
+			_tower_positions.remove_at(tower_index)
+			_tower_cooldowns.remove_at(tower_index)
+			return
+
+
 func begin_next_kingdom(kingdom_number: int) -> void:
 	_wave_number = 0
 	_wave_size = 0

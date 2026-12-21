@@ -64,6 +64,7 @@ const HOTBAR: Array[Dictionary] = [
 	{"name": "Well", "cost": "20 stone", "icon": 690, "tile": 1033, "key": "5"},
 	{"name": "Pipe", "cost": "Connect segments", "icon": 659, "tile": 659, "key": "6"},
 	{"name": "Watchtower", "cost": "100 wood", "icon": 933, "tile": 933, "key": "7"},
+	{"name": "Demolish", "cost": "Refund on destroy", "icon": 789, "tile": 789, "key": "8"},
 ]
 
 var _atlas: Texture2D
@@ -578,7 +579,7 @@ func _create_tutorial_panel() -> void:
 	mission.custom_minimum_size.x = 170.0
 	mission.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(mission)
-	var controls: Label = _label("Click a raider to strike it for damage. Click trees, boulders, ore or water on the right-hand side to gather them into your stores. Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to join them to the red pipe intake at the castle bridge — pipes connect to buildings and the intake on their own.", 11, TEXT)
+	var controls: Label = _label("Click a raider to strike it for damage. Click trees, boulders, ore or water on the right-hand side to gather them into your stores. Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to join them to the red pipe intake at the castle bridge — pipes connect to buildings and the intake on their own. Press 8 (or right-click) to demolish a placed building or pipe segment; the build cost is refunded.", 11, TEXT)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.custom_minimum_size.x = 170.0
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -656,7 +657,7 @@ func _create_bottom_bar() -> void:
 		slot.add_theme_stylebox_override("normal", _flat(Color("#27242d"), Color("#51495b"), 1, 32))
 		slot.add_theme_stylebox_override("hover", _flat(Color("#393140"), GOLD, 2, 32))
 		slot.add_theme_stylebox_override("pressed", _flat(Color("#463846"), GOLD, 2, 32))
-		_set_rect(slot, Rect2(548 + i * 72, 757, 66, 74))
+		_set_rect(slot, Rect2(548 + i * 62, 757, 56, 74))
 		var icon: TextureRect = (
 			_pipe_icon(Vector2(27, 27))
 			if str(entry["name"]) == "Pipe"
@@ -943,6 +944,8 @@ func _select_building(building_name: String, atlas_id: int) -> void:
 	_create_selected_status_if_needed()
 	if building_name == "Pipe":
 		_selected_status.text = "Pipe selected · segments join buildings and the red intake automatically"
+	elif building_name == "Demolish":
+		_selected_status.text = "Demolish selected · click or drag over a placed building or pipe (right-click also demolishes)"
 	else:
 		_selected_status.text = "Selected: " + building_name
 	_selected_status.add_theme_color_override("font_color", GOLD)
@@ -970,6 +973,14 @@ func notify_building_placed(building_name: String, cell: Vector2i) -> void:
 	_create_selected_status_if_needed()
 	_selected_status.text = "%s placed [%d, %d]" % [building_name, cell.x, cell.y]
 	_selected_status.add_theme_color_override("font_color", GREEN)
+
+
+func notify_building_destroyed(building_name: String, cell: Vector2i) -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = "%s demolished [%d, %d] · cost refunded" % [
+		building_name, cell.x, cell.y
+	]
+	_selected_status.add_theme_color_override("font_color", Color("#ee7777"))
 
 
 func notify_placement_rejected(reason: String = "Cannot build here") -> void:
@@ -1087,7 +1098,7 @@ func set_wave_status(status: String, button_text: String, can_start: bool) -> vo
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
-		if key_event.pressed and not key_event.echo and key_event.keycode >= KEY_1 and key_event.keycode <= KEY_7:
+		if key_event.pressed and not key_event.echo and key_event.keycode >= KEY_1 and key_event.keycode <= KEY_8:
 			var index: int = key_event.keycode - KEY_1
 			if index < HOTBAR.size():
 				var entry: Dictionary = HOTBAR[index]

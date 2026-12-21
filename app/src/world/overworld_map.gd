@@ -2,11 +2,16 @@ class_name OverworldMap
 extends Node2D
 
 signal building_placed(building_name: String, cell: Vector2i)
+signal building_destroyed(building_name: String, cell: Vector2i)
 signal building_rejected(reason: String)
 signal pipe_placed(cell: Vector2i)
+signal pipe_destroyed(cell: Vector2i)
 ## Emitted when the player places a Watchtower, with its world position, so
 ## the wave director can start shooting from it.
 signal defense_tower_placed(world_position: Vector2)
+## Emitted when a player-placed Watchtower is demolished, so the wave
+## director can take it off the firing line.
+signal defense_tower_removed(world_position: Vector2)
 signal trade_wagon_home
 signal build_cursor_changed(
 	outline_rect: Rect2,
@@ -183,10 +188,14 @@ var _revealed_cells: Array[Vector2i] = []
 var _revealed_cell_lookup: Dictionary = {}
 ## Cells of player-placed Watchtowers (the only defense towers that exist).
 var _defense_tower_cells: Array[Vector2i] = []
+## Player-placed buildings by cell (name). Only these can be demolished;
+## castle/gate fixtures placed by the map itself are never tracked here.
+var _placed_buildings: Dictionary = {}
 var _pipe_cells: Dictionary = {}
 var _pipe_packets: Array[Dictionary] = []
 var _pipe_overlay: Node2D
 var _last_pipe_drag_cell: Vector2i = Vector2i(-1, -1)
+var _last_destroy_drag_cell: Vector2i = Vector2i(-1, -1)
 var _resource_economy: Node
 var _castle_hearts: Node2D
 var _castle_heart_sprites: Array[Sprite2D] = []
@@ -688,6 +697,73 @@ func get_defense_tower_positions() -> Array[Vector2]:
 	return positions
 
 
+## Removes a demolished Watchtower from the live defense towers.
+func unregister_defense_tower(cell: Vector2i) -> void:
+	if not _defense_tower_cells.has(cell):
+		return
+	_defense_tower_cells.erase(cell)
+	defense_tower_removed.emit(_ground_layer.map_to_local(cell))
+
+
+## Remembers a building the PLAYER placed (never map fixtures), so it can
+## be demolished later. Called by the placement input path only.
+func _track_player_building(building_name: String, cell: Vector2i) -> void:
+	_placed_buildings[cell] = building_name
+
+
+func _is_demolishable_cell(cell: Vector2i) -> bool:
+	return _placed_buildings.has(cell) or _pipe_cells.has(cell)
+
+
+## Demolishes whatever the player placed on a cell: a tracked building
+## (full build-cost refund; a Watchtower also leaves the firing line) or a
+## pipe segment. Map fixtures (castle, gates) are never demolishable.
+## Returns true when something was actually destroyed.
+func destroy_at(cell: Vector2i) -> bool:
+	if _placed_buildings.has(cell):
+		var building_name: String = str(_placed_buildings[cell])
+		_placed_buildings.erase(cell)
+		_building_layer.erase_cell(cell)
+		if building_name == "Watchtower":
+			unregister_defense_tower(cell)
+		if _resource_economy != null:
+			for resource_variant: Variant in _building_costs(building_name).keys():
+				var resource_type: String = str(resource_variant)
+				_resource_economy.call(
+					"add_resource", resource_type,
+					int(_building_costs(building_name)[resource_type])
+				)
+		building_destroyed.emit(building_name, cell)
+		_refresh_pipe_network()
+		_update_build_cursor()
+		return true
+	if _pipe_cells.has(cell):
+		_pipe_cells.erase(cell)
+		pipe_destroyed.emit(cell)
+		building_destroyed.emit("Pipe", cell)
+		_refresh_pipe_network()
+		_update_build_cursor()
+		return true
+	return false
+
+
+func _destroy_drag_to(cell: Vector2i) -> void:
+	if _last_destroy_drag_cell.x < 0:
+		destroy_at(cell)
+		_last_destroy_drag_cell = cell
+		return
+	var cursor_cell: Vector2i = _last_destroy_drag_cell
+	while cursor_cell != cell:
+		var horizontal_distance: int = abs(cell.x - cursor_cell.x)
+		var vertical_distance: int = abs(cell.y - cursor_cell.y)
+		if horizontal_distance >= vertical_distance and horizontal_distance > 0:
+			cursor_cell.x += signi(cell.x - cursor_cell.x)
+		else:
+			cursor_cell.y += signi(cell.y - cursor_cell.y)
+		destroy_at(cursor_cell)
+	_last_destroy_drag_cell = cell
+
+
 func _get_defense_route_waypoints() -> Array[Vector2i]:
 	var defense_left: int = TOWER_DEFENSE_BOUNDS.position.x
 	var defense_right: int = defense_left + TOWER_DEFENSE_BOUNDS.size.x - 1
@@ -727,12 +803,22 @@ func _is_click_verb_target() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_RIGHT:
+			# Right-click demolishes a placed building or pipe segment with
+			# any tool (or none) selected. A miss is a silent no-op.
+			if mouse_event.pressed and destroy_at(_get_mouse_map_cell()):
+				get_viewport().set_input_as_handled()
+			return
 		if mouse_event.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if not mouse_event.pressed:
 			_last_pipe_drag_cell = Vector2i(-1, -1)
+			_last_destroy_drag_cell = Vector2i(-1, -1)
 			return
-	elif event is InputEventMouseMotion and _selected_building_name == "Pipe":
+	elif (
+		event is InputEventMouseMotion
+		and (_selected_building_name == "Pipe" or _selected_building_name == "Demolish")
+	):
 		var motion_event: InputEventMouseMotion = event as InputEventMouseMotion
 		if (motion_event.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
 			return
@@ -741,11 +827,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if _selected_building_name.is_empty():
 		return
+	var cell: Vector2i = _get_mouse_map_cell()
+	if _selected_building_name == "Demolish":
+		# The Demolish tool means demolish: it wins over the click verbs, so
+		# a raider standing on a tower cell cannot block tearing the tower down.
+		if event is InputEventMouseMotion:
+			_destroy_drag_to(cell)
+		elif destroy_at(cell):
+			_last_destroy_drag_cell = cell
+			get_viewport().set_input_as_handled()
+		else:
+			building_rejected.emit("Nothing to demolish here")
+		return
 	if event is InputEventMouseButton and _is_click_verb_target():
 		# A click on a raider or a terrain resource is a strike/gather click;
 		# the build tool stays armed but does not consume the click.
 		return
-	var cell: Vector2i = _get_mouse_map_cell()
 	if _selected_building_name == "Pipe":
 		if event is InputEventMouseMotion:
 			_place_pipe_drag_to(cell)
@@ -774,6 +871,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# arena on the left or the eastern side), and placing one clears fog
 	# around it so the kingdom can expand building by building.
 	_place_building(cell, _selected_building_atlas_cell, BUILDING_REVEAL_RADIUS)
+	_track_player_building(_selected_building_name, cell)
 	if _selected_building_name == "Watchtower":
 		register_defense_tower(cell)
 	building_placed.emit(_selected_building_name, cell)
@@ -863,16 +961,21 @@ func _update_build_cursor() -> void:
 		return
 
 	var is_pipe_selected: bool = _selected_building_name == "Pipe"
+	var is_demolish_selected: bool = _selected_building_name == "Demolish"
 	# The red intake tile is where pipes plug in, so it reads as a valid pipe
-	# target under the cursor even though no segment is ever laid on it.
+	# target under the cursor even though no segment is ever laid on it. The
+	# Demolish cursor is valid (gold) exactly on cells holding a placed
+	# building or pipe segment, red anywhere else.
 	var is_valid: bool = (
 		(_is_valid_pipe_cell(cell) or _is_castle_bridge_dock(cell))
 		if is_pipe_selected
+		else _is_demolishable_cell(cell)
+		if is_demolish_selected
 		else _is_valid_build_cell(cell)
 	)
 	var preview_cell: Vector2i = (
 		Vector2i(-1, -1)
-		if _selected_building_name.is_empty() or is_pipe_selected
+		if _selected_building_name.is_empty() or is_pipe_selected or is_demolish_selected
 		else _selected_building_atlas_cell
 	)
 	if (
@@ -900,7 +1003,11 @@ func _update_build_cursor() -> void:
 		outline_rect.position - Vector2.ONE,
 		outline_rect.size + Vector2(2, 2)
 	)
-	var has_preview: bool = not _selected_building_name.is_empty() and not is_pipe_selected
+	var has_preview: bool = (
+		not _selected_building_name.is_empty()
+		and not is_pipe_selected
+		and not is_demolish_selected
+	)
 	var atlas_tile_id: int = (
 		_selected_building_atlas_cell.y * ATLAS_COLUMNS + _selected_building_atlas_cell.x
 	)

@@ -43,6 +43,30 @@ func register_building(building_name: String, cell: Vector2i) -> void:
 	)
 
 
+## Drops a demolished gathering building: its producer (and anything it had
+## stored unbanked) goes with it. Connected to the overworld's
+## building_destroyed signal.
+func unregister_building(building_name: String, cell: Vector2i) -> void:
+	var removed_count: int = 0
+	for producer_index: int in range(_producers.size() - 1, -1, -1):
+		if _producers[producer_index]["cell"] == cell:
+			_producers.remove_at(producer_index)
+			removed_count += 1
+	if removed_count > 0:
+		logistics_status_changed.emit("%s demolished · site cleared" % building_name)
+
+
+## A demolished pipe segment cancels every packet still routed through it
+## and redraws the overlay without the segment. Connected to the
+## overworld's pipe_destroyed signal.
+func on_pipe_destroyed(cell: Vector2i) -> void:
+	for packet_index: int in range(_packets.size() - 1, -1, -1):
+		var route: Array = _packets[packet_index]["route"]
+		if route.has(cell):
+			_packets.remove_at(packet_index)
+	_refresh_pipe_overlay()
+
+
 func set_wave_active(active: bool) -> void:
 	_wave_active = active
 	if not active:

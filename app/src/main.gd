@@ -66,13 +66,17 @@ func _ready() -> void:
 	add_child(resource_logistics)
 	resource_logistics.call("configure", _overworld)
 	_overworld.connect("building_placed", Callable(resource_logistics, "register_building"))
+	_overworld.connect("building_destroyed", Callable(resource_logistics, "unregister_building"))
 	_overworld.connect("pipe_placed", Callable(resource_logistics, "on_pipe_placed"))
+	_overworld.connect("pipe_destroyed", Callable(resource_logistics, "on_pipe_destroyed"))
 	_overworld.connect("trade_wagon_home", Callable(self, "_on_trade_wagon_home"))
 	_wave_director = WAVE_DIRECTOR_SCRIPT.new() as Node2D
 	_wave_director.z_index = 9
 	_canvas.add_child(_wave_director)
-	# Player-built Watchtowers join the defense the moment they are placed.
+	# Player-built Watchtowers join the defense the moment they are placed,
+	# and leave it the moment they are demolished.
 	_overworld.connect("defense_tower_placed", Callable(_wave_director, "add_defense_tower"))
+	_overworld.connect("defense_tower_removed", Callable(_wave_director, "remove_defense_tower"))
 
 	_enemy_targeting = ENEMY_TARGETING_SCRIPT.new() as Node2D
 	_enemy_targeting.name = "ClickTargeting"
@@ -92,6 +96,7 @@ func _ready() -> void:
 	_hud.connect("building_selected", Callable(_overworld, "set_selected_building"))
 	_overworld.connect("build_cursor_changed", Callable(_hud, "set_map_build_cursor"))
 	_overworld.connect("building_placed", Callable(_hud, "notify_building_placed"))
+	_overworld.connect("building_destroyed", Callable(_hud, "notify_building_destroyed"))
 	_overworld.connect("building_rejected", Callable(_hud, "notify_placement_rejected"))
 	_overworld.connect("resource_gathered", Callable(self, "_on_resource_gathered"))
 	_overworld.connect("resource_hover_changed", Callable(_hud, "set_resource_hover"))
