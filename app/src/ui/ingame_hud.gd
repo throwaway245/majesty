@@ -32,9 +32,9 @@ const HOVER_MARKER_CORNER_REGIONS: Array[Rect2] = [
 	Rect2(2, 11, 5, 5),   # bottom-left bracket
 	Rect2(11, 11, 5, 5),  # bottom-right bracket
 ]
-# Pixels the bracket arms are pushed away from the tile edge (in marker pixels,
-# i.e. the same space as the configured corner rect size).
-const HOVER_MARKER_SPREAD: float = 0.55
+# How far the bracket arms sit outside the tile edge, as a fraction of the
+# tile's side. Kept small so the brackets hug the tile they mark.
+const HOVER_MARKER_SPREAD: float = 0.38
 const COLOR_RETICLE_STRIKE: Color = Color("#e8726c")
 const COLOR_RETICLE_GATHER: Color = Color("#c2a66d")
 const FLOATING_TEXT_LIFETIME: float = 0.85
@@ -219,7 +219,7 @@ func set_map_build_cursor(outline_rect: Rect2, preview_rect: Rect2, is_valid: bo
 
 
 ## Frames the hovered tile with its four outlined corner brackets, pulled
-## outward by HOVER_MARKER_SPREAD so they sit clear of the tile's own art.
+## slightly outward by HOVER_MARKER_SPREAD so they clear the tile's own art.
 func _place_hover_corners(outline_rect: Rect2, color: Color) -> void:
 	var side: float = maxf(outline_rect.size.x, outline_rect.size.y)
 	# The bracket cell is 6 of the atlas cell's 18 pixels; draw each arm a

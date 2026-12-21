@@ -22,6 +22,12 @@ const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
 const ATLAS_STEP: int = 17
 const ATLAS_CELL: int = 16
 const ATLAS_COLUMNS: int = 49
+# Outlined heart sprites (full / hollow) for the save-card hearts, from the
+# 18px outlined atlas that the in-game castle hearts also use.
+const OUTLINED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-outlined-18.png"
+const OUTLINED_ATLAS_STEP: int = 18
+const HEART_FULL_TILE_ID: int = 529
+const HEART_EMPTY_TILE_ID: int = 530
 const SAVE_SLOTS_SCRIPT: GDScript = preload("res://src/core/save_slots.gd")
 
 # Palette lifted from the in-game screens so the menu belongs to the same game.
@@ -94,6 +100,7 @@ var _pending_slot_id: String = ""
 
 var _select_panel_title: Label
 var _select_panel_summary: Label
+var _select_panel_hearts: HBoxContainer
 var _select_panel_state: Label
 var _select_panel_resources: HBoxContainer
 var _details_title: Label
@@ -439,6 +446,11 @@ func _create_right_cards() -> void:
 	select_body.add_child(_select_panel_title)
 	_select_panel_summary = _label("no save selected", 11, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	select_body.add_child(_select_panel_summary)
+	_select_panel_hearts = HBoxContainer.new()
+	_select_panel_hearts.alignment = BoxContainer.ALIGNMENT_CENTER
+	_select_panel_hearts.add_theme_constant_override("separation", 4)
+	_select_panel_hearts.visible = false
+	select_body.add_child(_select_panel_hearts)
 	_select_panel_state = _label("select a slot below", 10, DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	select_body.add_child(_select_panel_state)
 
@@ -818,22 +830,60 @@ func _select_slot(slot_id: String, refresh_buttons: bool = true) -> void:
 	if summary.is_empty() or bool(summary.get("empty", true)):
 		_select_panel_title.text = "AUTO SAVE" if slot_id == "autosave" else "SAVE SLOT %s" % slot_id.trim_prefix("slot_")
 		_select_panel_summary.text = "empty"
+		_set_select_hearts(-1)
 		_select_panel_state.text = "start a new game to fill it"
 		_select_panel_state.add_theme_color_override("font_color", DIM)
 		_set_select_resources({})
 		return
 	_select_panel_title.text = "Kingdom %d" % int(summary.get("kingdom", 1))
-	_select_panel_summary.text = "Wave %d / %d  ·  ♥ %d" % [
+	_select_panel_summary.text = "Wave %d / %d" % [
 		int(summary.get("wave", 0)),
 		int(summary.get("wave_total", 15)),
-		int(summary.get("hearts", 0)),
 	]
+	_set_select_hearts(int(summary.get("hearts", 0)))
 	_select_panel_state.text = "%s  ·  %s" % [
 		str(_save_slots.call("describe_state", str(summary.get("state", "")))),
 		str(_save_slots.call("format_relative_time", int(summary.get("saved_at_unix", 0)))),
 	]
 	_select_panel_state.add_theme_color_override("font_color", GOLD)
 	_set_select_resources(summary.get("resources", {}) as Dictionary)
+
+
+## Hearts are drawn as pixel sprites next to the wave readout. A negative
+## count hides the row (empty slot).
+func _set_select_hearts(hearts: int) -> void:
+	if _select_panel_hearts == null:
+		return
+	for child: Node in _select_panel_hearts.get_children():
+		child.queue_free()
+	if hearts < 0:
+		_select_panel_hearts.visible = false
+		return
+	_select_panel_hearts.visible = true
+	for heart_index: int in range(3):
+		var heart: TextureRect = TextureRect.new()
+		var is_alive: bool = heart_index < hearts
+		heart.name = "SaveHeart%d" % heart_index
+		heart.texture = _outlined_atlas_texture(
+			HEART_FULL_TILE_ID if is_alive else HEART_EMPTY_TILE_ID
+		)
+		heart.custom_minimum_size = Vector2(14, 14)
+		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		heart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_select_panel_hearts.add_child(heart)
+
+
+func _outlined_atlas_texture(tile_id: int) -> AtlasTexture:
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var column: int = tile_id % ATLAS_COLUMNS
+	var row: int = int(tile_id / ATLAS_COLUMNS)
+	texture.region = Rect2(
+		float(column * OUTLINED_ATLAS_STEP), float(row * OUTLINED_ATLAS_STEP), 18.0, 18.0
+	)
+	return texture
 
 
 func _is_slot_empty(slot_id: String) -> bool:

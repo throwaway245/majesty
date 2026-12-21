@@ -50,6 +50,15 @@ const TRANSPARENT_ATLAS_PATH: String = (
 const TRADE_WAGON_TEXTURE_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const TRADE_HORSE_TILE_ID: int = 371
 const TRADE_CART_TILE_ID: int = 1039
+# Outlined heart sprites from the same 18px atlas: 529 is the full heart, 530
+# its hollow outline, and 531/532 are the half-filled variants (kept for later
+# partial-damage states).
+const HEART_FULL_TILE_ID: int = 529
+const HEART_EMPTY_TILE_ID: int = 530
+const HEART_SPRITE_SIZE: float = 18.0
+const HEART_SPRITE_SPACING: float = 23.0
+const HEART_SPRITE_OFFSET: Vector2 = Vector2(0.0, -46.0)
+const HEART_LOST_TINT: Color = Color(0.62, 0.56, 0.60, 0.9)
 
 const CASTLE_CENTER: Vector2i = Vector2i(64, 48)
 const ROAD_STRAIGHT: Vector2i = Vector2i(8, 0)  # Atlas #0008: outlined dirt track.
@@ -150,7 +159,8 @@ var _pipe_packets: Array[Dictionary] = []
 var _pipe_overlay: Node2D
 var _last_pipe_drag_cell: Vector2i = Vector2i(-1, -1)
 var _resource_economy: Node
-var _castle_hearts_label: Label
+var _castle_hearts: Node2D
+var _castle_heart_sprites: Array[Sprite2D] = []
 var _trade_wagon: Node2D
 var _trade_wagon_tween: Tween
 var _click_command: RefCounted
@@ -480,19 +490,36 @@ func _get_viewport_camera_scale() -> float:
 	return maxf(0.001, canvas_transform.get_scale().x)
 
 
+## The castle's three hearts are drawn as the pack's own outlined heart
+## sprites (full heart for a remaining heart, hollow outline for a spent one)
+## instead of a text label of heart glyphs.
 func _create_castle_hearts_display() -> void:
-	_castle_hearts_label = Label.new()
-	_castle_hearts_label.name = "CastleHearts"
-	_castle_hearts_label.text = "♥  ♥  ♥"
-	_castle_hearts_label.add_theme_font_size_override("font_size", 16)
-	_castle_hearts_label.add_theme_color_override("font_color", Color("#e46c72"))
-	_castle_hearts_label.add_theme_color_override("font_shadow_color", Color("#21151a"))
-	_castle_hearts_label.add_theme_constant_override("shadow_offset_x", 1)
-	_castle_hearts_label.add_theme_constant_override("shadow_offset_y", 2)
-	_castle_hearts_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_castle_hearts_label.position = _ground_layer.map_to_local(CASTLE_CENTER) + Vector2(-27, -43)
-	_castle_hearts_label.z_index = 12
-	add_child(_castle_hearts_label)
+	_castle_hearts = Node2D.new()
+	_castle_hearts.name = "CastleHearts"
+	_castle_hearts.position = _ground_layer.map_to_local(CASTLE_CENTER) + HEART_SPRITE_OFFSET
+	_castle_hearts.z_index = 12
+	add_child(_castle_hearts)
+	for heart_index: int in range(3):
+		var heart: Sprite2D = Sprite2D.new()
+		heart.name = "CastleHeart%d" % heart_index
+		heart.texture = _heart_atlas_texture(HEART_FULL_TILE_ID)
+		heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		heart.position = Vector2(
+			(float(heart_index) - 1.0) * HEART_SPRITE_SPACING, 0.0
+		)
+		_castle_hearts.add_child(heart)
+		_castle_heart_sprites.append(heart)
+
+
+func _heart_atlas_texture(tile_id: int) -> AtlasTexture:
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var column: int = tile_id % ATLAS_COLUMNS
+	var row: int = int(tile_id / ATLAS_COLUMNS)
+	texture.region = Rect2(
+		float(column * 18), float(row * 18), HEART_SPRITE_SIZE, HEART_SPRITE_SIZE
+	)
+	return texture
 
 
 func _create_trade_wagon() -> void:
@@ -558,17 +585,15 @@ func _on_trade_wagon_returned() -> void:
 
 
 func set_castle_hearts(hearts: int) -> void:
-	if _castle_hearts_label == null:
+	if _castle_hearts == null:
 		return
-	var heart_text: String = ""
-	for heart_index: int in range(3):
-		heart_text += "♥" if heart_index < hearts else "♡"
-		if heart_index < 2:
-			heart_text += "  "
-	_castle_hearts_label.text = heart_text
-	_castle_hearts_label.add_theme_color_override(
-		"font_color", Color("#e46c72") if hearts > 0 else Color("#817a7d")
-	)
+	for heart_index: int in range(_castle_heart_sprites.size()):
+		var heart: Sprite2D = _castle_heart_sprites[heart_index]
+		var is_alive: bool = heart_index < hearts
+		heart.texture = _heart_atlas_texture(
+			HEART_FULL_TILE_ID if is_alive else HEART_EMPTY_TILE_ID
+		)
+		heart.modulate = Color.WHITE if is_alive else HEART_LOST_TINT
 
 
 func get_map_size() -> Vector2:
