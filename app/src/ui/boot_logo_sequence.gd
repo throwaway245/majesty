@@ -1,7 +1,13 @@
 extends Control
 
-const STUDIO_LOGO: Texture2D = preload("res://assets/branding/studio-logo.png")
-const GODOT_LOGO: Texture2D = preload("res://assets/branding/godot-engine-logo.png")
+# NOTE: the logo textures are loaded at runtime in _ready(), not preload()ed.
+# preload() turns a missing import-cache entry (res://.godot/imported/*.ctex,
+# which is git-ignored and absent on a fresh clone until the project is
+# imported) into a fatal GDScript parse error that kills this scene before
+# _ready() ever runs. A runtime load() failure is recoverable: we warn and
+# simply skip the logo, so the game still hands off to the main menu.
+const STUDIO_LOGO_PATH: String = "res://assets/branding/studio-logo.png"
+const GODOT_LOGO_PATH: String = "res://assets/branding/godot-engine-logo.png"
 const MAIN_SCENE_PATH: String = "res://src/ui/main_menu.tscn"
 const STUDIO_HOLD_SECONDS: float = 0.65
 const GODOT_HOLD_SECONDS: float = 0.75
@@ -10,6 +16,16 @@ const STUDIO_LOGO_SIZE: Vector2 = Vector2(430.0, 430.0)
 const GODOT_LOGO_SIZE: Vector2 = Vector2(420.0, 170.0)
 
 var _logo: TextureRect
+
+
+func _load_logo_texture(path: String) -> Texture2D:
+	var texture: Texture2D = load(path) as Texture2D
+	if texture == null:
+		push_warning(
+			"Boot logo unavailable, skipping it: " + path
+			+ " (the project import cache is missing — open the project in the Godot editor once, or launch via run.bat / run.sh)"
+		)
+	return texture
 
 
 func _ready() -> void:
@@ -26,7 +42,7 @@ func _ready() -> void:
 
 	_logo = TextureRect.new()
 	_logo.name = "StartupLogo"
-	_logo.texture = STUDIO_LOGO
+	_logo.texture = _load_logo_texture(STUDIO_LOGO_PATH)
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_logo.custom_minimum_size = STUDIO_LOGO_SIZE
@@ -36,7 +52,7 @@ func _ready() -> void:
 	await get_tree().create_timer(STUDIO_HOLD_SECONDS).timeout
 	await _fade_logo_to(0.0)
 
-	_logo.texture = GODOT_LOGO
+	_logo.texture = _load_logo_texture(GODOT_LOGO_PATH)
 	_logo.custom_minimum_size = GODOT_LOGO_SIZE
 	_logo.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	await get_tree().process_frame

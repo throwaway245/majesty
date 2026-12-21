@@ -29,18 +29,15 @@ echo GODOT_BIN does not point to a reachable executable: "%GODOT_EXE%"
 exit /b 127
 
 :godot_found
-rem Check the atlas import used by the overworld, not just the cache directory.
-dir /b "%~dp0.godot\imported\colored-outlined-18.png-*.ctex" >nul 2>nul
-if errorlevel 1 (
-    echo Importing project assets...
-    "%GODOT_EXE%" --headless --path "%~dp0." --editor --quit
-    if errorlevel 1 exit /b 1
-    dir /b "%~dp0.godot\imported\colored-outlined-18.png-*.ctex" >nul 2>nul
-    if errorlevel 1 (
-        echo Failed to import colored-outlined-18.png. Open project.godot in Godot Editor and check the import errors.
-        exit /b 1
-    )
-)
+rem The .godot\ import cache is git-ignored, so a fresh clone (or a pull that
+rem adds/changes assets) has no imported .ctex files, and launching the game
+rem on its own does not create them. This used to only check for one atlas
+rem .ctex as a sentinel, so a partial/stale import slipped through and the
+rem boot logos failed to load. Refresh the import incrementally before every
+rem launch instead; Godot skips files that are already up to date.
+echo Importing project assets (incremental^)...
+"%GODOT_EXE%" --headless --path "%~dp0." --editor --quit
+if errorlevel 1 exit /b 1
 
 "%GODOT_EXE%" --gpu-index "%GODOT_GPU_INDEX%" --path "%~dp0." %*
 exit /b %errorlevel%

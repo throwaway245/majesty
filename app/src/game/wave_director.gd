@@ -53,6 +53,14 @@ func configure(overworld: Variant) -> void:
 	)
 
 
+## Adds one player-placed Watchtower to the firing line. Towers are never
+## pre-placed — the overworld calls this (via its defense_tower_placed
+## signal) only when the player actually builds one.
+func add_defense_tower(world_position: Vector2) -> void:
+	_tower_positions.append(world_position)
+	_tower_cooldowns.append(0.0)
+
+
 func begin_next_kingdom(kingdom_number: int) -> void:
 	_wave_number = 0
 	_wave_size = 0
