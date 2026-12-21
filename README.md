@@ -96,8 +96,10 @@ his-hungry-majesty/
 
 The boot logo hands off to the **main menu**: the promotional key art
 (`promotional_material/wallpaper.png`, copied to `app/assets/branding/main_menu_wallpaper.png`)
-as the one full-bleed background behind a code-built UI in the same visual language as the
-in-game screens (dark panels, gold trim, red primaries, left icon rail, right-hand save cards).
+as the one full-bleed background, with the promotional wordmark lockup
+(`promotional_material/logo.png`, copied to `app/assets/branding/main_menu_logo.png`) as the menu title.
+The rest of the UI is code-built in the same visual language as the in-game screens
+(dark panels, gold trim, red primaries, left icon rail, right-hand save cards).
 
 - **Continue game** — resumes the newest save on disk (auto save or manual slot); disabled with a hint until a kingdom exists.
 - **New game** — starts Kingdom 1 in the next free manual slot, after a confirmation when a save would be replaced.

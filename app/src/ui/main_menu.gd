@@ -16,6 +16,7 @@ signal quit_requested
 
 const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const WALLPAPER_PATH: String = "res://assets/branding/main_menu_wallpaper.png"
+const LOGO_PATH: String = "res://assets/branding/main_menu_logo.png"
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
 const ATLAS_STEP: int = 17
@@ -41,7 +42,6 @@ const GREEN: Color = Color("#90b984")
 
 # Reference-art atlas tiles reused for rail glyphs and slot icons.
 const ICON_CROWN_OPEN: int = 140
-const ICON_CROWN_JEWELED: int = 142
 const ICON_CHEST_CLOSED: int = 302
 const ICON_CHEST_OPEN: int = 303
 const ICON_DOOR_CLOSED: int = 444
@@ -104,7 +104,7 @@ var _capacity_label: Label
 var _selected_slot_id: String = ""
 var _hover_reticle: Panel
 var _status_label: Label
-var _title_label: Label
+var _title_logo: TextureRect
 var _built: bool = false
 
 
@@ -339,15 +339,19 @@ func _add_notice_pip(parent: Button) -> void:
 
 
 func _create_header() -> void:
-	_title_label = _label("HIS HUNGRY MAJESTY", 40, TEXT, HORIZONTAL_ALIGNMENT_CENTER)
-	_title_label.name = "MenuTitle"
-	_title_label.add_theme_font_override("font", LORA_HEADING_FONT)
-	_title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
-	_title_label.add_theme_constant_override("shadow_offset_x", 0)
-	_title_label.add_theme_constant_override("shadow_offset_y", 3)
-	_title_label.add_theme_constant_override("shadow_outline_size", 6)
-	_set_rect(_title_label, Rect2(400, 302, 768, 50))
-	add_child(_title_label)
+	# The logo lockup *is* the title: the promotional art already carries the
+	# weathered serif wordmark and the gold crown, so the menu draws it once
+	# instead of re-typesetting the name underneath it.
+	_title_logo = TextureRect.new()
+	_title_logo.name = "MenuTitleLogo"
+	_title_logo.texture = load(LOGO_PATH) as Texture2D
+	_title_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_title_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# Painted lockup, not a 1-bit sprite: filter it linearly like the wallpaper.
+	_title_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_title_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_set_rect(_title_logo, Rect2(468, 136, 632, 216))
+	add_child(_title_logo)
 
 	var subtitle: Label = _label(
 		"Feed the Heart  ·  hold the Wall  ·  reign again", 13, MUTED, HORIZONTAL_ALIGNMENT_CENTER
@@ -356,56 +360,15 @@ func _create_header() -> void:
 	subtitle.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.9))
 	subtitle.add_theme_constant_override("shadow_offset_y", 2)
 	subtitle.add_theme_constant_override("shadow_outline_size", 4)
-	_set_rect(subtitle, Rect2(400, 356, 768, 20))
+	_set_rect(subtitle, Rect2(400, 368, 768, 20))
 	add_child(subtitle)
 
 	var rule: ColorRect = ColorRect.new()
 	rule.name = "HeaderRule"
 	rule.color = Color("#5a5340")
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_set_rect(rule, Rect2(744, 384, 80, 1))
+	_set_rect(rule, Rect2(744, 396, 80, 1))
 	add_child(rule)
-
-	# Crown medallion: the one bright, warm element at the top of the menu.
-	var medallion: Panel = Panel.new()
-	medallion.name = "CrownMedallion"
-	medallion.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	medallion.add_theme_stylebox_override(
-		"panel", _flat(Color("#e9c99d"), Color("#b49a68"), 3, 60)
-	)
-	_set_rect(medallion, Rect2(739, 186, 90, 90))
-	add_child(medallion)
-	var shadow: Panel = Panel.new()
-	shadow.name = "MedallionHalo"
-	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shadow.add_theme_stylebox_override(
-		"panel", _flat(Color("#252433"), Color("#4b4459"), 2, 60)
-	)
-	shadow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shadow.offset_left = -8.0
-	shadow.offset_top = -8.0
-	shadow.offset_right = 8.0
-	shadow.offset_bottom = 8.0
-	shadow.z_index = -1
-	medallion.add_child(shadow)
-
-	var crown: TextureRect = TextureRect.new()
-	crown.name = "CrownGlyph"
-	crown.texture = _atlas_texture(ICON_CROWN_JEWELED)
-	crown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	crown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crown.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	crown.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	crown.modulate = Color("#7f4b3d")
-	crown.anchor_left = 0.18
-	crown.anchor_top = 0.18
-	crown.anchor_right = 0.82
-	crown.anchor_bottom = 0.82
-	crown.offset_left = 0.0
-	crown.offset_top = 0.0
-	crown.offset_right = 0.0
-	crown.offset_bottom = 0.0
-	medallion.add_child(crown)
 
 
 func _create_action_column() -> void:

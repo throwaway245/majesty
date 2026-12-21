@@ -191,6 +191,12 @@ func _test_menu_buttons() -> void:
 		menu.find_child("Wallpaper", true, false) != null,
 		"The menu should draw a single wallpaper image behind everything."
 	)
+	var title_logo: TextureRect = menu.find_child("MenuTitleLogo", true, false) as TextureRect
+	_expect(title_logo != null, "The menu should draw the logo lockup as its title.")
+	_expect(
+		title_logo != null and title_logo.texture != null,
+		"The title logo should load the promotional logo image."
+	)
 
 	# --- buttons emit their signals ----------------------------------------
 	new_button.pressed.emit()
