@@ -13,15 +13,28 @@ const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
 const CLICK_RETICLE_SCRIPT: GDScript = preload("res://src/ui/click_reticle.gd")
-# Tile-hover marker: the four-corner bracket sprite in the packed 1-bit atlas.
-# Packed cells are 16x16 with no separation: col 25, row 14 -> x 400, y 224
-# (the sprite's centre, its little reticle dot, sits at roughly 408,232).
+# Tile-hover marker: the four corner brackets live in the outlined 1-bit atlas
+# (18px cells), cell col 25, row 14. The sprite also carries a centre dot which
+# the hover marker does not want, so only its four 6x6 corner brackets are cut
+# out; each one is drawn as its own TextureRect arm, pushed outward from the
+# tile edge so the corners frame the tile instead of hugging it.
 const HOVER_MARKER_ATLAS_PATH: String = (
-	"res://assets/kenney-1bit-pack/Tilesheet/colored-transparent_packed.png"
+	"res://assets/kenney-1bit-pack/Tilesheet/colored-outlined-18.png"
 )
-const HOVER_MARKER_STEP: int = 16
+const HOVER_MARKER_STEP: int = 18
 const HOVER_MARKER_COLUMN: int = 25
 const HOVER_MARKER_ROW: int = 14
+# Sub-rects of the 18x18 cell, cut tightly around each bracket arm: the centre
+# dot at (7..10, 7..10) and its outline fall outside every one of these.
+const HOVER_MARKER_CORNER_REGIONS: Array[Rect2] = [
+	Rect2(2, 2, 5, 5),    # top-left bracket
+	Rect2(11, 2, 5, 5),   # top-right bracket
+	Rect2(2, 11, 5, 5),   # bottom-left bracket
+	Rect2(11, 11, 5, 5),  # bottom-right bracket
+]
+# Pixels the bracket arms are pushed away from the tile edge (in marker pixels,
+# i.e. the same space as the configured corner rect size).
+const HOVER_MARKER_SPREAD: float = 0.55
 const COLOR_RETICLE_STRIKE: Color = Color("#e8726c")
 const COLOR_RETICLE_GATHER: Color = Color("#c2a66d")
 const FLOATING_TEXT_LIFETIME: float = 0.85
@@ -67,7 +80,7 @@ var _upgrade_level_label: Label
 var _speed_button: Button
 var _speed_index: int = 1
 var _cursor_layer: Control
-var _cursor_marker: TextureRect
+var _cursor_markers: Array[TextureRect] = []
 var _cursor_preview: TextureRect
 var _upgrade_level: int = 0
 var _upgrade_cost: int = 50
@@ -148,29 +161,33 @@ func _create_cursor_overlay() -> void:
 	_cursor_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cursor_layer.z_index = 100
 	add_child(_cursor_layer)
-	# The hovered tile is marked with the pack's own four-corner reticle sprite
-	# instead of four flat bars, so it belongs to the same pixel-art family as
-	# the map beneath it.
-	var marker_texture: AtlasTexture = AtlasTexture.new()
-	marker_texture.atlas = load(HOVER_MARKER_ATLAS_PATH) as Texture2D
-	marker_texture.region = Rect2(
-		float(HOVER_MARKER_COLUMN * HOVER_MARKER_STEP),
-		float(HOVER_MARKER_ROW * HOVER_MARKER_STEP),
-		CELL_SIZE,
-		CELL_SIZE
-	)
-	_cursor_marker = TextureRect.new()
-	_cursor_marker.name = "TileHoverMarker"
-	_cursor_marker.texture = marker_texture
-	_cursor_marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_cursor_marker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cursor_marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_cursor_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cursor_marker.visible = false
-	# The building ghost is added after the marker, so lift the corners above
-	# it; they are the tile marker and must stay readable through the ghost.
-	_cursor_marker.z_index = 1
-	_cursor_layer.add_child(_cursor_marker)
+	# The hovered tile is bracketed with the pack's own outlined corner
+	# brackets: four separate arms cut out of one atlas cell, so the tile reads
+	# as framed by pixel art from the same sheet as the map beneath it.
+	var marker_atlas: Texture2D = load(HOVER_MARKER_ATLAS_PATH) as Texture2D
+	for corner_index: int in range(HOVER_MARKER_CORNER_REGIONS.size()):
+		var region: Rect2 = HOVER_MARKER_CORNER_REGIONS[corner_index]
+		var arm_texture: AtlasTexture = AtlasTexture.new()
+		arm_texture.atlas = marker_atlas
+		arm_texture.region = Rect2(
+			float(HOVER_MARKER_COLUMN * HOVER_MARKER_STEP) + region.position.x,
+			float(HOVER_MARKER_ROW * HOVER_MARKER_STEP) + region.position.y,
+			region.size.x,
+			region.size.y
+		)
+		var arm: TextureRect = TextureRect.new()
+		arm.name = "TileHoverCorner%d" % corner_index
+		arm.texture = arm_texture
+		arm.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		arm.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		arm.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		arm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		arm.visible = false
+		# The building ghost is added after the corners, so lift them above it;
+		# they are the tile marker and must stay readable through the ghost.
+		arm.z_index = 1
+		_cursor_layer.add_child(arm)
+		_cursor_markers.append(arm)
 	_cursor_preview = TextureRect.new()
 	_cursor_preview.name = "BuildingGhost"
 	_cursor_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -184,13 +201,13 @@ func _create_cursor_overlay() -> void:
 
 func set_map_build_cursor(outline_rect: Rect2, preview_rect: Rect2, is_valid: bool, atlas_tile_id: int, has_preview: bool) -> void:
 	if outline_rect.size == Vector2.ZERO:
-		_cursor_marker.visible = false
+		for arm: TextureRect in _cursor_markers:
+			arm.visible = false
 		_cursor_preview.visible = false
 		return
-	_cursor_marker.position = outline_rect.position
-	_cursor_marker.size = outline_rect.size
-	_cursor_marker.modulate = GOLD if is_valid else Color("#f07d78")
-	_cursor_marker.visible = true
+	# White brackets read as a neutral frame on every terrain; an illegal tile
+	# tints them red instead.
+	_place_hover_corners(outline_rect, Color(1.0, 1.0, 1.0, 1.0) if is_valid else Color("#ff8f88"))
 	if has_preview:
 		_cursor_preview.texture = _outlined_atlas_texture(atlas_tile_id)
 		_cursor_preview.position = preview_rect.position
@@ -199,6 +216,32 @@ func set_map_build_cursor(outline_rect: Rect2, preview_rect: Rect2, is_valid: bo
 		_cursor_preview.visible = true
 	else:
 		_cursor_preview.visible = false
+
+
+## Frames the hovered tile with its four outlined corner brackets, pulled
+## outward by HOVER_MARKER_SPREAD so they sit clear of the tile's own art.
+func _place_hover_corners(outline_rect: Rect2, color: Color) -> void:
+	var side: float = maxf(outline_rect.size.x, outline_rect.size.y)
+	# The bracket cell is 6 of the atlas cell's 18 pixels; draw each arm a
+	# little over a third of the tile so the outline stays crisp.
+	var arm_size: float = maxf(6.0, roundf(side * 0.36))
+	var spread: float = roundf(side * HOVER_MARKER_SPREAD)
+	var left: float = outline_rect.position.x - spread
+	var top: float = outline_rect.position.y - spread
+	var right: float = outline_rect.end.x + spread - arm_size
+	var bottom: float = outline_rect.end.y + spread - arm_size
+	var arm_positions: Array[Vector2] = [
+		Vector2(left, top),
+		Vector2(right, top),
+		Vector2(left, bottom),
+		Vector2(right, bottom),
+	]
+	for i: int in range(_cursor_markers.size()):
+		var arm: TextureRect = _cursor_markers[i]
+		arm.position = arm_positions[i]
+		arm.size = Vector2(arm_size, arm_size)
+		arm.modulate = color
+		arm.visible = true
 
 
 func _create_click_reticle() -> void:
