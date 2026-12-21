@@ -11,6 +11,10 @@ signal menu_requested
 
 const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
+# Our own 16x16 pipe sheet (cap, straight, elbow, cross, tee) used for the
+# resource-pipe overlay on the map and for the Pipe tool button's icon.
+const PIPE_TILES_PATH: String = "res://assets/pipes/pipe_tiles.png"
+const PIPE_ICON_REGION: Rect2 = Rect2(32.0, 0.0, 16.0, 16.0)
 const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
 const CLICK_RETICLE_SCRIPT: GDScript = preload("res://src/ui/click_reticle.gd")
 # Tile-hover marker: the four corner brackets live in the outlined 1-bit atlas
@@ -652,7 +656,11 @@ func _create_bottom_bar() -> void:
 		slot.add_theme_stylebox_override("hover", _flat(Color("#393140"), GOLD, 2, 32))
 		slot.add_theme_stylebox_override("pressed", _flat(Color("#463846"), GOLD, 2, 32))
 		_set_rect(slot, Rect2(548 + i * 81, 757, 74, 74))
-		var icon: TextureRect = _icon(int(entry["icon"]), Vector2(27, 27))
+		var icon: TextureRect = (
+			_pipe_icon(Vector2(27, 27))
+			if str(entry["name"]) == "Pipe"
+			else _icon(int(entry["icon"]), Vector2(27, 27))
+		)
 		slot.add_child(icon)
 		var key: Label = _label(str(entry["key"]), 10, TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
 		key.anchor_left = 0.0
@@ -824,6 +832,25 @@ func _label(caption: String, reference_size: int, color: Color, alignment: Horiz
 func _icon(tile_id: int, icon_size: Vector2) -> TextureRect:
 	var icon: TextureRect = TextureRect.new()
 	icon.texture = _atlas_texture(tile_id)
+	icon.custom_minimum_size = icon_size
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	icon.position = -icon_size * 0.5
+	icon.size = icon_size
+	return icon
+
+
+## The Pipe tool button shows the elbow from our own pipe sheet instead of a
+## Kenney tile, so the button matches the pipe segments it lays down.
+func _pipe_icon(icon_size: Vector2) -> TextureRect:
+	var icon: TextureRect = TextureRect.new()
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = load(PIPE_TILES_PATH) as Texture2D
+	texture.region = PIPE_ICON_REGION
+	icon.texture = texture
 	icon.custom_minimum_size = icon_size
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

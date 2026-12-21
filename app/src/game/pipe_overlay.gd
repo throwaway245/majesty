@@ -1,14 +1,14 @@
 extends Node2D
 
-const PIPE_SPRITE_SOURCE_ID: int = 1
-# Use the atlas row directly below the pipe-track set. These route-piece sprites
-# have no added 1px outline and share a clean, consistent stroke weight.
-# Kenney tiles 0160–0164: cap, straight, elbow, cross, and tee.
-const PIPE_END_CAP: Vector2i = Vector2i(13, 3)
-const PIPE_STRAIGHT: Vector2i = Vector2i(14, 3)
-const PIPE_ELBOW: Vector2i = Vector2i(15, 3)
-const PIPE_CROSS: Vector2i = Vector2i(16, 3)
-const PIPE_TEE: Vector2i = Vector2i(17, 3)
+# Pipe network tiles come from our own 16x16 pipe strip (assets/pipes/pipe_tiles.png),
+# registered as a dedicated TileSet atlas source by the overworld map.
+const PIPE_SPRITE_SOURCE_ID: int = 4
+# Tile coordinates in that strip, left to right: cap, straight, elbow, cross, tee.
+const PIPE_END_CAP: Vector2i = Vector2i(0, 0)
+const PIPE_STRAIGHT: Vector2i = Vector2i(1, 0)
+const PIPE_ELBOW: Vector2i = Vector2i(2, 0)
+const PIPE_CROSS: Vector2i = Vector2i(3, 0)
+const PIPE_TEE: Vector2i = Vector2i(4, 0)
 const RESOURCE_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-outlined-18.png"
 const RESOURCE_ATLAS_COLUMNS: int = 49
 const RESOURCE_ATLAS_STEP: int = 18
@@ -72,6 +72,11 @@ func _refresh_pipe_sprites() -> void:
 		_pipe_layer.set_cell(cell, PIPE_SPRITE_SOURCE_ID, sprite, transform)
 
 
+## Pipe tiles are picked by connection mask, best first:
+## cap -> straight (N/S) -> elbow -> tee -> straight (E/W) -> tee (inverse) ->
+## cross. The new sheet's straight and tee art mix horizontal and vertical
+## runs, so a mask that can be served by several pieces uses whichever comes
+## first in that order.
 func _sprite_for_mask(mask: int) -> Vector2i:
 	var degree: int = _bit_count(mask)
 	if degree <= 1:
@@ -82,13 +87,22 @@ func _sprite_for_mask(mask: int) -> Vector2i:
 		return PIPE_ELBOW
 	if degree == 3:
 		return PIPE_TEE
-	return PIPE_CROSS
+	if degree == 4:
+		return PIPE_CROSS
+	# Degree 0: an isolated segment. The cap art reads as a stub, so keep it.
+	return PIPE_END_CAP
 
 
 func _transform_for_mask(mask: int) -> int:
 	var degree: int = _bit_count(mask)
 	if degree <= 1:
-		if mask == DIR_EAST or mask == DIR_WEST:
+		# The pipe cap art is drawn opening to the south (rim on top, stem
+		# running off the bottom edge), so point the stem at its neighbour.
+		if mask == DIR_NORTH:
+			return ROTATE_180
+		if mask == DIR_EAST:
+			return ROTATE_270_CW
+		if mask == DIR_WEST:
 			return ROTATE_90_CW
 		return 0
 	if degree == 2:
@@ -96,7 +110,7 @@ func _transform_for_mask(mask: int) -> int:
 			return 0
 		if mask == (DIR_EAST | DIR_WEST):
 			return ROTATE_90_CW
-		# Atlas elbow 0113 exits right and down by default.
+		# The pipe elbow art exits east and south by default.
 		if mask == (DIR_EAST | DIR_SOUTH):
 			return 0
 		if mask == (DIR_SOUTH | DIR_WEST):
@@ -105,7 +119,7 @@ func _transform_for_mask(mask: int) -> int:
 			return ROTATE_180
 		return ROTATE_270_CW
 	if degree == 3:
-		# Atlas tee 0115 branches north, east and south by default.
+		# The pipe tee branches north, east and south by default.
 		if mask == (DIR_NORTH | DIR_EAST | DIR_SOUTH):
 			return 0
 		if mask == (DIR_EAST | DIR_SOUTH | DIR_WEST):

@@ -34,6 +34,7 @@ const ATLAS_SEPARATION: int = 1
 const BORDERLESS_SPRITE_SOURCE_ID: int = 1
 const OUTLINED_SPRITE_SOURCE_ID: int = 2
 const FOG_SOURCE_ID: int = 3
+const PIPE_TILES_SOURCE_ID: int = 4
 const OUTLINED_ATLAS_PATH: String = (
 	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-outlined-18.png"
 )
@@ -44,6 +45,8 @@ const DEFENSE_TOWER_REVEAL_RADIUS: int = 9
 const RESOURCE_NODE_REVEAL_RADIUS: int = 7
 const FOG_COLOR: Color = Color("#080a0e")
 const COLORED_ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored.png"
+const PIPE_TILES_PATH: String = "res://assets/pipes/pipe_tiles.png"
+const PIPE_TILE_COUNT: int = 5
 const TRANSPARENT_ATLAS_PATH: String = (
 	"res://assets/kenney-1bit-pack/Tilesheet/" + "colored-transparent.png"
 )
@@ -1067,6 +1070,7 @@ func _build_tile_set() -> TileSet:
 	result.add_source(_build_atlas_source(TRANSPARENT_ATLAS_PATH), BORDERLESS_SPRITE_SOURCE_ID)
 	result.add_source(_build_outlined_atlas_source(), OUTLINED_SPRITE_SOURCE_ID)
 	result.add_source(_build_fog_atlas_source(), FOG_SOURCE_ID)
+	result.add_source(_build_pipe_tiles_atlas_source(), PIPE_TILES_SOURCE_ID)
 	return result
 
 
@@ -1095,6 +1099,19 @@ func _build_outlined_atlas_source() -> TileSetAtlasSource:
 			var tile_data: TileData = atlas.get_tile_data(atlas_coordinates, 0)
 			# Let the 18px sprite overhang the 16px cell evenly on all sides.
 			tile_data.texture_origin = Vector2i(-1, -1)
+	return atlas
+
+
+func _build_pipe_tiles_atlas_source() -> TileSetAtlasSource:
+	# The pipe strip is our own 16x16 art (cap, straight, elbow, cross, tee),
+	# packed left to right in a single row.
+	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
+	atlas.texture = load(PIPE_TILES_PATH) as Texture2D
+	atlas.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
+	atlas.margins = Vector2i.ZERO
+	atlas.separation = Vector2i.ZERO
+	for tile_index: int in range(PIPE_TILE_COUNT):
+		atlas.create_tile(Vector2i(tile_index, 0))
 	return atlas
 
 
