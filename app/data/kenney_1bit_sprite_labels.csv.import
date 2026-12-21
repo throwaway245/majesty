@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c56c3n4d78bqy"
+
+[deps]
+
+files=["res://data/kenney_1bit_sprite_labels.row.translation", "res://data/kenney_1bit_sprite_labels.column.translation", "res://data/kenney_1bit_sprite_labels.merged.translation", "res://data/kenney_1bit_sprite_labels.merged.translation", "res://data/kenney_1bit_sprite_labels.merge.translation", "res://data/kenney_1bit_sprite_labels.merge.translation", "res://data/kenney_1bit_sprite_labels.name.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.visual.translation", "res://data/kenney_1bit_sprite_labels.visual.translation", "res://data/kenney_1bit_sprite_labels.merge.translation"]
+
+source_file="res://data/kenney_1bit_sprite_labels.csv"
+dest_files=["res://data/kenney_1bit_sprite_labels.row.translation", "res://data/kenney_1bit_sprite_labels.column.translation", "res://data/kenney_1bit_sprite_labels.merged.translation", "res://data/kenney_1bit_sprite_labels.merged.translation", "res://data/kenney_1bit_sprite_labels.merge.translation", "res://data/kenney_1bit_sprite_labels.merge.translation", "res://data/kenney_1bit_sprite_labels.name.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.model.translation", "res://data/kenney_1bit_sprite_labels.visual.translation", "res://data/kenney_1bit_sprite_labels.visual.translation", "res://data/kenney_1bit_sprite_labels.merge.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
