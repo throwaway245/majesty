@@ -101,6 +101,7 @@ func _ready() -> void:
 	_hud.connect("kingdom_transition_requested", Callable(self, "_open_kingdom_transition"))
 	_hud.connect("resource_spend_requested", Callable(_resource_economy, "spend"))
 	_hud.connect("click_power_changed", Callable(self, "_on_click_power_changed"))
+	_hud.connect("menu_requested", Callable(self, "_on_menu_requested"))
 	_wave_director.connect("gold_earned", Callable(self, "_on_gold_earned"))
 	_wave_director.connect("wave_status_changed", Callable(_hud, "set_wave_status"))
 	_wave_director.connect("wave_activity_changed", Callable(resource_logistics, "set_wave_active"))
@@ -109,6 +110,7 @@ func _ready() -> void:
 	_wave_director.connect("wave_started", Callable(self, "_on_wave_started"))
 	_wave_director.connect("wave_ended", Callable(self, "_on_wave_ended"))
 	_wave_director.call("configure", _overworld)
+	_restore_pending_save()
 	_add_2d_edge_aa_layer()
 
 	var transition_layer: CanvasLayer = CanvasLayer.new()
@@ -178,6 +180,90 @@ func _on_boss_defeated(hearts_lost: int) -> void:
 	_prestige_unlocked = true
 	_hearts_lost = hearts_lost
 	_hud.call("set_progression_unlocked", true)
+	_persist_run()
+
+
+func build_save_snapshot() -> Dictionary:
+	var wave_number: int = int(_wave_director.call("get_next_wave_number"))
+	return {
+		"kingdom": _kingdom_number,
+		"wave": wave_number,
+		"wave_total": int(_wave_director.call("get_total_waves")),
+		"hearts": _wave_director.call("get_hearts"),
+		"resources": _resource_economy.call("get_snapshot"),
+		"state": "in_progress",
+	}
+
+
+func _persist_run() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var snapshot: Dictionary = build_save_snapshot()
+	session.call("record_run", snapshot)
+	session.call("autosave", snapshot)
+	if _kingdom_number <= 1 and int(snapshot.get("wave", 0)) <= 1:
+		return
+	session.call("save_to_slot", snapshot)
+
+
+func _autosave() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var snapshot: Dictionary = build_save_snapshot()
+	session.call("record_run", snapshot)
+	session.call("autosave", snapshot)
+
+
+func _get_session() -> Node:
+	var tree: SceneTree = get_tree()
+	if tree == null or tree.root == null:
+		return null
+	return tree.root.get_node_or_null("Session")
+
+
+## Restores the kingdom handed over by the main menu, if any.
+func _restore_pending_save() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var document: Dictionary = session.call("take_pending_document") as Dictionary
+	if document.is_empty():
+		return
+	_kingdom_number = maxi(1, int(document.get("kingdom", 1)))
+	var saved_wave: int = maxi(0, int(document.get("wave", 0)))
+	if _kingdom_number > 1:
+		_wave_director.call("begin_next_kingdom", _kingdom_number)
+	elif saved_wave > 1:
+		# Resume mid-kingdom: the director keeps counting from the saved wave.
+		_wave_director.call("restore_progress", _kingdom_number, saved_wave, int(document.get("hearts", 3)))
+	var resources: Dictionary = document.get("resources", {}) as Dictionary
+	for resource_variant: Variant in resources.keys():
+		var resource_type: String = str(resource_variant)
+		var saved_amount: int = maxi(0, int(resources[resource_variant]))
+		var current_amount: int = int(_resource_economy.call("get_balance", resource_type))
+		var delta: int = saved_amount - current_amount
+		if delta > 0:
+			_resource_economy.call("add_resource", resource_type, delta)
+		elif delta < 0:
+			_resource_economy.call("spend", {resource_type: -delta})
+	var session_ref: Node = session
+	session_ref.set("active_slot_id", str(document.get("slot", session_ref.get("active_slot_id"))))
+	if _hud != null:
+		_hud.call("notify_kingdom_restored", _kingdom_number, saved_wave)
+
+
+func _on_menu_requested() -> void:
+	var session: Node = _get_session()
+	if session == null:
+		return
+	var snapshot: Dictionary = build_save_snapshot()
+	session.call("record_run", snapshot)
+	session.call("autosave", snapshot)
+	if _kingdom_number > 1 or int(snapshot.get("wave", 0)) > 1:
+		session.call("save_to_slot", snapshot)
+	session.call("open_main_menu")
 
 
 func _on_gold_earned(amount: int) -> void:
@@ -266,6 +352,7 @@ func _handle_world_click(world_position: Vector2) -> bool:
 
 
 func _on_wave_ended(_wave_number: int, _cleared: bool) -> void:
+	_autosave()
 	if _caravan_in_transit:
 		_overworld.call("return_trade_wagon")
 
@@ -288,6 +375,7 @@ func _on_voyage_requested() -> void:
 		_hud.call("notify_caravan_busy")
 		return
 	_kingdom_number += 1
+	_autosave()
 	_prestige_unlocked = false
 	_hearts_lost = 0
 	_wave_director.call("begin_next_kingdom", _kingdom_number)

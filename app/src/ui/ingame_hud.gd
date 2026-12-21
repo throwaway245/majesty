@@ -6,6 +6,8 @@ signal kingdom_transition_requested
 signal resource_spend_requested(costs: Dictionary)
 ## Fired whenever the "Click Power" upgrade changes the Keeper's click damage.
 signal click_power_changed(level: int)
+## Asked for when the player wants to leave the kingdom for the main menu.
+signal menu_requested
 
 const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
@@ -404,6 +406,11 @@ func _create_top_hud() -> void:
 	var kingdom: Button = _round_button("♛", Rect2(1502, 68, 39, 39))
 	kingdom.pressed.connect(func() -> void: kingdom_transition_requested.emit())
 
+	var main_menu: Button = _round_button("⌂", Rect2(1502, 116, 39, 39))
+	main_menu.name = "ReturnToMainMenu"
+	main_menu.tooltip_text = "Save this kingdom and return to the main menu"
+	main_menu.pressed.connect(func() -> void: menu_requested.emit())
+
 	var emblem: Button = Button.new()
 	emblem.text = "⚓"
 	emblem.focus_mode = Control.FOCUS_NONE
@@ -635,6 +642,7 @@ func _create_bottom_bar() -> void:
 	end_kingdom.pressed.connect(func() -> void: kingdom_transition_requested.emit())
 	_set_rect(end_kingdom, Rect2(1292, 842, 248, 34))
 	add_child(end_kingdom)
+
 	_create_status_label()
 
 
@@ -895,6 +903,14 @@ func set_progression_unlocked(unlocked: bool) -> void:
 		_create_selected_status_if_needed()
 		_selected_status.text = "Final boss defeated · prestige and next kingdom unlocked"
 		_selected_status.add_theme_color_override("font_color", GOLD)
+
+
+func notify_kingdom_restored(kingdom_number: int, wave_number: int) -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = "Kingdom %d restored · wave %d / 15 · click a raider to strike" % [
+		kingdom_number, wave_number,
+	]
+	_selected_status.add_theme_color_override("font_color", GOLD)
 
 
 func notify_kingdom_started(kingdom_number: int) -> void:

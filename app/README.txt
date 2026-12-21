@@ -16,6 +16,12 @@ Linux/macOS: from the repository root run ./app/run.sh.
 Project checks on Linux/macOS: bash app/check.sh. The checks use Godot's native
 headless script runner; no third-party test add-on is required.
 
+The game opens on the main menu: Continue game (resumes the newest save),
+New game, Load game (a list of every saved kingdom, with delete), and Quit
+game. Saves live in user://saves/ as JSON (autosave plus three manual slots);
+the game autosaves at the end of each wave and when you return to the menu
+with the round house button in the top-right corner of the HUD.
+
 Controls: WASD or arrow keys pan the camera; mouse wheel or +/- zoom.
 Left click a raider to strike it for click-power damage, and left click a
 terrain resource on the right-hand side of the level (tree, boulder, iron or

@@ -82,8 +82,8 @@ his-hungry-majesty/
 ├── gameplay-mock.png       # gameplay mock (three-zone UI)
 ├── project.godot           # Godot 4.8 project (planned)
 ├── src/                    # all game code — code-only node construction
-│   ├── main.gd             # entrypoint: builds the whole game tree
-│   ├── core/               # game loop, save, events, config
+│   ├── main.gd             # gameplay scene: builds the whole game tree
+│   ├── core/               # save slots, session service, events, config
 │   ├── domain/             # economy, heart/intake, combat sim, relics
 │   ├── world/              # procedural valley generation, tiles, carts
 │   └── ui/                 # HUD, panels, the king's grumble-feed
@@ -91,6 +91,25 @@ his-hungry-majesty/
 ├── assets/                 # sprites, audio, fonts (planned)
 └── docs/                   # future: ADRs, balance sheets
 ```
+
+## 🖥 Main menu
+
+The boot logo hands off to the **main menu**: a single pixel-art wallpaper behind a
+code-built UI in the same visual language as the in-game screens (dark panels, gold
+trim, red primaries, left icon rail, right-hand save cards).
+
+- **Continue game** — resumes the newest save on disk (auto save or manual slot); disabled with a hint until a kingdom exists.
+- **New game** — starts Kingdom 1 in the next free manual slot, after a confirmation when a save would be replaced.
+- **Load game** — lists every saved kingdom (auto save + slots 1–3) with kingdom, wave, hearts, play time and stamp; load or delete any of them.
+- **Quit game** — leaves the game.
+
+Saves are JSON documents under `user://saves/` (`autosave` + three rotating manual slots). The game
+autosaves at the end of every wave, on boss defeat, and whenever you press **⌂ (Main menu)** in the
+top-right of the HUD; saved resource stores, hearts and wave progress are restored on the way back in.
+
+![Main menu](docs/main-menu.png)
+
+*Empty profile (Continue/Load disabled) · a saved kingdom · the Load list · the New Game confirmation:* `docs/main-menu.png`, `docs/main-menu-save.png`, `docs/main-menu-load.png`, `docs/main-menu-confirm.png`
 
 ## 🚀 Getting started
 
