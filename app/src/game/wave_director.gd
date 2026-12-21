@@ -101,6 +101,24 @@ func get_total_waves() -> int:
 	return TOTAL_WAVES
 
 
+## Living, spawned enemies — the set the Keeper can click to strike.
+func get_live_enemies() -> Array:
+	var live: Array = []
+	for enemy: Variant in _enemies:
+		if not is_instance_valid(enemy):
+			continue
+		if not bool(enemy.get("is_alive")):
+			continue
+		if (enemy as Node).is_queued_for_deletion():
+			continue
+		live.append(enemy)
+	return live
+
+
+func get_active_enemy_count() -> int:
+	return get_live_enemies().size()
+
+
 func get_next_wave_number() -> int:
 	return _wave_number if _retry_wave else mini(_wave_number + 1, TOTAL_WAVES)
 

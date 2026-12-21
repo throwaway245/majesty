@@ -4,10 +4,17 @@ signal building_selected(building_name: String, atlas_tile_id: int)
 signal start_wave_requested
 signal kingdom_transition_requested
 signal resource_spend_requested(costs: Dictionary)
+## Fired whenever the "Click Power" upgrade changes the Keeper's click damage.
+signal click_power_changed(level: int)
 
 const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
+const CLICK_RETICLE_SCRIPT: GDScript = preload("res://src/ui/click_reticle.gd")
+const COLOR_RETICLE_STRIKE: Color = Color("#e8726c")
+const COLOR_RETICLE_GATHER: Color = Color("#c2a66d")
+const FLOATING_TEXT_LIFETIME: float = 0.85
+const FLOATING_TEXT_RISE: float = 38.0
 const ATLAS_STEP: int = 17
 const CELL_SIZE: int = 16
 const ATLAS_COLUMNS: int = 49
@@ -54,6 +61,12 @@ var _cursor_preview: TextureRect
 var _upgrade_level: int = 0
 var _upgrade_cost: int = 50
 var _tutorial_collapsed: bool = false
+var _click_reticle: Control
+var _floating_layer: Control
+var _floating_labels: Array[Dictionary] = []
+var _last_gather_caption: String = ""
+var _resource_hover: Dictionary = {}
+var _enemy_hover: Dictionary = {}
 
 
 func _ready() -> void:
@@ -61,6 +74,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_create_cursor_overlay()
+	_create_click_reticle()
 	_create_top_hud()
 	_create_left_navigation()
 	_create_upgrade_panel()
@@ -169,6 +183,171 @@ func set_map_build_cursor(outline_rect: Rect2, preview_rect: Rect2, is_valid: bo
 		_cursor_preview.visible = true
 	else:
 		_cursor_preview.visible = false
+
+
+func _create_click_reticle() -> void:
+	_click_reticle = CLICK_RETICLE_SCRIPT.new() as Control
+	_click_reticle.name = "ClickReticleOverlay"
+	add_child(_click_reticle)
+	_floating_layer = Control.new()
+	_floating_layer.name = "FloatingGatherText"
+	_floating_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_floating_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_floating_layer.z_index = 121
+	add_child(_floating_layer)
+	set_process(true)
+
+
+## The overworld reports a terrain resource under the cursor (or clears it).
+func set_resource_hover(
+	has_target: bool,
+	screen_center: Vector2,
+	screen_radius: float,
+	resource_type: String,
+	caption: String,
+	tint: Color
+) -> void:
+	_resource_hover = {} if not has_target else {
+		"screen_center": screen_center,
+		"screen_radius": screen_radius,
+		"resource_type": resource_type,
+		"caption": caption,
+		"tint": tint,
+	}
+	_refresh_click_reticle()
+
+
+## Called every frame from main.gd with the enemy under the cursor (or {}).
+func set_enemy_hover(payload: Dictionary) -> void:
+	_enemy_hover = payload.duplicate()
+	_refresh_click_reticle()
+
+
+## Enemy strikes win the reticle when both are somehow under the cursor.
+func _refresh_click_reticle() -> void:
+	if _click_reticle == null:
+		return
+	if not _enemy_hover.is_empty():
+		_click_reticle.call(
+			"present",
+			_enemy_hover.get("screen_center", Vector2.ZERO) as Vector2,
+			maxf(10.0, float(_enemy_hover.get("screen_radius", 10.0)) + 4.0),
+			COLOR_RETICLE_STRIKE,
+			str(_enemy_hover.get("caption", ""))
+		)
+		return
+	if not _resource_hover.is_empty():
+		var tint: Color = _resource_hover.get("tint", COLOR_RETICLE_GATHER) as Color
+		_click_reticle.call(
+			"present",
+			_resource_hover.get("screen_center", Vector2.ZERO) as Vector2,
+			maxf(9.0, float(_resource_hover.get("screen_radius", 10.0)) + 3.0),
+			tint.lerp(COLOR_RETICLE_GATHER, 0.25),
+			str(_resource_hover.get("caption", ""))
+		)
+		return
+	_click_reticle.call("clear")
+
+
+func notify_enemy_struck(result: Dictionary) -> void:
+	_create_selected_status_if_needed()
+	var damage: int = int(result.get("damage", 0))
+	if bool(result.get("killed", false)):
+		var reward: int = int(result.get("reward", 25))
+		_selected_status.text = "Raider down!  -%d HP  ·  +%d gold" % [damage, reward]
+		_selected_status.add_theme_color_override("font_color", GREEN)
+	else:
+		_selected_status.text = str(
+			"Strike!  -%d HP  ·  enemy %d / %d" % [
+				damage, int(result.get("health", 0)), int(result.get("max_health", 1)),
+			]
+		)
+		_selected_status.add_theme_color_override("font_color", COLOR_RETICLE_STRIKE)
+	var at: Vector2 = result.get("position", Vector2.ZERO) as Vector2
+	_spawn_floating_text(
+		_get_viewport_point(at), "-%d" % damage, COLOR_RETICLE_STRIKE
+	)
+
+
+func notify_resource_gathered(resource_type: String, amount: int, at: Vector2) -> void:
+	_create_selected_status_if_needed()
+	_last_gather_caption = "+%d %s gathered  ·  Click Power %d" % [
+		amount, resource_type, _click_damage()
+	]
+	_selected_status.text = _last_gather_caption
+	_selected_status.add_theme_color_override("font_color", GOLD)
+	_spawn_floating_text(
+		_get_viewport_point(at), "+%d %s" % [amount, resource_type], COLOR_RETICLE_GATHER
+	)
+	_flash_store_chip(resource_type)
+
+
+func notify_wave_started_for_clicks() -> void:
+	_create_selected_status_if_needed()
+	_selected_status.text = "Enemies incoming · click a raider to strike it for %d damage" % _click_damage()
+	_selected_status.add_theme_color_override("font_color", COLOR_RETICLE_STRIKE)
+
+
+func _click_damage() -> int:
+	return clampi(1 + _upgrade_level, 1, 8)
+
+
+## Screen point for a world position, using the live camera transform.
+func _get_viewport_point(world_position: Vector2) -> Vector2:
+	var viewport: Viewport = get_viewport()
+	if viewport == null:
+		return world_position
+	return viewport.get_canvas_transform() * world_position
+
+
+func _spawn_floating_text(at: Vector2, caption: String, color: Color) -> void:
+	if _floating_layer == null:
+		return
+	var label: Label = Label.new()
+	label.text = caption
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", color.lightened(0.3))
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.z_index = 2
+	_floating_layer.add_child(label)
+	label.reset_size()
+	label.position = at - Vector2(label.size.x * 0.5, 8.0)
+	_floating_labels.append({
+		"label": label,
+		"elapsed": 0.0,
+		"origin": label.position,
+	})
+
+
+func _process(delta: float) -> void:
+	if _floating_labels.is_empty():
+		return
+	for index: int in range(_floating_labels.size() - 1, -1, -1):
+		var entry: Dictionary = _floating_labels[index]
+		var label: Label = entry["label"] as Label
+		if not is_instance_valid(label):
+			_floating_labels.remove_at(index)
+			continue
+		var elapsed: float = float(entry["elapsed"]) + delta
+		entry["elapsed"] = elapsed
+		var ratio: float = clampf(elapsed / FLOATING_TEXT_LIFETIME, 0.0, 1.0)
+		var origin: Vector2 = entry["origin"] as Vector2
+		label.position = origin - Vector2(0.0, FLOATING_TEXT_RISE * ratio)
+		label.modulate = Color(1, 1, 1, 1.0 - ratio * ratio)
+		_floating_labels[index] = entry
+		if ratio >= 1.0:
+			label.queue_free()
+			_floating_labels.remove_at(index)
+
+
+func _flash_store_chip(resource_type: String) -> void:
+	var label: Label = _resource_labels.get(resource_type) as Label
+	if label == null:
+		return
+	label.add_theme_color_override("font_color", GOLD.lightened(0.45))
 
 
 func _create_top_hud() -> void:
@@ -330,7 +509,7 @@ func _create_tutorial_panel() -> void:
 	mission.custom_minimum_size.x = 170.0
 	mission.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(mission)
-	var controls: Label = _label("Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to connect them to a castle bridge. Gather during waves; bank only when connected.", 11, TEXT)
+	var controls: Label = _label("Click a raider to strike it for damage. Click trees, boulders, ore or water on the right-hand side to gather them into your stores. Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to connect them to a castle bridge.", 11, TEXT)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.custom_minimum_size.x = 170.0
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -638,7 +817,12 @@ func _format_gold() -> String:
 func _refresh_upgrade_button() -> void:
 	if _upgrade_button == null:
 		return
-	_upgrade_button.text = "✦  Click Power %s\n+1 attack damage                %d" % [_roman(_upgrade_level + 1), _upgrade_cost]
+	_upgrade_button.text = "✦  Click Power %s\n+1 strike & gather              %d" % [
+		_roman(_upgrade_level + 1), _upgrade_cost,
+	]
+	_upgrade_button.tooltip_text = (
+		"Each level adds +1 to every click: more damage per strike, more units per gather."
+	)
 
 
 func _buy_click_upgrade() -> void:
@@ -651,7 +835,11 @@ func _buy_click_upgrade() -> void:
 	_upgrade_cost += 25
 	_refresh_resource_labels()
 	_refresh_upgrade_button()
-	_show_notice("Upgrade purchased", "Click Power increased · Attack +1")
+	click_power_changed.emit(_upgrade_level)
+	_show_notice(
+		"Upgrade purchased",
+		"Click Power increased · strike and gather now %d per click" % _click_damage()
+	)
 
 
 func _roman(value: int) -> String:

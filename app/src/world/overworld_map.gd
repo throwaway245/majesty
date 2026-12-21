@@ -12,6 +12,17 @@ signal build_cursor_changed(
 	atlas_tile_id: int,
 	has_preview: bool
 )
+## Emitted when a click gathers from a terrain resource node.
+signal resource_gathered(resource_type: String, amount: int, at: Vector2)
+## Emitted when the cursor hovers (or leaves) a clickable terrain resource.
+signal resource_hover_changed(
+	has_target: bool,
+	screen_center: Vector2,
+	screen_radius: float,
+	resource_type: String,
+	caption: String,
+	tint: Color
+)
 
 const TILE_SIZE: int = 16
 const MAP_COLUMNS: int = 128
@@ -89,6 +100,20 @@ const PIPE_DIRECTIONS: Array[Vector2i] = [
 	Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
 ]
 const PIPE_OVERLAY_SCRIPT: GDScript = preload("res://src/game/pipe_overlay.gd")
+const RESOURCE_NODE_SCRIPT: GDScript = preload("res://src/game/resource_node.gd")
+# Clickable terrain resources sit on the eastern (industry) side of the level.
+const RESOURCE_NODE_TINTS: Dictionary = {
+	"wood": Color("#ffffff"),
+	"stone": Color("#d3dae0"),
+	"food": Color("#ffd98f"),
+	"iron": Color("#aeb9c2"),
+	"gold": Color("#ffe17a"),
+	"water": Color("#8fd6ef"),
+}
+const RESOURCE_NODE_FOREST_TILES: Array[int] = [0, 1, 2, 3, 4, 5]
+# Keep a clear rim around the valley mouth and the trade road so clicks near
+# the bridge always belong to the bridge.
+const RESOURCE_NODE_EXCLUSION_ROWS: int = 1
 
 const DIR_NORTH: int = 1
 const DIR_EAST: int = 2
@@ -128,6 +153,12 @@ var _resource_economy: Node
 var _castle_hearts_label: Label
 var _trade_wagon: Node2D
 var _trade_wagon_tween: Tween
+var _click_command: RefCounted
+var _enemy_targeting: Node2D
+var _resource_nodes: Array[Node2D] = []
+var _resource_node_lookup: Dictionary = {}
+var _hovered_resource_node: Node2D
+var _resource_nodes_built: bool = false
 
 
 func _ready() -> void:
@@ -163,10 +194,290 @@ func _ready() -> void:
 	_pipe_overlay.call("set_network", _pipe_cells, _pipe_packets)
 	_create_castle_hearts_display()
 	_create_trade_wagon()
+	_place_resource_nodes()
 
 
 func configure_economy(economy: Node) -> void:
 	_resource_economy = economy
+
+
+func configure_click_command(click_command: RefCounted) -> void:
+	_click_command = click_command
+
+
+## Lets build placement yield to the click verbs when the cursor is over a
+## raider, so a click on an enemy always strikes instead of laying a building.
+func configure_enemy_targeting(targeting: Node2D) -> void:
+	_enemy_targeting = targeting
+
+
+func get_click_command() -> RefCounted:
+	return _click_command
+
+
+func get_resource_nodes() -> Array[Node2D]:
+	return _resource_nodes
+
+
+## Registers one clickable terrain resource. Each node is a plain Node2D with a
+## child sprite; its pick radius is measured from the node's center.
+func _register_resource_node(resource_type: String, cell: Vector2i, sprite: Sprite2D) -> Node2D:
+	var node: Node2D = RESOURCE_NODE_SCRIPT.new() as Node2D
+	var tint: Color = RESOURCE_NODE_TINTS.get(resource_type, Color.WHITE) as Color
+	node.name = "%sNode_%d_%d" % [resource_type.capitalize(), cell.x, cell.y]
+	node.set("resource_type", resource_type)
+	node.call("configure_node", resource_type, TILE_SIZE, tint)
+	node.position = _ground_layer.to_global(_ground_layer.map_to_local(cell))
+	node.z_index = 7
+	add_child(node)
+	node.call("register_visual", sprite)
+	_resource_node_lookup[cell] = node
+	_resource_nodes.append(node)
+	return node
+
+
+## Re-homes an existing deposit sprite onto a clickable node so the art on the
+## map and the clickable resource are the same object.
+func _adopt_deposit_sprite(resource_type: String, cell: Vector2i, sprite: Sprite2D) -> Node2D:
+	var node: Node2D = _register_resource_node(resource_type, cell, sprite)
+	sprite.get_parent().remove_child(sprite)
+	sprite.position = Vector2.ZERO
+	node.add_child(sprite)
+	return node
+
+
+func _place_resource_nodes() -> void:
+	if _resource_nodes_built:
+		return
+	_resource_nodes_built = true
+	_adopt_existing_deposits()
+	_place_valley_common_nodes()
+	_place_meadow_and_water_nodes()
+	_place_valley_reserve_nodes()
+
+
+## Iron and gold outcrops are already sprites on the map; make them clickable.
+func _adopt_existing_deposits() -> void:
+	for resource_type: String in ["iron", "gold"]:
+		var prefix: String = "%sDeposit_" % resource_type.capitalize()
+		for child: Node in get_children():
+			if not (child is Sprite2D) or not child.name.begins_with(prefix):
+				continue
+			var sprite: Sprite2D = child as Sprite2D
+			var cell: Vector2i = _ground_layer.local_to_map(_ground_layer.to_local(sprite.position))
+			_adopt_deposit_sprite(resource_type, cell, sprite)
+
+
+## Places a clickable node over existing map art (trees, boulders, water).
+func _place_node_over_scenery(
+	resource_type: String, cell: Vector2i, atlas_texture: AtlasTexture, scale_factor: float
+) -> Node2D:
+	if _resource_nodes_built and _resource_node_lookup.has(cell):
+		return _resource_node_lookup[cell] as Node2D
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.name = "%sScenery" % resource_type.capitalize()
+	sprite.texture = atlas_texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2(scale_factor, scale_factor)
+	var node: Node2D = _register_resource_node(resource_type, cell, sprite)
+	node.add_child(sprite)
+	_reveal_around(cell, 2)
+	return node
+
+
+func _place_valley_common_nodes() -> void:
+	# A handful of hand-placed anchors keep the important valleys clickable; the
+	# rest of the nodes are picked from the actual tree/rock/water art below.
+	_place_configured_tree_nodes()
+	_place_configured_rock_nodes()
+
+
+func _place_configured_tree_nodes() -> void:
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var placed: int = 0
+	for cell_y: int in range(RESOURCE_VALLEY_BOUNDS.position.y + 2, RESOURCE_VALLEY_BOUNDS.position.y + RESOURCE_VALLEY_BOUNDS.size.y - 2):
+		for cell_x: int in range(RESOURCE_VALLEY_BOUNDS.position.x + 2, RESOURCE_VALLEY_BOUNDS.position.x + RESOURCE_VALLEY_BOUNDS.size.x - 2):
+			if placed >= 8:
+				return
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if not _is_clickable_tree_cell(cell):
+				continue
+			var texture: AtlasTexture = _outlined_atlas_texture(atlas, _flora_layer.get_cell_atlas_coords(cell))
+			_place_node_over_scenery("wood", cell, texture, 1.0)
+			placed += 1
+
+
+func _place_configured_rock_nodes() -> void:
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var placed: int = 0
+	for cell_y: int in range(RESOURCE_VALLEY_BOUNDS.position.y + 1, RESOURCE_VALLEY_BOUNDS.position.y + RESOURCE_VALLEY_BOUNDS.size.y - 1):
+		for cell_x: int in range(RESOURCE_VALLEY_BOUNDS.position.x + 1, RESOURCE_VALLEY_BOUNDS.position.x + RESOURCE_VALLEY_BOUNDS.size.x - 1):
+			if placed >= 8:
+				return
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if not _is_clickable_rock_cell(cell):
+				continue
+			var texture: AtlasTexture = _outlined_atlas_texture(atlas, _wall_layer.get_cell_atlas_coords(cell))
+			_place_node_over_scenery("stone", cell, texture, 1.0)
+			placed += 1
+
+
+func _place_meadow_and_water_nodes() -> void:
+	# Food groves and water wells are denser near the terrace edge so the
+	# player always has a clickable node in view while building.
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var meadow_cells: Array[Vector2i] = _collect_meadow_tree_cells()
+	for meadow_index: int in range(mini(6, meadow_cells.size())):
+		var cell: Vector2i = meadow_cells[meadow_index]
+		var texture: AtlasTexture = _outlined_atlas_texture(atlas, _flora_layer.get_cell_atlas_coords(cell))
+		_place_node_over_scenery("food", cell, texture, 1.0)
+	var water_cells: Array[Vector2i] = _collect_water_cells()
+	for water_index: int in range(mini(4, water_cells.size())):
+		var cell: Vector2i = water_cells[water_index]
+		var texture: AtlasTexture = _outlined_atlas_texture(atlas, _water_layer.get_cell_atlas_coords(cell))
+		_place_node_over_scenery("water", cell, texture, 1.0)
+
+
+func _place_valley_reserve_nodes() -> void:
+	# Fallback anchors in case the valley is sparse: a few guaranteed nodes so
+	# the feature is always demonstrable on the test map.
+	if _resource_node_lookup.is_empty():
+		var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+		var fallback_cells: Array[Vector2i] = [
+			Vector2i(72, 44), Vector2i(79, 47), Vector2i(86, 51)
+		]
+		for cell: Vector2i in fallback_cells:
+			var texture: AtlasTexture = _outlined_atlas_texture(atlas, FOREST_TREE_TILES[0])
+			_place_node_over_scenery("wood", cell, texture, 1.0)
+
+
+func _is_clickable_tree_cell(cell: Vector2i) -> bool:
+	if _resource_node_lookup.has(cell) or _is_resource_deposit_cell(cell):
+		return false
+	if cell.y == CASTLE_CENTER.y and cell.x <= RESOURCE_VALLEY_BOUNDS.position.x + 6:
+		return false
+	if _flora_layer.get_cell_source_id(cell) != OUTLINED_SPRITE_SOURCE_ID:
+		return false
+	return FOREST_TREE_TILES.has(_flora_layer.get_cell_atlas_coords(cell))
+
+
+func _is_clickable_rock_cell(cell: Vector2i) -> bool:
+	if _resource_node_lookup.has(cell) or _is_resource_deposit_cell(cell):
+		return false
+	if cell.y == CASTLE_CENTER.y and cell.x <= RESOURCE_VALLEY_BOUNDS.position.x + 6:
+		return false
+	if _wall_layer.get_cell_source_id(cell) != OUTLINED_SPRITE_SOURCE_ID:
+		return false
+	var atlas_cell: Vector2i = _wall_layer.get_cell_atlas_coords(cell)
+	return MOUNTAIN_TILES.has(atlas_cell) or atlas_cell == BOULDER_CLUSTER
+
+
+func _collect_meadow_tree_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var valley_left: int = RESOURCE_VALLEY_BOUNDS.position.x
+	for cell_y: int in range(CASTLE_CENTER.y - 9, CASTLE_CENTER.y - 3):
+		for cell_x: int in range(valley_left - 1, valley_left + 6):
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if _resource_node_lookup.has(cell):
+				continue
+			if _flora_layer.get_cell_source_id(cell) != OUTLINED_SPRITE_SOURCE_ID:
+				continue
+			if not FOREST_TREE_TILES.has(_flora_layer.get_cell_atlas_coords(cell)):
+				continue
+			cells.append(cell)
+	return cells
+
+
+func _collect_water_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var valley_left: int = RESOURCE_VALLEY_BOUNDS.position.x
+	for cell_y: int in range(CASTLE_CENTER.y + 4, CASTLE_CENTER.y + 11):
+		for cell_x: int in range(valley_left - 1, valley_left + 8):
+			var cell: Vector2i = Vector2i(cell_x, cell_y)
+			if _resource_node_lookup.has(cell):
+				continue
+			if _water_layer.get_cell_source_id(cell) < 0:
+				continue
+			cells.append(cell)
+	return cells
+
+
+func _outlined_atlas_texture(atlas: Texture2D, atlas_cell: Vector2i) -> AtlasTexture:
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = atlas
+	texture.region = Rect2(float(atlas_cell.x * 18), float(atlas_cell.y * 18), 18.0, 18.0)
+	return texture
+
+
+func get_resource_node_at(world_position: Vector2) -> Node2D:
+	if _resource_nodes.is_empty():
+		return null
+	var best_node: Node2D = null
+	var best_ratio: float = INF
+	for node_variant: Variant in _resource_nodes:
+		var node: Node2D = node_variant as Node2D
+		if not is_instance_valid(node):
+			continue
+		if not bool(node.call("contains_point", world_position)):
+			continue
+		var radius: float = float(node.get("hit_radius"))
+		var ratio: float = node.global_position.distance_to(world_position) / maxf(1.0, radius)
+		if ratio < best_ratio:
+			best_ratio = ratio
+			best_node = node
+	return best_node
+
+
+## Applies a click on the terrain. Returns the amount gathered (0 if nothing).
+func gather_resource_at(world_position: Vector2) -> int:
+	var node: Node2D = get_resource_node_at(world_position)
+	if node == null:
+		return 0
+	var resource_type: String = str(node.get("resource_type"))
+	var yield_amount: int = 1
+	if _click_command != null:
+		yield_amount = int(_click_command.call("get_gather_yield", resource_type))
+	var gathered: int = int(node.call("harvest", yield_amount))
+	if gathered <= 0:
+		return 0
+	if _resource_economy != null:
+		_resource_economy.call("add_resource", resource_type, gathered)
+	resource_gathered.emit(resource_type, gathered, node.global_position)
+	return gathered
+
+
+## Keeps the resource hover reticle in sync with the cursor.
+func _update_resource_hover() -> void:
+	var target: Node2D = null
+	var viewport_position: Vector2 = get_viewport().get_mouse_position()
+	if Rect2(Vector2.ZERO, get_viewport_rect().size).has_point(viewport_position):
+		target = get_resource_node_at(get_global_mouse_position())
+	if target == _hovered_resource_node:
+		if target != null:
+			_reemit_resource_hover(target)
+		return
+	_hovered_resource_node = target
+	if target == null:
+		resource_hover_changed.emit(false, Vector2.ZERO, 0.0, "", "", Color.WHITE)
+		return
+	_reemit_resource_hover(target)
+
+
+func _reemit_resource_hover(node: Node2D) -> void:
+	var resource_type: String = str(node.get("resource_type"))
+	var radius_px: float = float(node.get("hit_radius"))
+	var camera_scale: float = _get_viewport_camera_scale()
+	var screen_center: Vector2 = get_viewport().get_canvas_transform() * node.global_position
+	var tint: Color = RESOURCE_NODE_TINTS.get(resource_type, Color.WHITE) as Color
+	var caption: String = str(node.call("describe_hover"))
+	resource_hover_changed.emit(
+		true, screen_center, radius_px * camera_scale, resource_type, caption, tint
+	)
+
+
+func _get_viewport_camera_scale() -> float:
+	var canvas_transform: Transform2D = get_viewport().get_canvas_transform()
+	return maxf(0.001, canvas_transform.get_scale().x)
 
 
 func _create_castle_hearts_display() -> void:
@@ -308,6 +619,17 @@ func _get_defense_route_waypoints() -> Array[Vector2i]:
 
 func _process(_delta: float) -> void:
 	_update_build_cursor()
+	_update_resource_hover()
+
+
+## Build placement must yield when the click is meant for a click verb.
+func _is_click_verb_target() -> bool:
+	var world_position: Vector2 = get_global_mouse_position()
+	if get_resource_node_at(world_position) != null:
+		return true
+	if _enemy_targeting != null:
+		return not (_enemy_targeting.call("find_enemy_at", world_position) as Dictionary).is_empty()
+	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -326,6 +648,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if _selected_building_name.is_empty():
+		return
+	if event is InputEventMouseButton and _is_click_verb_target():
+		# A click on a raider or a terrain resource is a strike/gather click;
+		# the build tool stays armed but does not consume the click.
 		return
 	var cell: Vector2i = _get_mouse_map_cell()
 	if _selected_building_name == "Pipe":
@@ -355,6 +681,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	_place_building(cell, _selected_building_atlas_cell)
 	building_placed.emit(_selected_building_name, cell)
 	_update_build_cursor()
+	get_viewport().set_input_as_handled()
 
 
 func _building_costs(building_name: String) -> Dictionary:
@@ -401,6 +728,8 @@ func _place_pipe_at(cell: Vector2i, is_drag: bool = false) -> void:
 	building_placed.emit("Pipe", cell)
 	pipe_placed.emit(cell)
 	_update_build_cursor()
+	if not is_drag:
+		get_viewport().set_input_as_handled()
 
 
 func set_selected_building(building_name: String, atlas_tile_id: int) -> void:
@@ -424,6 +753,11 @@ func _update_build_cursor() -> void:
 
 	var cell: Vector2i = _get_mouse_map_cell()
 	if not _revealed_cell_lookup.has(cell):
+		_clear_build_cursor()
+		return
+	if _selected_building_name.is_empty() and _is_click_verb_target():
+		# The click reticle owns the cursor while it is over a raider or a
+		# terrain resource; the tile outline would only double-draw it.
 		_clear_build_cursor()
 		return
 

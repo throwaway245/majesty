@@ -17,5 +17,9 @@ Project checks on Linux/macOS: bash app/check.sh. The checks use Godot's native
 headless script runner; no third-party test add-on is required.
 
 Controls: WASD or arrow keys pan the camera; mouse wheel or +/- zoom.
+Left click a raider to strike it for click-power damage, and left click a
+terrain resource on the right-hand side of the level (tree, boulder, iron or
+gold outcrop, water) to gather it straight into the royal stores. Clicking a
+raider or a resource always wins over build placement.
 The overworld's visible content is built only from grid-aligned 16x16 tiles
 from the Kenney 1-Bit Pack. Nodes and TileMapLayers are created in GDScript.

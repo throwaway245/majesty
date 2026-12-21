@@ -46,6 +46,7 @@ Every cycle ends in **Moving Day**: the king renders his verdict — *"The morni
 
 - **Two views, one world** — build in The Wilds, watch your wall fight in The Field; no downtime, no timers, no waiting.
 - **The Intake Rule** — one simple rule generates all the strategy: process *before* the pantry, or don't.
+- **Click verbs** — click a raider to strike it, click a terrain resource on the eastern side of the valley to gather it straight into the stores. One "Click Power" upgrade strengthens both.
 - **Moving Day prestige** — lose everything, keep everything that matters: **Embers** (royal essence) pour into the **Ember Tree** (~28 nodes, 4 branches), and the next valley is visibly grander.
 - **Heart Levels 1→10** — the run-local core progression, from *Kindled Ember* to **The Perfect Palace**. Reach level 10 for the first time and the game ends the only way it can: the Final Feast, and the verdict *"…fine. This is home."*
 - **Relics** — 45 collectible artifacts, given randomly (*you know you get one, but not which one*) from ruin caches, boss kills, and the Royal Grocer. Permanent, codex-tracked, duplicate-proof.
