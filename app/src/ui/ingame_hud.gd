@@ -573,7 +573,7 @@ func _create_tutorial_panel() -> void:
 	mission.custom_minimum_size.x = 170.0
 	mission.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(mission)
-	var controls: Label = _label("Click a raider to strike it for damage. Click trees, boulders, ore or water on the right-hand side to gather them into your stores. Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to connect them to a castle bridge.", 11, TEXT)
+	var controls: Label = _label("Click a raider to strike it for damage. Click trees, boulders, ore or water on the right-hand side to gather them into your stores. Gatherers need nearby trees, rock, fertile ground, or water. Select Pipe (6) to connect them to the red pipe intake at the castle bridge.", 11, TEXT)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.custom_minimum_size.x = 170.0
 	controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -914,7 +914,7 @@ func _roman(value: int) -> String:
 func _select_building(building_name: String, atlas_id: int) -> void:
 	_create_selected_status_if_needed()
 	if building_name == "Pipe":
-		_selected_status.text = "Pipe selected · join segments to a castle bridge"
+		_selected_status.text = "Pipe selected · join segments to the red intake at the castle bridge"
 	else:
 		_selected_status.text = "Selected: " + building_name
 	_selected_status.add_theme_color_override("font_color", GOLD)

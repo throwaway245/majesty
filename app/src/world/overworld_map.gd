@@ -110,10 +110,11 @@ const GOLD_RESOURCE_CELLS: Array[Vector2i] = [
 	Vector2i(82, 41), Vector2i(83, 41), Vector2i(83, 52),
 	Vector2i(84, 52), Vector2i(73, 55), Vector2i(74, 55)
 ]
-const PIPE_BRIDGE_DOCKS: Array[Vector2i] = [
-	Vector2i(59, 48), Vector2i(60, 48), Vector2i(61, 48),
-	Vector2i(67, 48), Vector2i(68, 48), Vector2i(69, 48)
-]
+# The intake dock sits at the eastern (right-hand) end of the castle bridge,
+# marked by the red industrial pipe sprite; pipes must reach this tile.
+const PIPE_INTAKE_CELL: Vector2i = Vector2i(69, 48)
+const PIPE_INTAKE_ATLAS_ID: int = 596  # "Red industrial pipe" from the pack.
+const PIPE_BRIDGE_DOCKS: Array[Vector2i] = [PIPE_INTAKE_CELL]
 const PIPE_DIRECTIONS: Array[Vector2i] = [
 	Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT
 ]
@@ -1421,6 +1422,8 @@ func _place_castle() -> void:
 			_reveal_around(Vector2i(castle_x, castle_y), CASTLE_REVEAL_RADIUS)
 
 	_place_castle_dressing()
+	_place_pipe_intake()
+
 
 
 ## Extra castle sprites, deliberately NOT grid aligned: each entry is an atlas
@@ -1468,6 +1471,30 @@ func _place_castle_dressing() -> void:
 		sprite.modulate = CASTLE_DRESSING_TINT
 		sprite.z_index = int(entry["z"])
 		dressing.add_child(sprite)
+
+
+## The resource pipe's intake: a red industrial pipe sprite set into the
+## ground at the eastern end of the castle bridge. Pipes must reach this tile;
+## it is the only dock the delivery gate accepts.
+func _place_pipe_intake() -> void:
+	var origin: Vector2 = _ground_layer.map_to_local(PIPE_INTAKE_CELL)
+	var atlas: Texture2D = load(OUTLINED_ATLAS_PATH) as Texture2D
+	var column: int = PIPE_INTAKE_ATLAS_ID % ATLAS_COLUMNS
+	var row: int = int(PIPE_INTAKE_ATLAS_ID / ATLAS_COLUMNS)
+	var texture: AtlasTexture = AtlasTexture.new()
+	texture.atlas = atlas
+	texture.region = Rect2(float(column * 18), float(row * 18), 18.0, 18.0)
+	var pipe: Sprite2D = Sprite2D.new()
+	pipe.name = "PipeIntake"
+	pipe.texture = texture
+	pipe.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# Centred on the dock tile so the sprite itself marks the tile the pipe
+	# network must reach; the stub base sits on the deck's east end.
+	pipe.position = origin + Vector2(0.0, 1.0)
+	pipe.scale = Vector2(1.15, 1.15)
+	pipe.z_index = 7
+	add_child(pipe)
+	_reveal_around(PIPE_INTAKE_CELL, 3)
 
 
 func _place_distant_kingdom_gates() -> void:
