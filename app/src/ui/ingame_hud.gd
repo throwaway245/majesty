@@ -13,6 +13,15 @@ const DESIGN_SIZE: Vector2 = Vector2(1568.0, 882.0)
 const ATLAS_PATH: String = "res://assets/kenney-1bit-pack/Tilesheet/colored-transparent.png"
 const LORA_HEADING_FONT: Font = preload("res://assets/fonts/Lora-SemiBold.ttf")
 const CLICK_RETICLE_SCRIPT: GDScript = preload("res://src/ui/click_reticle.gd")
+# Tile-hover marker: the four-corner bracket sprite in the packed 1-bit atlas.
+# Packed cells are 16x16 with no separation: col 25, row 14 -> x 400, y 224
+# (the sprite's centre, its little reticle dot, sits at roughly 408,232).
+const HOVER_MARKER_ATLAS_PATH: String = (
+	"res://assets/kenney-1bit-pack/Tilesheet/colored-transparent_packed.png"
+)
+const HOVER_MARKER_STEP: int = 16
+const HOVER_MARKER_COLUMN: int = 25
+const HOVER_MARKER_ROW: int = 14
 const COLOR_RETICLE_STRIKE: Color = Color("#e8726c")
 const COLOR_RETICLE_GATHER: Color = Color("#c2a66d")
 const FLOATING_TEXT_LIFETIME: float = 0.85
@@ -58,7 +67,7 @@ var _upgrade_level_label: Label
 var _speed_button: Button
 var _speed_index: int = 1
 var _cursor_layer: Control
-var _cursor_edges: Array[ColorRect] = []
+var _cursor_marker: TextureRect
 var _cursor_preview: TextureRect
 var _upgrade_level: int = 0
 var _upgrade_cost: int = 50
@@ -139,14 +148,29 @@ func _create_cursor_overlay() -> void:
 	_cursor_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cursor_layer.z_index = 100
 	add_child(_cursor_layer)
-	for side: String in ["Top", "Bottom", "Left", "Right"]:
-		var edge: ColorRect = ColorRect.new()
-		edge.name = "Hover" + side
-		edge.color = GOLD
-		edge.visible = false
-		edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_cursor_layer.add_child(edge)
-		_cursor_edges.append(edge)
+	# The hovered tile is marked with the pack's own four-corner reticle sprite
+	# instead of four flat bars, so it belongs to the same pixel-art family as
+	# the map beneath it.
+	var marker_texture: AtlasTexture = AtlasTexture.new()
+	marker_texture.atlas = load(HOVER_MARKER_ATLAS_PATH) as Texture2D
+	marker_texture.region = Rect2(
+		float(HOVER_MARKER_COLUMN * HOVER_MARKER_STEP),
+		float(HOVER_MARKER_ROW * HOVER_MARKER_STEP),
+		CELL_SIZE,
+		CELL_SIZE
+	)
+	_cursor_marker = TextureRect.new()
+	_cursor_marker.name = "TileHoverMarker"
+	_cursor_marker.texture = marker_texture
+	_cursor_marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cursor_marker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_cursor_marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cursor_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cursor_marker.visible = false
+	# The building ghost is added after the marker, so lift the corners above
+	# it; they are the tile marker and must stay readable through the ghost.
+	_cursor_marker.z_index = 1
+	_cursor_layer.add_child(_cursor_marker)
 	_cursor_preview = TextureRect.new()
 	_cursor_preview.name = "BuildingGhost"
 	_cursor_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -160,23 +184,13 @@ func _create_cursor_overlay() -> void:
 
 func set_map_build_cursor(outline_rect: Rect2, preview_rect: Rect2, is_valid: bool, atlas_tile_id: int, has_preview: bool) -> void:
 	if outline_rect.size == Vector2.ZERO:
-		for edge: ColorRect in _cursor_edges:
-			edge.visible = false
+		_cursor_marker.visible = false
 		_cursor_preview.visible = false
 		return
-	var thickness: float = 3.0
-	var color: Color = GOLD if is_valid else Color("#f07d78")
-	var rects: Array[Rect2] = [
-		Rect2(outline_rect.position, Vector2(outline_rect.size.x, thickness)),
-		Rect2(Vector2(outline_rect.position.x, outline_rect.end.y - thickness), Vector2(outline_rect.size.x, thickness)),
-		Rect2(outline_rect.position, Vector2(thickness, outline_rect.size.y)),
-		Rect2(Vector2(outline_rect.end.x - thickness, outline_rect.position.y), Vector2(thickness, outline_rect.size.y)),
-	]
-	for i: int in range(_cursor_edges.size()):
-		_cursor_edges[i].position = rects[i].position
-		_cursor_edges[i].size = rects[i].size
-		_cursor_edges[i].color = color
-		_cursor_edges[i].visible = true
+	_cursor_marker.position = outline_rect.position
+	_cursor_marker.size = outline_rect.size
+	_cursor_marker.modulate = GOLD if is_valid else Color("#f07d78")
+	_cursor_marker.visible = true
 	if has_preview:
 		_cursor_preview.texture = _outlined_atlas_texture(atlas_tile_id)
 		_cursor_preview.position = preview_rect.position

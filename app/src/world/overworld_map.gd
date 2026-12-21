@@ -781,13 +781,17 @@ func _update_build_cursor() -> void:
 	var cursor_screen_position: Vector2 = (
 		get_viewport().get_canvas_transform() * _ground_layer.to_global(cell_position)
 	)
+	# The camera zooms the map, so a 16px world tile covers `TILE_SIZE * scale`
+	# viewport pixels; the cursor rects must match that or they sit smaller
+	# than the tile they claim to mark.
+	var tile_span: float = float(TILE_SIZE) * _get_viewport_camera_scale()
 	var outline_rect: Rect2 = Rect2(
-		cursor_screen_position - Vector2(TILE_SIZE / 2, TILE_SIZE / 2),
-		Vector2(TILE_SIZE, TILE_SIZE)
+		cursor_screen_position - Vector2(tile_span, tile_span) * 0.5,
+		Vector2(tile_span, tile_span)
 	)
 	var preview_rect: Rect2 = Rect2(
-		cursor_screen_position - Vector2(TILE_SIZE / 2 + 1, TILE_SIZE / 2 + 1),
-		Vector2(TILE_SIZE + 2, TILE_SIZE + 2)
+		outline_rect.position - Vector2.ONE,
+		outline_rect.size + Vector2(2, 2)
 	)
 	var has_preview: bool = not _selected_building_name.is_empty() and not is_pipe_selected
 	var atlas_tile_id: int = (
